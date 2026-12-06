@@ -3,20 +3,27 @@
  kiro.js  -  the code behind Kiro's popup menus
 ===============================================================================
 
- Loaded by kiro_template.html. It makes two menus work:
+ Loaded by kiro_template.html. It makes these parts of the page work:
+
+   Quick log     The colored boxes at the top. Clicking one adds 1 to that
+                 metric for right now; the box and today's calendar cell
+                 update on the spot, and a message with an Undo button pops
+                 up. The pencil on a box opens today in the day menu.
 
    Day menu      Click a day cell -> a popup lists that day's entries for
                  that tracker. Each entry can be edited (time, value, notes)
                  and saved, or deleted. A new entry can be added at the bottom.
 
-   Metrics menu  The "Metrics" button -> a popup lists every metric with its
-                 color and entry count. Colors can be changed, metrics can be
-                 deleted (with all their entries), and new ones added.
+   Metrics menu  The "Metrics" button (or the "New metric" box) -> a popup
+                 lists every metric with its icon, color and entry count.
+                 Icons and colors can be changed, metrics can be deleted
+                 (with all their entries), and new ones added with a name,
+                 color and icon.
 
  How saving works: every change is sent to server.py with fetch(), which
- calls the matching function in app.py to update my_data.db. The calendar
- itself is drawn by Python, so after a menu that changed something is
- closed, the page reloads to show the new data.
+ calls the matching function in app.py to update my_data.db. Quick logs
+ update the page in place. The menus can change a lot at once, so after a
+ menu that changed something is closed, the page reloads to show it.
 
  None of this works if kiro.html is opened straight from disk: the page has
  to come from server.py (http://localhost:8000).
@@ -83,6 +90,53 @@ function capitalize(text) {
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Add a leading zero to single digits: 5 -> "05". */
+function twoDigits(number) {
+    return String(number).padStart(2, "0");
+}
+
+/** Today's date on this computer's clock, as "YYYY-MM-DD". */
+function todayIso() {
+    const now = new Date();
+    return `${now.getFullYear()}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`;
+}
+
+/** The time right now, as "HH:MM" (24-hour). */
+function nowTime() {
+    const now = new Date();
+    return `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`;
+}
+
+/** Show a number without a pointless ".0": 2 -> "2", 180.5 -> "180.5". */
+function formatNumber(value) {
+    return String(Number(value));
+}
+
+/** Turn "#ed1c24" into "237 28 36", the form the CSS --tracker-rgb uses. */
+function hexToRgb(hex) {
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+}
+
+/*
+ * Every icon's SVG markup, read from the JSON the template wrote into the
+ * page (see icons.py). It arrives as [name, markup] pairs, in icons.py
+ * order, and becomes { "check": "<path .../>", "star": ..., ... }.
+ * Object.keys(ICONS) keeps that order, so every icon picker matches.
+ */
+const ICONS = Object.fromEntries(JSON.parse(document.getElementById("icon_data").textContent));
+
+/**
+ * Make an <svg> element for an icon name, for rows this file builds itself.
+ * The markup comes from icons.py, our own code, so using innerHTML here is
+ * safe; nothing typed on the page ever goes into it.
+ */
+function iconSvg(name) {
+    const holder = document.createElement("span");
+    holder.innerHTML =
+        `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.check}</svg>`;
+    return holder.firstElementChild;
+}
+
 /*
  * Set to true whenever something is saved. When a menu closes, the page
  * reloads only if this is true, so just looking doesn't cause a reload.
@@ -95,6 +149,125 @@ function reloadIfChanged() {
         location.reload();
     }
 }
+
+
+// ----------------------------------------------------------------------------
+// Toast: the small message bar at the bottom of the screen
+// ----------------------------------------------------------------------------
+
+const toast = document.getElementById("toast");
+const toastText = document.getElementById("toast_text");
+const toastUndo = document.getElementById("toast_undo");
+
+let toastTimer = null;     // the countdown that hides the toast
+let toastUndoAction = null;   // what the Undo button does right now
+
+/**
+ * Show a message for a few seconds. If `undoAction` is a function, an Undo
+ * button is shown that runs it. kind "error" turns the message red.
+ */
+function showToast(message, undoAction = null, kind = "ok") {
+    toastText.textContent = message;
+    toast.className = "toast " + kind;
+    toastUndoAction = undoAction;
+    toastUndo.hidden = !undoAction;
+    toast.hidden = false;
+
+    // Restart the countdown, so a new message gets its full time on screen.
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 6000);
+}
+
+toastUndo.addEventListener("click", () => {
+    const action = toastUndoAction;
+    toastUndoAction = null;    // each Undo only works once
+    toast.hidden = true;
+    if (action) {
+        action();
+    }
+});
+
+
+// ----------------------------------------------------------------------------
+// Quick log: the colored boxes at the top of the page
+// ----------------------------------------------------------------------------
+
+/**
+ * Show a metric's new total for a day on the page, without reloading:
+ * the box at the top (if the day is today) and the day's calendar cell.
+ * `day` is the server's answer: { total, count }.
+ */
+function showDayTotal(tracker, date, day) {
+    // CSS.escape makes a tracker name like "body fat" safe inside a selector.
+    const name = CSS.escape(tracker);
+
+    if (date === todayIso()) {
+        const box = document.querySelector(`.quick_box[data-tracker="${name}"]`);
+        if (box) {
+            box.classList.toggle("done", day.count > 0);
+            box.querySelector(".quick_today").textContent =
+                day.count > 0 ? `Today · ${formatNumber(day.total)}` : "Not logged today";
+        }
+    }
+
+    const cell = document.querySelector(`.cell[data-tracker="${name}"][data-date="${date}"]`);
+    if (cell) {   // missing if the date isn't in the year being shown
+        cell.classList.toggle("filled", day.total !== 0);
+        cell.title = day.total !== 0 ? `${date}: ${formatNumber(day.total)}` : date;
+    }
+}
+
+/** Play the box's short "pop" animation, so a click is clearly felt. */
+function popBox(tracker) {
+    const box = document.querySelector(`.quick_box[data-tracker="${CSS.escape(tracker)}"]`);
+    if (!box) {
+        return;
+    }
+    box.classList.remove("pop");
+    void box.offsetWidth;          // forces the browser to restart the animation
+    box.classList.add("pop");
+}
+
+/**
+ * Log 1 for a metric, right now. The date and time are taken once and
+ * kept, so Undo takes back exactly this click even if the minute changes.
+ */
+async function quickLog(tracker) {
+    const date = todayIso();
+    const time = nowTime();
+    try {
+        const day = await api("POST", "/api/quick_log", { tracker, date, time });
+        showDayTotal(tracker, date, day);
+        popBox(tracker);
+        showToast(`Logged ${capitalize(tracker)} at ${time}`, () => undoQuickLog(tracker, date, time));
+    } catch (error) {
+        showToast(error.message, null, "error");
+    }
+}
+
+/** Take back one quick log (the toast's Undo button). */
+async function undoQuickLog(tracker, date, time) {
+    try {
+        const day = await api("POST", "/api/quick_log", { tracker, date, time, undo: true });
+        showDayTotal(tracker, date, day);
+        showToast(`Undid ${capitalize(tracker)} at ${time}`);
+    } catch (error) {
+        showToast(error.message, null, "error");
+    }
+}
+
+// One listener handles every box: the big area logs, the pencil edits today.
+document.addEventListener("click", (event) => {
+    const logButton = event.target.closest(".quick_log");
+    if (logButton) {
+        quickLog(logButton.dataset.tracker);
+        return;
+    }
+    const editButton = event.target.closest(".quick_edit");
+    if (editButton) {
+        openDay(editButton.dataset.tracker, todayIso());
+    }
+});
 
 
 // ----------------------------------------------------------------------------
@@ -264,10 +437,54 @@ async function loadMetrics() {
 }
 
 /**
+ * Build a grid of icon buttons, one per icon. `selected` is highlighted;
+ * clicking an icon highlights it and calls onPick(name). Used for every
+ * existing metric's icon picker (the new-metric picker is in the template).
+ */
+function iconGrid(selected, onPick) {
+    const grid = el("div", { className: "icon_grid" });
+    for (const name of Object.keys(ICONS)) {
+        const button = el("button", {
+            type: "button", title: name, ariaLabel: name,
+            className: "icon_choice" + (name === selected ? " selected" : ""),
+        }, [iconSvg(name)]);
+        button.addEventListener("click", () => {
+            grid.querySelectorAll(".selected").forEach((b) => b.classList.remove("selected"));
+            button.classList.add("selected");
+            onPick(name);
+        });
+        grid.append(button);
+    }
+    return grid;
+}
+
+/**
  * Build one row for an existing metric:
- *   [color] name   N entries   [Delete]
+ *   [icon] [color] name   N entries   [Delete]
+ * plus an icon grid under it, hidden until the icon button is clicked.
  */
 function metricRow(tracker) {
+    // The icon button shows the metric's icon in its color.
+    const iconButton = el("button", {
+        type: "button", className: "metric_preview small",
+        title: "Change icon", ariaLabel: `Change ${tracker.name}'s icon`,
+    }, [iconSvg(tracker.icon)]);
+    iconButton.style.setProperty("--tracker-rgb", tracker.rgb);
+
+    // The picker under the row. Picking saves straight away.
+    const picker = iconGrid(tracker.icon, async (icon) => {
+        try {
+            await api("PUT", `/api/trackers/${encodeURIComponent(tracker.name)}`, { icon });
+            somethingChanged = true;
+            iconButton.replaceChildren(iconSvg(icon));
+            showStatus(metricsStatus, `${capitalize(tracker.name)}'s icon changed.`);
+        } catch (error) {
+            showStatus(metricsStatus, error.message, "error");
+        }
+    });
+    picker.hidden = true;
+    iconButton.addEventListener("click", () => { picker.hidden = !picker.hidden; });
+
     const color = el("input", { type: "color", value: tracker.color, ariaLabel: "Color" });
     const name = el("span", { className: "metric_name", textContent: capitalize(tracker.name) });
     const count = el("span", {
@@ -282,6 +499,7 @@ function metricRow(tracker) {
         try {
             await api("PUT", `/api/trackers/${encodeURIComponent(tracker.name)}`, { color: color.value });
             somethingChanged = true;
+            iconButton.style.setProperty("--tracker-rgb", hexToRgb(color.value));
             showStatus(metricsStatus, `${capitalize(tracker.name)} recolored.`);
         } catch (error) {
             showStatus(metricsStatus, error.message, "error");
@@ -306,7 +524,8 @@ function metricRow(tracker) {
         }
     });
 
-    return el("div", { className: "metric_row" }, [color, name, count, deleteButton]);
+    const row = el("div", { className: "metric_row" }, [iconButton, color, name, count, deleteButton]);
+    return el("div", { className: "metric_item" }, [row, picker]);
 }
 
 // Add: the form at the bottom of the metrics menu creates a new metric.
@@ -314,24 +533,59 @@ newMetricForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const name = newMetricForm.metric_name.value.trim().toLowerCase();
     try {
-        await api("POST", "/api/trackers", { name, color: newMetricForm.color.value });
+        await api("POST", "/api/trackers", {
+            name,
+            color: newMetricForm.color.value,
+            icon: newMetricForm.icon.value,
+        });
         somethingChanged = true;
         showStatus(metricsStatus, `${capitalize(name)} added.`);
-        newMetricForm.metric_name.value = "";   // keep the color, clear the name
+        newMetricForm.metric_name.value = "";   // keep the color and icon, clear the name
         await loadMetrics();
     } catch (error) {
         showStatus(metricsStatus, error.message, "error");
     }
 });
 
+// The preview box next to the name: shows the picked icon in the picked color.
+const newMetricPreview = document.getElementById("new_metric_preview");
+
+/** Redraw the preview from the form's current color and icon. */
+function updatePreview() {
+    newMetricPreview.style.setProperty("--tracker-rgb", hexToRgb(newMetricForm.color.value));
+    newMetricPreview.replaceChildren(iconSvg(newMetricForm.icon.value));
+}
+
+// "input" fires on every change of the color picker, so the preview follows live.
+newMetricForm.color.addEventListener("input", updatePreview);
+
 // Swatches: clicking one copies its color into the new-metric color box.
 document.querySelectorAll(".swatch").forEach((swatch) => {
     swatch.addEventListener("click", () => {
         newMetricForm.color.value = swatch.dataset.color;
+        updatePreview();
+    });
+});
+
+// New-metric icon picker (drawn by the template): clicking an icon picks it.
+const newIconGrid = document.getElementById("new_icon_grid");
+newIconGrid.querySelectorAll(".icon_choice").forEach((button) => {
+    button.addEventListener("click", () => {
+        newIconGrid.querySelectorAll(".selected").forEach((b) => b.classList.remove("selected"));
+        button.classList.add("selected");
+        newMetricForm.icon.value = button.dataset.icon;   // the hidden input sent on submit
+        updatePreview();
     });
 });
 
 document.getElementById("open_metrics").addEventListener("click", openMetrics);
+
+// The "New metric" box at the end of the top row: open the menu and put the
+// cursor straight in the name box.
+document.getElementById("quick_add").addEventListener("click", async () => {
+    await openMetrics();
+    newMetricForm.metric_name.focus();
+});
 metricsDialog.addEventListener("close", reloadIfChanged);
 
 

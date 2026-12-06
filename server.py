@@ -27,10 +27,15 @@
      DELETE /api/entries/<id>        delete an entry
      POST   /api/log                 add-or-replace an entry (for scripts)
 
+   Quick log (the colored boxes at the top of the page)
+     POST   /api/quick_log           add 1 to a tracker now    {tracker, date, time}
+                                     or take it back again     {tracker, date, time, undo: true}
+                                     answers the day's new     {total, count}
+
    Trackers (the metrics you track)
      GET    /api/trackers            all trackers, as JSON
-     POST   /api/trackers            add a tracker     {name, color}
-     PUT    /api/trackers/<name>     change its color  {color}
+     POST   /api/trackers            add a tracker     {name, color, icon}
+     PUT    /api/trackers/<name>     change it         {color} and/or {icon}
      DELETE /api/trackers/<name>     delete it AND all of its entries
 
  Every /api/ answer is JSON, so a future Vue front end can use the same
@@ -49,6 +54,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 import app
+from icons import ICONS
 
 
 # -----------------------------------------------------------------------------
@@ -112,6 +118,14 @@ def clean_notes(raw):
     """Trim notes. Empty becomes None, so the database stores 'no notes'."""
     text = str(raw or "").strip()
     return text or None
+
+
+def clean_icon(raw):
+    """Check an icon name is one of the icons in icons.py."""
+    name = str(raw or "")
+    if name not in ICONS:
+        raise ValueError(f"unknown icon {name!r}")
+    return name
 
 
 def clean_color(raw):
@@ -264,6 +278,21 @@ class KiroHandler(BaseHTTPRequestHandler):
             )
             self.send_json(200, {"ok": True})
 
+        # ---- quick log ----
+        elif parts == ["api", "quick_log"] and method == "POST":
+            # The browser sends its own date and time, so "today" is the
+            # day on your clock, not the server's.
+            entry = self.read_json()
+            tracker = clean_tracker_name(entry.get("tracker"))
+            date = clean_date(entry.get("date"))
+            time = clean_time(entry.get("time"))
+            if not time:
+                raise ValueError("quick log needs a time")
+            if entry.get("undo"):
+                self.send_json(200, app.undo_quick_log(tracker, date, time))
+            else:
+                self.send_json(200, app.quick_log(tracker, date, time))
+
         # ---- trackers ----
         elif parts == ["api", "trackers"] and method == "GET":
             self.send_json(200, app.get_trackers())
@@ -273,12 +302,18 @@ class KiroHandler(BaseHTTPRequestHandler):
             app.add_tracker(
                 clean_tracker_name(tracker.get("name")),
                 clean_color(tracker.get("color") or app.DEFAULT_COLOR),
+                clean_icon(tracker.get("icon") or app.DEFAULT_ICON),
             )
             self.send_json(201, {"ok": True})
 
         elif len(parts) == 3 and parts[:2] == ["api", "trackers"] and method == "PUT":
+            # Only the fields that were sent are changed.
             tracker = self.read_json()
-            app.update_tracker_color(parts[2], clean_color(tracker.get("color")))
+            app.update_tracker(
+                parts[2],
+                color=clean_color(tracker["color"]) if "color" in tracker else None,
+                icon=clean_icon(tracker["icon"]) if "icon" in tracker else None,
+            )
             self.send_json(200, {"ok": True})
 
         elif len(parts) == 3 and parts[:2] == ["api", "trackers"] and method == "DELETE":

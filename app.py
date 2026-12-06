@@ -11,6 +11,7 @@
    trackers  - one row per metric you track (lift, swim, weight, ...)
                  name   TEXT  primary key, always lowercase
                  color  TEXT  '#rrggbb', the color used to draw it
+                 icon   TEXT  name of its icon, from icons.py (e.g. 'dumbbell')
 
    metrics   - one row per logged entry
                  id       INTEGER  auto-numbered
@@ -35,6 +36,8 @@ from contextlib import contextmanager
 from datetime import date
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from icons import ICONS, DEFAULT_ICON
+
 
 # -----------------------------------------------------------------------------
 # Settings
@@ -55,12 +58,13 @@ COLOR_PRESETS = {
     "orange": "#ff8a1f",
 }
 
-# Colors for the trackers that existed before the trackers table did. They are
-# only used once, when an older database is upgraded (see initialize_db).
+# Colors and icons for the trackers that existed before the trackers table
+# did. They are only used when an older database is upgraded (see
+# initialize_db).
 METRIC_DIC = {
-    "lift": {"color_primary": COLOR_PRESETS["red"]},
-    "swim": {"color_primary": COLOR_PRESETS["blue"]},
-    "run":  {"color_primary": COLOR_PRESETS["green"]},
+    "lift": {"color_primary": COLOR_PRESETS["red"],   "icon": "dumbbell"},
+    "swim": {"color_primary": COLOR_PRESETS["blue"],  "icon": "waves"},
+    "run":  {"color_primary": COLOR_PRESETS["green"], "icon": "pulse"},
 }
 
 # Color for any tracker that doesn't have one yet.
@@ -116,31 +120,44 @@ def initialize_db():
             )
         ''')
 
-        # The table of trackers (metrics) and their colors.
+        # The table of trackers (metrics), their colors and icons.
         con.execute(f'''
             CREATE TABLE IF NOT EXISTS {TRACKER_TABLE} (
                 name   TEXT PRIMARY KEY,             -- lowercase, e.g. 'lift'
-                color  TEXT NOT NULL                 -- '#rrggbb'
+                color  TEXT NOT NULL,                -- '#rrggbb'
+                icon   TEXT NOT NULL DEFAULT '{DEFAULT_ICON}'   -- a name from icons.py
             )
         ''')
 
-        # Upgrade step: any tracker that has entries but no row in the
+        # Upgrade step 1: a trackers table made before icons existed has no
+        # icon column. Add it, then give the original trackers their icons.
+        # (PRAGMA table_info lists a table's columns; column 1 is the name.)
+        columns = [column[1] for column in con.execute(f"PRAGMA table_info({TRACKER_TABLE})")]
+        if "icon" not in columns:
+            con.execute(f"ALTER TABLE {TRACKER_TABLE} ADD COLUMN icon TEXT NOT NULL DEFAULT '{DEFAULT_ICON}'")
+            for name, settings in METRIC_DIC.items():
+                con.execute(f"UPDATE {TRACKER_TABLE} SET icon = ? WHERE name = ?", (settings["icon"], name))
+
+        # Upgrade step 2: any tracker that has entries but no row in the
         # trackers table (true for every tracker in a database made before
         # this table existed) gets a row now, using its old METRIC_DIC color
-        # if it had one.
+        # and icon if it had them.
         missing = con.execute(f'''
             SELECT DISTINCT tracker FROM {DB_TABLE}
             WHERE tracker NOT IN (SELECT name FROM {TRACKER_TABLE})
         ''').fetchall()
         for (name,) in missing:
-            color = METRIC_DIC.get(name, {}).get("color_primary", DEFAULT_COLOR)
-            con.execute(f"INSERT INTO {TRACKER_TABLE} (name, color) VALUES (?, ?)", (name, color))
+            settings = METRIC_DIC.get(name, {})
+            con.execute(
+                f"INSERT INTO {TRACKER_TABLE} (name, color, icon) VALUES (?, ?, ?)",
+                (name, settings.get("color_primary", DEFAULT_COLOR), settings.get("icon", DEFAULT_ICON)),
+            )
 
 
 def ensure_tracker(con, name):
     """
     Make sure a tracker exists before an entry is saved for it, giving it the
-    default color if it's new. Uses the caller's open connection so it is
+    default color and icon if it's new. Uses the caller's open connection so it is
     part of the same save: if saving the entry fails, this is undone too.
     """
     con.execute(
@@ -233,18 +250,92 @@ def delete_entry(entry_id):
 
 
 # -----------------------------------------------------------------------------
+# Quick logging: the colored boxes at the top of the page
+# -----------------------------------------------------------------------------
+
+def day_total(con, tracker, date):
+    """
+    Return {"total": sum of values, "count": number of entries} for one
+    tracker on one date, using the caller's open connection.
+    """
+    row = con.execute(f'''
+        SELECT COALESCE(SUM(value), 0) AS total, COUNT(*) AS count
+        FROM {DB_TABLE} WHERE tracker = ? AND date = ?
+    ''', (tracker, date)).fetchone()
+    return {"total": row["total"], "count": row["count"]}
+
+
+def get_day_totals(date):
+    """
+    Return {tracker name: {"total", "count"}} for every tracker that has
+    entries on the given date. Used to show "Today: 2" on the top boxes.
+    """
+    with open_db() as con:
+        rows = con.execute(f'''
+            SELECT tracker, COALESCE(SUM(value), 0) AS total, COUNT(*) AS count
+            FROM {DB_TABLE} WHERE date = ? GROUP BY tracker
+        ''', (date,)).fetchall()
+    return {row["tracker"]: {"total": row["total"], "count": row["count"]} for row in rows}
+
+
+def require_tracker(con, name):
+    """Raise LookupError if the tracker doesn't exist (e.g. it was deleted)."""
+    found = con.execute(f"SELECT 1 FROM {TRACKER_TABLE} WHERE name = ?", (name,)).fetchone()
+    if not found:
+        raise LookupError(f"no tracker named {name!r}")
+
+
+def quick_log(tracker, date, time):
+    """
+    One click on a top box: add 1 to the tracker at this date and minute.
+    The first click in a minute creates an entry with value 1; another click
+    in the same minute raises that entry to 2, and so on, instead of failing
+    because the minute is taken. Returns the day's new {"total", "count"}.
+    """
+    with open_db() as con:
+        require_tracker(con, tracker)
+        con.execute(f'''
+            INSERT INTO {DB_TABLE} (tracker, date, time, value)
+            VALUES (?, ?, ?, 1)
+            ON CONFLICT (tracker, date, time) DO UPDATE SET
+                value = COALESCE(value, 0) + 1
+        ''', (tracker, date, time))
+        return day_total(con, tracker, date)
+
+
+def undo_quick_log(tracker, date, time):
+    """
+    The "Undo" button after a quick log: take 1 back off the entry at this
+    date and minute, and delete the entry if that leaves it at 0. Returns the
+    day's new {"total", "count"}.
+    """
+    with open_db() as con:
+        require_tracker(con, tracker)
+        con.execute(f'''
+            UPDATE {DB_TABLE} SET value = value - 1
+            WHERE tracker = ? AND date = ? AND time = ?
+        ''', (tracker, date, time))
+        con.execute(f'''
+            DELETE FROM {DB_TABLE}
+            WHERE tracker = ? AND date = ? AND time = ? AND value <= 0
+        ''', (tracker, date, time))
+        return day_total(con, tracker, date)
+
+
+# -----------------------------------------------------------------------------
 # Trackers (metrics): create, read, update, delete
 # -----------------------------------------------------------------------------
 
 def get_trackers():
     """
-    Return every tracker as a dictionary: {"name", "color", "rgb", "entries"}.
+    Return every tracker as a dictionary:
+        {"name", "color", "icon", "rgb", "entries"}
     "rgb" is the color written as "r g b" for the CSS (see hex_to_rgb), and
     "entries" is how many entries the tracker has. Sorted by name.
     """
     with open_db() as con:
         rows = con.execute(f'''
-            SELECT t.name, t.color, COUNT(m.id) AS entries
+            SELECT t.name, t.color, t.icon, COUNT(m.id) AS entries
             FROM {TRACKER_TABLE} t
             LEFT JOIN {DB_TABLE} m ON m.tracker = t.name
             GROUP BY t.name
@@ -253,19 +344,30 @@ def get_trackers():
     return [dict(row, rgb=hex_to_rgb(row["color"])) for row in rows]
 
 
-def add_tracker(name, color=DEFAULT_COLOR):
+def add_tracker(name, color=DEFAULT_COLOR, icon=DEFAULT_ICON):
     """
     Create a new tracker. Raises sqlite3.IntegrityError if one with that name
     already exists.
     """
     with open_db() as con:
-        con.execute(f"INSERT INTO {TRACKER_TABLE} (name, color) VALUES (?, ?)", (name, color))
+        con.execute(
+            f"INSERT INTO {TRACKER_TABLE} (name, color, icon) VALUES (?, ?, ?)",
+            (name, color, icon),
+        )
 
 
-def update_tracker_color(name, color):
-    """Change a tracker's color. Raises LookupError if there's no such tracker."""
+def update_tracker(name, color=None, icon=None):
+    """
+    Change a tracker's color and/or icon; whichever is None stays as it is.
+    Raises LookupError if there's no such tracker.
+    """
     with open_db() as con:
-        cursor = con.execute(f"UPDATE {TRACKER_TABLE} SET color = ? WHERE name = ?", (color, name))
+        # COALESCE(?, color) means "the new value, or the old one if None".
+        cursor = con.execute(f'''
+            UPDATE {TRACKER_TABLE}
+            SET color = COALESCE(?, color), icon = COALESCE(?, icon)
+            WHERE name = ?
+        ''', (color, icon, name))
     if cursor.rowcount == 0:
         raise LookupError(f"no tracker named {name!r}")
 
@@ -396,13 +498,14 @@ def render_page(year=2026):
     """Build the full HTML page from what is currently in the database."""
     trackers = get_trackers()
     data_by_months = format_cells_by_months(year=year)
+    today = date.today()
 
     # A tracker that has entries but no row in the trackers table (which
     # initialize_db normally prevents) is still drawn, in the default color.
     known = {tracker["name"] for tracker in trackers}
     for name in data_by_months:
         if name not in known:
-            trackers.append({"name": name, "color": DEFAULT_COLOR,
+            trackers.append({"name": name, "color": DEFAULT_COLOR, "icon": DEFAULT_ICON,
                              "rgb": hex_to_rgb(DEFAULT_COLOR), "entries": 0})
 
     # select_autoescape() makes Jinja escape anything it prints into the .html
@@ -413,6 +516,11 @@ def render_page(year=2026):
         trackers=trackers,
         data_by_months=data_by_months,
         color_presets=COLOR_PRESETS,
+        icons=ICONS,
+        default_icon=DEFAULT_ICON,
+        # for the top boxes: today's totals, and today's date in words
+        today_totals=get_day_totals(today.isoformat()),
+        today_label=today.strftime("%A, %B ") + str(today.day),   # "Sunday, December 6"
     )
 
 
