@@ -113,7 +113,9 @@ def format_cells_by_months(filename=DB_FILE, year=2026):
         if month_string not in data_in_months[data_name]:
             data_in_months[data_name][month_string] = {}
 
-        data_in_months[data_name][day_int][entry_date.day] = value
+        # add instead of overwrite, so two entries on the same day (e.g. lift at
+        # 12:00 and 13:00) both count
+        data_in_months[data_name][day_int][entry_date.day] += value or 0
         
     conn.close()
 
@@ -145,6 +147,15 @@ DATA_CONSTANTS = {
     "METRICS": METRIC_DIC
 }
 
+def render_page(year=2026):
+    """Build the full HTML page from what is currently in the database."""
+    env = Environment(loader=FileSystemLoader("."), autoescape=select_autoescape())
+    return env.get_template("kiro_template.html").render(
+        data_by_months=format_cells_by_months(year=year),
+        colors=COLORS_DIC,
+        data_constants=DATA_CONSTANTS
+    )
+
 if __name__ == "__main__":
     initialize_db()
 
@@ -155,20 +166,15 @@ if __name__ == "__main__":
 
     log_metric("lift", "2026-12-06", time="12:00", value=1)
 
-    # need to fix
-    # log_metric("weight", "2026-12-04", value=1)
+    # trackers missing from METRIC_DIC now fall back to a default color
+    log_metric("weight", "2026-12-04", value=1)
 
     my_data_by_months = format_cells_by_months()
     print(my_data_by_months)
 
     # insert into html template
 
-    env = Environment(loader=FileSystemLoader("."), autoescape=select_autoescape())
-    html = env.get_template("kiro_template.html").render(
-        data_by_months=my_data_by_months,
-        colors=COLORS_DIC,
-        data_constants=DATA_CONSTANTS
-    )
+    html = render_page()
 
     with open("kiro.html", "w", encoding="utf-8") as file:
         file.write(html)

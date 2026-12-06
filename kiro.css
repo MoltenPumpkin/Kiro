@@ -117,3 +117,29 @@ body {
 /* 2xl (everything wider than 1536px) */
 /* @media (min-width: 1536px) {} */
 
+
+/* the "log an entry" form at the top of the page */
+.log_form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 12px;
+    font-family: sans-serif;
+    color: aliceblue;
+}
+
+.log_form input,
+.log_form button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid rgb(63, 251, 148);
+    background-color: rgb(20, 20, 20);
+    color: aliceblue;
+    font-size: 14px;
+}
+
+.log_form button {
+    cursor: pointer;
+    background-color: rgb(19, 230, 123, .35);
+}

@@ -42,25 +42,78 @@
     </head>
 
     <body>
-        
+
+        {#
+          The form below does not reload the page by itself. The <script> at the
+          bottom catches the "submit", turns the inputs into JSON and sends it to
+          the Python server (server.py) at POST /api/log. Python saves it to
+          SQLite, and then we reload the page so the new data shows up.
+          This only works when the page is opened through server.py
+          (http://localhost:8000), not by double-clicking kiro.html.
+        #}
+        <form id="log_form" class="log_form">
+            <input name="tracker" placeholder="tracker (e.g. lift)" list="tracker_names" required>
+            <datalist id="tracker_names">
+                {% for name in data_constants["METRICS"] %}<option value="{{ name }}">{% endfor %}
+            </datalist>
+            <input name="date" type="date" required>
+            <input name="time" type="time">
+            <input name="value" type="number" step="any" value="1">
+            <input name="notes" placeholder="notes">
+            <button type="submit">Log</button>
+            <span id="log_status"></span>
+        </form>
+
         {% for metric_name, month in data_by_months.items() %}
+            {# trackers that are not in METRIC_DIC get a default color instead of crashing #}
+            {% set color = data_constants["METRICS"].get(metric_name, {}).get("color_primary", "BLUE") | lower %}
             <h1 style="font-family: sans-serif; width: 100%; color: aliceblue; text-align: center; margin-top: 12px;">{{metric_name[0] | upper + metric_name[1:]}} 2026</h1>
             <div class="shelf_of_boxes">
                 {% for month, day in month.items() %}
-                <div class='box {{ data_constants["METRICS"][metric_name]["color_primary"] | lower }}3_background'>
+                <div class='box {{ color }}3_background'>
 
                     <div class='headline'>{{ month[0] | upper + month[1:] }}</div>
                     <div class='cell_grid'>
                         {% for day, value in day.items() %}
-                            {% if metric_name in data_constants['METRICS'] %}
-                                <div class='cell {{ data_constants["METRICS"][metric_name]["color_primary"] | lower }}{% if value == 0 %}2{% endif %}_background'></div>
-                            {% endif %}
+                            <div class='cell {{ color }}{% if value == 0 %}2{% endif %}_background' title="{{ month }} {{ day }}: {{ value }}"></div>
                         {% endfor %}
                     </div>
-                    
+
                 </div>
                 {% endfor %}
             </div>
         {% endfor %}
+
+        <script>
+            const form = document.getElementById("log_form");
+            const status = document.getElementById("log_status");
+
+            // default the date box to today
+            form.date.value = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault(); // stop the browser's normal form submit
+
+                const entry = {
+                    tracker: form.tracker.value.trim().toLowerCase(),
+                    date:    form.date.value,
+                    time:    form.time.value,          // "" if left blank
+                    value:   form.value.value === "" ? null : Number(form.value.value),
+                    notes:   form.notes.value || null,
+                };
+
+                const response = await fetch("/api/log", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(entry),
+                });
+
+                if (response.ok) {
+                    location.reload(); // re-render with the new data
+                } else {
+                    status.textContent = "Error: " + (await response.text());
+                }
+            });
+        </script>
     </body>
 </html>
