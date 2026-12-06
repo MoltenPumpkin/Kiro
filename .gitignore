@@ -1,0 +1,4 @@
+# Python's automatic cache of compiled files. Python recreates these
+# whenever it runs, so they don't belong in the repository.
+__pycache__/
+*.pyc
