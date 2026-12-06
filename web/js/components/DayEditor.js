@@ -4,38 +4,40 @@
 ===============================================================================
 
  Opened by clicking a calendar square, or the pencil on a Today card
- (store.openDay). Lists that day's entries, each editable: time, value
- (a Yes/No choice for yes/no metrics) and notes, then Save or Delete.
- A row at the bottom adds a new entry. The arrows step to the day before
- or after without closing.
+ (store.openDay). The arrows step to the day before or after without
+ closing. From top to bottom:
+
+   Day total     the day's value, combined the metric's way (add up,
+                 average ...), and how many entries make it
+   Entry list    one tidy row per entry: time ("All day" without one),
+                 value, note. Click a row (or its pencil) to edit it in
+                 place; the bin deletes it, with Undo in the message.
+   Add an entry  the same small form (components/EntryForm.js)
 
  Entries imported from Strava, Garmin or files show where they came from,
  with their details (distance, time, heart rate ...) from the entry's data.
- Every save calls dataChanged(), so the page behind updates straight away.
+ Every change calls dataChanged(), so the page behind updates straight away.
 ===============================================================================
 */
 
 import AppIcon from "./AppIcon.js";
 import ModalWindow from "./Modal.js";
+import EntryForm from "./EntryForm.js";
 import { api, withQuery } from "../api.js";
 import { state, trackerByName, dataChanged, toast, toastError } from "../store.js";
-import { addDays, formatDate, formatNumber, hexToRgb } from "../util.js";
-
-/** An entry -> the editable copy shown in a row. */
-function toRow(entry) {
-    return {
-        ...entry,
-        editValue: entry.value === null ? "" : String(entry.value),
-        editTime: entry.time,
-        editNotes: entry.notes ?? "",
-    };
-}
+import { AGGREGATES, DEFAULT_AGGREGATE, addDays, combine, formatDate, formatNumber, formatTime, formatValue, hexToRgb } from "../util.js";
 
 export default {
     name: "DayEditor",
-    components: { AppIcon, ModalWindow },
+    components: { AppIcon, ModalWindow, EntryForm },
     data() {
-        return { state, rows: [], loading: true, adding: this.blankEntry() };
+        return {
+            state,
+            rows: [],
+            loading: true,
+            editing: null,   // id of the entry being edited, if any
+            formKey: 0,      // bumped after adding, so the add form starts fresh
+        };
     },
     computed: {
         tracker() {
@@ -47,47 +49,54 @@ export default {
         rgb() {
             return hexToRgb(this.tracker?.color ?? "#888888");
         },
-        isBoolean() {
-            return this.tracker?.kind === "boolean";
+        /** The day's value, combined the way the metric combines entries. */
+        total() {
+            return combine(this.rows.map((row) => row.value), this.aggregate);
+        },
+        /** Whether the day has its one allowed all-day (untimed) entry. */
+        hasAllDay() {
+            return this.rows.some((row) => !row.time);
+        },
+        aggregate() {
+            return this.tracker.settings.aggregate ?? DEFAULT_AGGREGATE[this.tracker.kind];
+        },
+        /** "3 entries · added up", or just "1 entry". */
+        summary() {
+            const count = this.rows.length;
+            const words = count === 1 ? "1 entry" : `${count} entries`;
+            if (count < 2 || this.tracker.kind === "boolean") {
+                return words;
+            }
+            return `${words} · ${AGGREGATES[this.aggregate].toLowerCase()}`;
         },
     },
     watch: {
         date: { handler: "load", immediate: true },
     },
     methods: {
-        blankEntry() {
-            const kind = trackerByName(state.dayEditor?.tracker)?.kind;
-            return { time: "", value: kind === "number" ? "" : "1", notes: "" };
-        },
         async load() {
             this.loading = true;
             try {
                 const result = await api("GET", withQuery("/api/entries", {
                     tracker: state.dayEditor.tracker, start: this.date, end: this.date, order: "asc",
                 }));
-                this.rows = result.entries.map(toRow);
+                this.rows = result.entries;
             } catch (error) {
                 toastError(error);
             }
             this.loading = false;
-            this.adding = this.blankEntry();
+            this.editing = null;
         },
-        /** Has this row been changed since it was loaded? */
-        isDirty(row) {
-            return row.editTime !== row.time || row.editNotes !== (row.notes ?? "")
-                || row.editValue !== (row.value === null ? "" : String(row.value));
-        },
-        async save(row) {
+        async save(row, values) {
             try {
-                await api("PUT", `/api/entries/${row.id}`, {
-                    time: row.editTime, value: row.editValue, notes: row.editNotes,
-                });
+                await api("PUT", `/api/entries/${row.id}`, values);
                 toast("Saved");
                 dataChanged();
                 await this.load();
             } catch (error) {
                 toastError(error.message.includes("exists")
-                    ? new Error("There's already an entry at that time.") : error);
+                    ? new Error(values.time ? "There's already an entry at that time." : "This day already has an all-day entry.")
+                    : error);
             }
         },
         async remove(row) {
@@ -112,16 +121,20 @@ export default {
                 toastError(error);
             }
         },
-        async add() {
+        async add(values) {
             try {
                 await api("POST", "/api/entries", {
-                    tracker: this.tracker.name, date: this.date, ...this.adding,
+                    tracker: this.tracker.name, date: this.date, ...values,
                 });
                 dataChanged();
                 await this.load();
+                this.formKey += 1;
             } catch (error) {
-                toastError(error.message.includes("exists")
-                    ? new Error("There's already an entry at that time. Pick another time or edit it.") : error);
+                let message = "There's already an entry at that time. Pick another time or edit it.";
+                if (!values.time) {
+                    message = "A day can have one all-day entry. Edit that one, or give this one a time.";
+                }
+                toastError(error.message.includes("exists") ? new Error(message) : error);
             }
         },
         shift(days) {
@@ -144,6 +157,8 @@ export default {
             return facts;
         },
         formatDate,
+        formatTime,
+        formatValue,
     },
     template: `
         <modal-window v-if="tracker" @close="close">
@@ -165,55 +180,49 @@ export default {
                 </div>
             </template>
 
-            <p v-if="!loading && !rows.length" class="muted empty_line">Nothing logged on this day yet.</p>
+            <div v-if="rows.length" class="day_summary">
+                <span class="day_total">{{ formatValue(total, tracker) }}</span>
+                <span class="muted">{{ summary }}</span>
+            </div>
+            <p v-else-if="!loading" class="muted empty_line">Nothing logged on this day yet.</p>
 
-            <div v-if="rows.length" class="entry_table">
-                <div class="entry_row labels">
-                    <span>Time</span><span>Value</span><span>Notes</span><span></span>
-                </div>
-                <div v-for="row in rows" :key="row.id" class="entry_block">
-                    <div class="entry_row">
-                        <input type="time" v-model="row.editTime" :step="row.editTime.length > 5 ? 1 : 60" aria-label="Time">
-                        <select v-if="isBoolean" v-model="row.editValue" aria-label="Value">
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                        <div v-else class="with_unit">
-                            <input type="number" step="any" v-model="row.editValue" aria-label="Value">
-                            <span v-if="tracker.unit" class="unit">{{ tracker.unit }}</span>
+            <ul v-if="rows.length" class="entry_list">
+                <li v-for="row in rows" :key="row.id" class="entry_item" :class="{ editing: editing === row.id }">
+                    <entry-form v-if="editing === row.id" :tracker="tracker" :entry="row" submit-label="Save"
+                                cancelable @save="save(row, $event)" @cancel="editing = null" />
+
+                    <template v-else>
+                        <!-- The whole row opens the editor; the buttons are the keyboard way. -->
+                        <div class="entry_view" @click="editing = row.id">
+                            <span class="entry_time" :class="{ all_day: !row.time }">{{ formatTime(row.time) }}</span>
+                            <div class="entry_main">
+                                <span class="entry_value">{{ formatValue(row.value, tracker) }}</span>
+                                <span v-if="row.notes" class="entry_notes">{{ row.notes }}</span>
+                                <div v-if="row.source !== 'manual'" class="entry_source">
+                                    <span class="source_tag">{{ row.source }}</span>
+                                    <span v-for="fact in details(row.data)">{{ fact }}</span>
+                                </div>
+                            </div>
                         </div>
-                        <input v-model="row.editNotes" placeholder="Notes" aria-label="Notes">
-                        <span class="row_buttons">
-                            <button class="button small primary" :disabled="!isDirty(row)" @click="save(row)">Save</button>
-                            <button class="icon_button small danger" @click="remove(row)" aria-label="Delete entry"
-                                    data-tip="Delete">
+                        <span class="entry_actions">
+                            <button class="icon_button small" @click="editing = row.id"
+                                    aria-label="Edit entry" data-tip="Edit">
+                                <app-icon name="pen" :size="16" />
+                            </button>
+                            <button class="icon_button small danger" @click="remove(row)"
+                                    aria-label="Delete entry" data-tip="Delete">
                                 <app-icon name="trash" :size="16" />
                             </button>
                         </span>
-                    </div>
-                    <div v-if="row.source !== 'manual'" class="entry_source">
-                        <span class="source_tag">{{ row.source }}</span>
-                        <span v-for="fact in details(row.data)">{{ fact }}</span>
-                    </div>
-                </div>
-            </div>
+                    </template>
+                </li>
+            </ul>
 
-            <form class="entry_row add_row" @submit.prevent="add">
-                <input type="time" v-model="adding.time" aria-label="Time for new entry">
-                <select v-if="isBoolean" v-model="adding.value" aria-label="Value for new entry">
-                    <option value="1">Yes</option>
-                    <option value="0">No</option>
-                </select>
-                <div v-else class="with_unit">
-                    <input type="number" step="any" v-model="adding.value" placeholder="Value" aria-label="Value for new entry">
-                    <span v-if="tracker.unit" class="unit">{{ tracker.unit }}</span>
-                </div>
-                <input v-model="adding.notes" placeholder="Notes" aria-label="Notes for new entry">
-                <button class="button small primary" type="submit">
-                    <app-icon name="plus" :size="16" /> Add
-                </button>
-            </form>
-            <p class="muted hint_line">Leave the time empty for an entry that covers the whole day.</p>
+            <section class="add_entry">
+                <h3 class="section_label">Add an entry</h3>
+                <entry-form :key="formKey + (hasAllDay ? '-timed' : '')" :tracker="tracker" submit-label="Add"
+                            :needs-time="hasAllDay" @save="add" />
+            </section>
         </modal-window>
     `,
 };

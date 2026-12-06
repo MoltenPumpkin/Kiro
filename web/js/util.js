@@ -27,9 +27,9 @@ export const PRESET_COLORS = [
 
 /** The three kinds of metric, as the Metrics editor explains them. */
 export const KINDS = [
-    { id: "boolean", label: "Yes / No", hint: "Did it happen? Meditated, no alcohol, flossed." },
-    { id: "count", label: "Count", hint: "Things you add up with a tap. Workouts, glasses of water." },
-    { id: "number", label: "Number", hint: "A measurement you type in. Weight, sleep hours, mood." },
+    { id: "boolean", label: "Yes / No", icon: "check", hint: "Did it happen? Meditated, flossed." },
+    { id: "count", label: "Count", icon: "plus", hint: "Taps that add up. Workouts, glasses." },
+    { id: "number", label: "Number", icon: "hash", hint: "A measurement. Weight, sleep hours." },
 ];
 
 /** How a day's entries combine into one value (store.py AGGREGATES). */
@@ -41,6 +41,10 @@ export const AGGREGATES = {
     last: "Latest",
     count: "Number of entries",
 };
+
+
+/** The usual way each kind combines a day's entries (store.py DEFAULT_AGGREGATE). */
+export const DEFAULT_AGGREGATE = { boolean: "max", count: "sum", number: "avg" };
 
 
 // ---- Dates ------------------------------------------------------------------
@@ -70,6 +74,36 @@ export function todayIso() {
 export function nowTime() {
     const now = new Date();
     return `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`;
+}
+
+/**
+ * A stored time as people read it, in their own style:
+ * '08:30' -> "8:30 AM" (or "08:30" where 24-hour time is usual), '' -> "All day".
+ * Seconds are left off; quick-logged entries have them, but nobody needs them.
+ */
+export function formatTime(text) {
+    if (!text) {
+        return "All day";
+    }
+    const [hours, minutes] = text.split(":").map(Number);
+    return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+/**
+ * Several values of one day combined the way a metric's "aggregate" setting
+ * says (the same rules as store.py aggregate): combine([2, 3], "sum") -> 5.
+ */
+export function combine(values, how) {
+    if (how === "count") return values.length;
+    values = values.filter((value) => value !== null && value !== undefined);
+    if (!values.length) return null;
+    switch (how) {
+        case "avg": return values.reduce((a, b) => a + b, 0) / values.length;
+        case "max": return Math.max(...values);
+        case "min": return Math.min(...values);
+        case "last": return values[values.length - 1];
+        default: return values.reduce((a, b) => a + b, 0);
+    }
 }
 
 /** Move a date by a number of days: addDays('2026-12-31', 1) -> '2027-01-01'. */

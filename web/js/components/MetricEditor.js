@@ -18,7 +18,7 @@
    Color by        stronger color for bigger days, or the same color for
                    every logged day
 
- A live preview shows the Today card as you change things. Renaming a metric
+ The badge beside the name previews the icon and color as you pick them. Renaming a metric
  keeps all its entries (the backend moves them to the new name).
 ===============================================================================
 */
@@ -28,7 +28,7 @@ import ModalWindow from "./Modal.js";
 import { api } from "../api.js";
 import { METRIC_ICONS } from "../icons.js";
 import { state, loadTrackers, dataChanged, toast, toastError } from "../store.js";
-import { AGGREGATES, KINDS, PRESET_COLORS, hexToRgb, nextColor } from "../util.js";
+import { AGGREGATES, DEFAULT_AGGREGATE, KINDS, PRESET_COLORS, hexToRgb, nextColor } from "../util.js";
 
 /** Which daily-value choices make sense for each kind. */
 const AGGREGATE_CHOICES = {
@@ -76,13 +76,16 @@ export default {
         rgb() {
             return hexToRgb(this.form.color);
         },
+        /** A color picked with the custom picker, not one of the presets. */
+        isCustomColor() {
+            return !PRESET_COLORS.includes(this.form.color.toLowerCase());
+        },
     },
     watch: {
-        // A new kind starts on that kind's usual daily value.
+        // Choosing another kind switches to that kind's usual way of combining
+        // a day's entries (counts add up, numbers average), like the backend.
         "form.kind"(kind) {
-            if (!this.aggregateChoices.includes(this.form.aggregate)) {
-                this.form.aggregate = kind === "number" ? "avg" : "sum";
-            }
+            this.form.aggregate = DEFAULT_AGGREGATE[kind];
         },
     },
     methods: {
@@ -143,92 +146,96 @@ export default {
     },
     template: `
         <modal-window :title="isNew ? 'New metric' : 'Edit metric'" wide @close="close">
-            <form id="metric_form" class="metric_editor" @submit.prevent="save">
+            <form id="metric_form" class="metric_editor" :style="{ '--rgb': rgb }" @submit.prevent="save">
 
-                <!-- Live preview of the Today card -->
-                <div class="preview_card" :style="{ '--rgb': rgb }" aria-hidden="true">
-                    <span class="badge large"><app-icon :name="form.icon" :size="26" /></span>
-                    <div>
-                        <div class="preview_name">{{ form.name || 'Name' }}</div>
-                        <div class="muted">
-                            {{ KINDS.find(k => k.id === form.kind).label }}<template v-if="form.unit && form.kind !== 'boolean'"> · {{ form.unit }}</template>
-                        </div>
-                    </div>
+                <!-- Name, with a badge previewing the chosen icon and color -->
+                <div class="name_row">
+                    <span class="badge large" aria-hidden="true"><app-icon :name="form.icon" :size="24" /></span>
+                    <label class="field grow">
+                        <span>Name</span>
+                        <input v-model="form.name" maxlength="40" required placeholder="e.g. water, weight, meditate">
+                    </label>
                 </div>
 
-                <label class="field">
-                    <span>Name</span>
-                    <input v-model="form.name" maxlength="40" required placeholder="e.g. water, weight, meditate">
-                </label>
-
-                <fieldset class="field">
-                    <legend>What kind of metric?</legend>
-                    <div class="kind_choices">
+                <section class="form_section">
+                    <h3 class="section_label">Type</h3>
+                    <div class="kind_choices" role="radiogroup" aria-label="Kind of metric">
                         <label v-for="kind in KINDS" class="kind_choice" :class="{ selected: form.kind === kind.id }">
                             <input type="radio" name="kind" :value="kind.id" v-model="form.kind">
-                            <strong>{{ kind.label }}</strong>
-                            <span class="muted">{{ kind.hint }}</span>
+                            <span class="kind_icon"><app-icon :name="kind.icon" :size="18" /></span>
+                            <span class="kind_text">
+                                <strong>{{ kind.label }}</strong>
+                                <span class="muted">{{ kind.hint }}</span>
+                            </span>
                         </label>
                     </div>
-                </fieldset>
+                </section>
 
-                <div v-if="form.kind !== 'boolean'" class="field_row">
-                    <label class="field">
-                        <span>Unit</span>
-                        <input v-model="form.unit" list="unit_list" maxlength="12" placeholder="optional">
-                        <datalist id="unit_list"><option v-for="unit in UNIT_SUGGESTIONS" :value="unit"></option></datalist>
-                    </label>
-                    <label class="field">
-                        <span>Daily goal</span>
-                        <input type="number" step="any" min="0" v-model="form.goal" placeholder="optional">
-                    </label>
-                    <label v-if="form.kind === 'count'" class="field">
-                        <span>One tap adds</span>
-                        <input type="number" step="any" min="0" v-model.number="form.step">
-                    </label>
-                    <label class="field">
-                        <span>Several entries in a day</span>
-                        <select v-model="form.aggregate">
-                            <option v-for="choice in aggregateChoices" :value="choice">{{ AGGREGATES[choice] }}</option>
-                        </select>
-                    </label>
-                </div>
-
-                <fieldset class="field">
-                    <legend>Icon</legend>
-                    <div class="icon_picker" :style="{ '--rgb': rgb }">
-                        <button v-for="icon in icons" type="button" class="icon_choice"
-                                :class="{ selected: form.icon === icon }" :data-tip="icon"
-                                :aria-label="icon" :aria-pressed="form.icon === icon" @click="form.icon = icon">
-                            <app-icon :name="icon" />
-                        </button>
+                <section v-if="form.kind !== 'boolean'" class="form_section">
+                    <h3 class="section_label">Details</h3>
+                    <div class="details_grid">
+                        <label class="field">
+                            <span>Unit</span>
+                            <input v-model="form.unit" list="unit_list" maxlength="12" placeholder="glasses, kg, km ...">
+                            <datalist id="unit_list"><option v-for="unit in UNIT_SUGGESTIONS" :value="unit"></option></datalist>
+                        </label>
+                        <label class="field">
+                            <span>Daily goal</span>
+                            <input type="number" step="any" min="0" v-model="form.goal" placeholder="None">
+                        </label>
+                        <label v-if="form.kind === 'count'" class="field">
+                            <span>One tap adds</span>
+                            <input type="number" step="any" min="0" v-model.number="form.step">
+                        </label>
+                        <label class="field">
+                            <span>A day's entries</span>
+                            <select v-model="form.aggregate">
+                                <option v-for="choice in aggregateChoices" :value="choice">{{ AGGREGATES[choice] }}</option>
+                            </select>
+                        </label>
                     </div>
-                </fieldset>
+                </section>
 
-                <fieldset class="field">
-                    <legend>Color</legend>
-                    <div class="color_picker">
+                <section class="form_section">
+                    <h3 class="section_label">Look</h3>
+                    <div class="color_picker" role="group" aria-label="Color">
                         <button v-for="color in PRESET_COLORS" type="button" class="swatch"
-                                :class="{ selected: form.color === color }" :style="{ background: color }"
-                                :aria-label="'Color ' + color" @click="form.color = color"></button>
-                        <label class="custom_color" data-tip="Any color">
+                                :class="{ selected: form.color.toLowerCase() === color }" :style="{ background: color }"
+                                :aria-label="'Color ' + color" :aria-pressed="form.color.toLowerCase() === color"
+                                @click="form.color = color"></button>
+                        <!-- Any other color: a rainbow swatch over the browser's color picker -->
+                        <label class="swatch custom_swatch" :class="{ selected: isCustomColor }" data-tip="Any color"
+                               :style="isCustomColor ? { background: form.color } : null">
                             <input type="color" v-model="form.color" aria-label="Pick any color">
                         </label>
                     </div>
-                </fieldset>
+                    <div class="icon_picker" role="group" aria-label="Icon">
+                        <button v-for="icon in icons" type="button" class="icon_choice"
+                                :class="{ selected: form.icon === icon }" :data-tip="icon"
+                                :aria-label="icon" :aria-pressed="form.icon === icon" @click="form.icon = icon">
+                            <app-icon :name="icon" :size="20" />
+                        </button>
+                    </div>
+                </section>
 
-                <fieldset class="field">
-                    <legend>Calendar</legend>
-                    <label class="toggle">
-                        <input type="checkbox" v-model="form.show_values">
-                        <span>Show each day's number in its square</span>
+                <section class="form_section">
+                    <h3 class="section_label">Calendar</h3>
+                    <label class="switch_row">
+                        <span class="switch_text">
+                            <strong>Show numbers</strong>
+                            <span class="muted">Write each day's value in its square.</span>
+                        </span>
+                        <input type="checkbox" class="switch" v-model="form.show_values">
                     </label>
-                    <label v-if="form.kind !== 'boolean'" class="toggle">
-                        <input type="checkbox" :checked="form.color_by === 'presence'"
+                    <label v-if="form.kind !== 'boolean'" class="switch_row">
+                        <span class="switch_text">
+                            <strong>One color for every logged day</strong>
+                            <span class="muted">Instead of stronger colors for bigger days.</span>
+                        </span>
+                        <input type="checkbox" class="switch" :checked="form.color_by === 'presence'"
                                @change="form.color_by = $event.target.checked ? 'presence' : 'value'">
-                        <span>Same color for every logged day (instead of stronger for bigger days)</span>
                     </label>
-                </fieldset>
+                </section>
             </form>
 
             <template #footer>

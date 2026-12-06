@@ -730,8 +730,11 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
     position: fixed;
     inset: 0;
     z-index: 20;
-    display: grid;
-    place-items: center;
+    /* Flex, not grid: a grid column would stretch to the popup's widest
+       content and push it off a phone screen. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 20px;
     background: rgb(0 0 0 / 65%);
     animation: fade_in 0.15s ease-out;
@@ -779,45 +782,213 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes fade_in { from { opacity: 0; } }
 @keyframes pop_in { from { opacity: 0; transform: scale(0.97); } }
 
-/* Day editor. */
-.day_title { display: flex; align-items: center; gap: 12px; }
-.day_nav { display: flex; align-items: center; gap: 4px; color: var(--text-2); font-size: 14px; }
-
-.entry_table { display: flex; flex-direction: column; gap: 8px; }
-
-.entry_row {
-    display: grid;
-    grid-template-columns: 120px 150px 1fr auto;
-    gap: 8px;
-    align-items: center;
+/* Small grey heading over a group of fields: "Add an entry", "Look" ... */
+.section_label {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
 }
 
-.entry_row.labels { font-size: 12px; color: var(--text-2); }
-.entry_row input, .entry_row select { width: 100%; }
-.entry_source { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-2); padding: 4px 0 0 2px; }
-.add_row { padding-top: 12px; border-top: 1px solid var(--border); }
-
-/* Metric editor. */
-.metric_editor { display: flex; flex-direction: column; gap: 18px; }
-
-.preview_card {
+/* A number box with its unit inside, at the right edge: [ 5      glasses ] */
+.input_unit {
+    flex: 1 1 140px;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px;
-    border-radius: var(--radius);
-    background: linear-gradient(160deg, rgb(var(--rgb) / 18%), var(--surface-2) 70%);
-    border: 1px solid rgb(var(--rgb) / 50%);
+    min-width: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
 }
 
-.preview_name { font-weight: 700; font-size: 18px; text-transform: capitalize; }
+.input_unit:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.input_unit input { flex: 1; width: 100%; border: none; background: none; outline: none; font-size: 16px; }
+/* No up/down arrows: typing is quicker, and they crowd the unit. */
+.input_unit input::-webkit-inner-spin-button, .input_unit input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.input_unit input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.input_unit span { padding-right: 12px; color: var(--text-2); font-size: 14px; white-space: nowrap; }
+
+/* Two or more buttons joined into one control, one of them chosen (Yes / No). */
+.segmented {
+    flex: 1 1 180px;
+    display: flex;
+    padding: 3px;
+    gap: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+}
+
+.segmented button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    cursor: pointer;
+}
+
+.segmented button:hover { color: var(--text); }
+.segmented button.chosen { background: rgb(var(--rgb) / 22%); color: var(--text); font-weight: 600; }
+
+/* A quiet dashed button that adds something optional ("Add time"). */
+.chip_button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    min-height: 40px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.chip_button:hover { color: var(--text); border-color: var(--text-2); }
+
+/* An on/off switch, drawn from a plain checkbox. */
+.switch {
+    appearance: none;
+    flex-shrink: 0;
+    position: relative;
+    width: 40px;
+    height: 24px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-2);
+    transition: transform 0.15s, background 0.15s;
+}
+
+.switch:checked { background: var(--accent); border-color: var(--accent); }
+.switch:checked::after { transform: translateX(16px); background: #04140b; }
+
+/* A setting's name and explanation on the left, its switch on the right. */
+.switch_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+.switch_row + .switch_row { border-top: 1px solid var(--border); }
+.switch_text { display: flex; flex-direction: column; gap: 2px; }
+.switch_text strong { font-weight: 500; }
+.switch_text .muted { font-size: 13px; }
+
+/* Day editor. */
+.day_title { display: flex; align-items: center; gap: 12px; }
+.day_title h2 { text-transform: capitalize; }
+.day_nav { display: flex; align-items: center; gap: 4px; color: var(--text-2); font-size: 14px; }
+
+.day_summary { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.day_total { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.entry_list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+.entry_item { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 0; }
+.entry_item + .entry_item { border-top: 1px solid var(--border); }
+.entry_item:hover { background: rgb(255 255 255 / 2%); }
+.entry_item.editing { padding: 12px; background: var(--surface-2); }
+.entry_item.editing .entry_form { flex: 1; }
+.entry_item.editing :is(.input_unit, .segmented, .time_field, .notes_input) { background: var(--surface); }
+
+/* The clickable part of a row: time, value and note. */
+.entry_view {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 12px;
+    cursor: pointer;
+}
+
+.entry_time { width: 72px; flex-shrink: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.entry_time.all_day { color: var(--text-2); }
+.entry_main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.entry_value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.entry_notes { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+.entry_source { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-2); padding-top: 2px; }
+
+/* Edit and delete show on hover (always on touch screens, which can't hover). */
+.entry_actions { display: flex; gap: 2px; opacity: 0; transition: opacity 0.1s; }
+.entry_item:hover .entry_actions, .entry_actions:focus-within { opacity: 1; }
+@media (hover: none) { .entry_actions { opacity: 1; } }
+
+.add_entry { padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* The entry form (components/EntryForm.js): two rows that wrap on phones. */
+.entry_form { display: flex; flex-direction: column; gap: 10px; }
+.entry_form_row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.entry_form_row .button { min-height: 40px; }
+.notes_input { flex: 1 1 200px; }
+.entry_form_buttons { display: flex; gap: 8px; margin-left: auto; }
+
+.time_field {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 6px;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+}
+
+.time_field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.time_field input { width: 130px; border: none; background: none; outline: none; padding: 8px 4px; }
+
+/* Metric editor. */
+.metric_editor { display: flex; flex-direction: column; gap: 24px; }
+.form_section { display: flex; flex-direction: column; gap: 12px; }
+.form_section .section_label { margin: 0; }
+
+.name_row { display: flex; align-items: flex-end; gap: 14px; }
+.name_row .badge { transition: background 0.15s; }
+.grow { flex: 1; }
+.name_row input { font-size: 17px; padding: 11px 12px; }
 
 .kind_choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
 .kind_choice {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 10px;
     padding: 12px;
     border-radius: var(--radius-small);
     border: 1px solid var(--border-strong);
@@ -826,46 +997,62 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
     font-size: 13px;
 }
 
-.kind_choice strong { font-size: 15px; }
-.kind_choice input { position: absolute; opacity: 0; }
-.kind_choice.selected { border-color: var(--accent); background: rgb(var(--accent-rgb) / 8%); }
+.kind_choice input { position: absolute; opacity: 0; pointer-events: none; }
+.kind_choice:hover { border-color: var(--text-2); }
+.kind_choice.selected { border-color: rgb(var(--rgb)); background: rgb(var(--rgb) / 10%); }
 .kind_choice:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.icon_picker { display: grid; grid-template-columns: repeat(auto-fill, 40px); gap: 6px; }
+.kind_icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text-2);
+}
+
+.kind_choice.selected .kind_icon { background: rgb(var(--rgb)); color: rgb(0 0 0 / 82%); }
+.kind_text { display: flex; flex-direction: column; gap: 2px; }
+.kind_text strong { font-size: 15px; }
+
+.details_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+
+.color_picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.swatch {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+}
+
+.swatch.selected { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+
+/* The "any color" swatch: a color wheel until a custom color is chosen. */
+.custom_swatch { background: conic-gradient(#eb6263, #d28e05, #0aac23, #00a888, #338ced, #9887ef, #e24d8b, #eb6263); }
+.custom_swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: none; }
+
+/* Icons fill the full width in even columns. */
+.icon_picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
 
 .icon_choice {
     display: grid;
     place-items: center;
-    width: 40px;
     height: 40px;
     border-radius: 10px;
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
     background: var(--surface-2);
     color: var(--text-2);
     cursor: pointer;
 }
 
-.icon_choice:hover { color: var(--text); border-color: var(--text-2); }
-.icon_choice.selected { background: rgb(var(--rgb)); border-color: rgb(var(--rgb)); color: #050505; }
-
-.color_picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-.swatch {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    cursor: pointer;
-}
-
-.swatch.selected { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
-
-.custom_color input {
-    width: 40px;
-    height: 32px;
-    padding: 2px;
-    cursor: pointer;
-}
+.icon_choice:hover { color: var(--text); border-color: var(--border-strong); }
+.icon_choice.selected { background: rgb(var(--rgb)); color: rgb(0 0 0 / 82%); }
 
 
 /* ----------------------------------------------------------------------------
@@ -957,7 +1144,6 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
     h1 { font-size: 24px; }
     .toast_area { bottom: 84px; }
     .kind_choices { grid-template-columns: 1fr; }
-    .entry_row { grid-template-columns: 1fr 1fr; }
-    .entry_row.labels { display: none; }
+    .kind_choice { align-items: center; }
     .metric_list li { flex-wrap: wrap; }
 }
