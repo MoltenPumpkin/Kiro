@@ -1,0 +1,66 @@
+{#
+  ===========================================================================
+  kiro_template.html
+ 
+  This is a TEMPLATE: an ordinary web page with some blanks and instructions
+  that Jinja2 fills in. Jinja2 uses three kinds of special markers:
+ 
+    {{ something }}   - "Print the value of something here."
+    {% something %}   - "Do something here", like a loop or an if-statement.
+                        These print nothing themselves.
+    {#  ...  # }      - A comment, like this one (written without the space
+                        before the closing brace). It's for humans reading
+                        the template and is removed from the finished page.
+ 
+  Everything else is normal HTML and is copied to the finished page as-is.
+  ===========================================================================
+#}
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Kiro Tracker</title>
+        <link rel="stylesheet" href="kiro.css">
+        <link rel="icon" href="">
+
+        <style>
+            :root {
+                {% for name, value in colors.items() %}
+                --{{ name | lower }}: {{ value }};
+                {% endfor %}
+            }
+
+            {% for name in colors %}
+            .{{ name | lower }}_background {
+                background-color: var(--{{ name | lower }});
+            }
+            {% endfor %}
+
+        </style>
+
+    </head>
+
+    <body>
+        
+        {% for metric_name, month in data_by_months.items() %}
+            <h1 style="font-family: sans-serif; width: 100%; color: aliceblue; text-align: center; margin-top: 12px;">{{metric_name[0] | upper + metric_name[1:]}} 2026</h1>
+            <div class="shelf_of_boxes">
+                {% for month, day in month.items() %}
+                <div class='box {{ data_constants["METRICS"][metric_name]["color_primary"] | lower }}3_background'>
+
+                    <div class='headline'>{{ month[0] | upper + month[1:] }}</div>
+                    <div class='cell_grid'>
+                        {% for day, value in day.items() %}
+                            {% if metric_name in data_constants['METRICS'] %}
+                                <div class='cell {{ data_constants["METRICS"][metric_name]["color_primary"] | lower }}{% if value == 0 %}2{% endif %}_background'></div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </body>
+</html>

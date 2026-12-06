@@ -1,0 +1,119 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    background-color: rgb(0, 0, 0);
+
+    border-style: solid;
+    border-width: 2px;
+    border-color: rgb(63, 251, 148);
+}
+
+.shelf_of_boxes {
+    margin-left: 40px;
+    margin-right: 40px;
+
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: center;
+    
+    border-style: solid;
+    border-width: 2px;
+    /* border-color: rgb(15, 185, 247); */
+}
+
+.box{
+    margin: 24px;
+    padding: 24px;
+    border-radius: 24px;
+}
+
+.cell_grid {
+    display: grid;
+    grid-template-rows: repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
+    grid-gap: 12px;
+}
+
+.headline {
+    font-family: sans-serif;
+    font-weight: bold;
+    font-size: 60px;
+    color: aliceblue;
+
+    padding-bottom: 12px;
+
+    border-width: 1px;
+    border-color: red;
+
+    /* text-align: center; */
+}
+
+.cell {
+    width: 60px;
+    height: 60px;
+    
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+}
+
+.cell_empty {
+    width: 60px;
+    height: 60px;
+    
+    background-color: rgb(78, 3, 10);
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+}
+
+
+/* The mobile-first pre-defined media queries: */
+
+/* xl (everything wider than 1280px) */
+@media (min-width: 1280px) {
+    .box {
+        margin: 8px;
+        border-radius: 8px;
+        padding: 8px;
+    }
+
+    .headline {
+        font-size: 20px;
+    }
+    .cell_grid {
+        grid-gap: 4px;
+    }
+    .cell {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+    }
+
+    .cell_empty {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+    }
+}
+
+
+/* xs (everything wider than 475px) */
+/* @media (min-width: 475px) {} */
+
+/* sm (everything wider than 640px) */
+/* @media (min-width: 640px) {} */
+
+/* md (everything wider than 768px) */
+/* @media (min-width: 768px) {} */
+
+/* lg (everything wider than 1024px) */
+/* @media (min-width: 1024px) {} */
+
+
+/* 2xl (everything wider than 1536px) */
+/* @media (min-width: 1536px) {} */
+
