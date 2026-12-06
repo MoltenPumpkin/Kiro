@@ -92,11 +92,21 @@ def open_db(path=None):
     back), so nothing is ever half-saved. The connection is always closed.
 
     Rows come back as sqlite3.Row, readable by name: row["tracker"].
+
+    No database file is needed to start with: if it doesn't exist (a fresh
+    copy of Kiro, or my_data.db was deleted, even while Kiro is running) a
+    new, empty one is made here with every table, and its folder too.
     """
-    con = sqlite3.connect(path or DB_FILE, timeout=10)
+    path = Path(path or DB_FILE)
+    is_new = not path.exists()
+    if is_new:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path, timeout=10)
     con.row_factory = sqlite3.Row
     try:
         with con:          # sqlite3's own "commit on success, roll back on error"
+            if is_new:
+                set_up(con)
             yield con
     finally:
         con.close()
@@ -188,39 +198,48 @@ def column_names(con, table):
 
 def initialize(path=None):
     """
-    Create any missing tables, columns and indexes. Safe to run every time
-    Kiro starts: existing data is never changed except to fill in the new
-    columns of an older database.
+    Create the database if it's missing, or bring an existing one up to
+    date. Safe to run every time Kiro starts: existing data is never changed
+    except to fill in the new columns of an older database.
     """
     with open_db(path) as con:
-        for sql in TABLES:
-            con.execute(sql)
+        set_up(con)
 
-        # Upgrade older tables one missing column at a time.
-        for table, column, definition in NEW_COLUMNS:
-            if column not in column_names(con, table):
-                con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
-                # Metrics from the first version get their original icons.
-                if (table, column) == ("trackers", "icon"):
-                    for name, legacy in LEGACY_TRACKERS.items():
-                        con.execute("UPDATE trackers SET icon = ? WHERE name = ?",
-                                    (legacy["icon"], name))
 
-        for sql in INDEXES:
-            con.execute(sql)
+def set_up(con):
+    """
+    Create any missing tables, columns and indexes on an open connection.
+    Running it again changes nothing, so it's used both for brand new files
+    (by open_db) and for upgrading older ones (by initialize).
+    """
+    for sql in TABLES:
+        con.execute(sql)
 
-        # Any metric that has entries but no row in trackers (true for every
-        # metric in a database made before trackers existed) gets one now.
-        orphans = con.execute("""
-            SELECT DISTINCT tracker FROM metrics
-            WHERE tracker NOT IN (SELECT name FROM trackers)
-        """).fetchall()
-        for (name,) in orphans:
-            legacy = LEGACY_TRACKERS.get(name, {})
-            con.execute(
-                "INSERT INTO trackers (name, color, icon) VALUES (?, ?, ?)",
-                (name, legacy.get("color", DEFAULT_COLOR), legacy.get("icon", DEFAULT_ICON)),
-            )
+    # Upgrade older tables one missing column at a time.
+    for table, column, definition in NEW_COLUMNS:
+        if column not in column_names(con, table):
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+            # Metrics from the first version get their original icons.
+            if (table, column) == ("trackers", "icon"):
+                for name, legacy in LEGACY_TRACKERS.items():
+                    con.execute("UPDATE trackers SET icon = ? WHERE name = ?",
+                                (legacy["icon"], name))
+
+    for sql in INDEXES:
+        con.execute(sql)
+
+    # Any metric that has entries but no row in trackers (true for every
+    # metric in a database made before trackers existed) gets one now.
+    orphans = con.execute("""
+        SELECT DISTINCT tracker FROM metrics
+        WHERE tracker NOT IN (SELECT name FROM trackers)
+    """).fetchall()
+    for (name,) in orphans:
+        legacy = LEGACY_TRACKERS.get(name, {})
+        con.execute(
+            "INSERT INTO trackers (name, color, icon) VALUES (?, ?, ?)",
+            (name, legacy.get("color", DEFAULT_COLOR), legacy.get("icon", DEFAULT_ICON)),
+        )
 
 
 # -----------------------------------------------------------------------------

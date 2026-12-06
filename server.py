@@ -7,6 +7,9 @@
      python3 server.py --open       ...and open it in your browser
      python3 server.py --port 9000  use a different port
 
+ Stop it with Ctrl+C in the terminal it's running in. (README.md explains
+ how to stop a copy running somewhere you can't see.)
+
  Nothing to install: only Python 3.11 or newer. The page lives in web/ and
  the backend in backend/ (see backend/__init__.py for a map). Your data is
  in my_data.db; set KIRO_DB=other.db to use a different file.
@@ -14,6 +17,8 @@
 """
 
 import argparse
+import errno
+import sys
 import webbrowser
 from http.server import ThreadingHTTPServer
 
@@ -27,18 +32,37 @@ def main():
     parser.add_argument("--open", action="store_true", help="open Kiro in your browser")
     args = parser.parse_args()
 
-    db.initialize()                     # create or upgrade the database first
+    # Create the database (a new, empty one if the file doesn't exist yet)
+    # or upgrade an older one, before anything else.
+    is_new = not db.DB_FILE.exists()
+    db.initialize()
 
     # 127.0.0.1 = only this computer can connect, not others on your network.
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE:
+            raise
+        # Usually Kiro is already running (maybe in another terminal).
+        sys.exit(
+            f"Port {args.port} is already in use, probably by Kiro running somewhere else.\n"
+            f"Either open http://localhost:{args.port} and use that one, start this one on another\n"
+            f"port (python3 server.py --port {args.port + 1}), or stop the other one\n"
+            f"(README.md, \"Stopping Kiro\")."
+        )
+
     url = f"http://localhost:{args.port}"
-    print(f"Kiro is running at {url}  (database: {db.DB_FILE.name})  Ctrl+C stops it.")
+    print(f"Kiro is running at {url}")
+    print(f"Database: {db.DB_FILE}" + ("  (new and empty)" if is_new else ""))
+    print("Press Ctrl+C to stop.")
     if args.open:
         webbrowser.open(url)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped.")
+    finally:
+        server.server_close()           # free the port straight away
 
 
 if __name__ == "__main__":

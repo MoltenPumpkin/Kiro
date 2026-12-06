@@ -6,39 +6,303 @@ stand-in until the full cross-platform Kiro is ready, so it is built to be
 simple to run and easy to move away from. Everything lives in one SQLite
 file, `my_data.db`, and can be exported to JSON or CSV at any time.
 
+## Contents
+
+- [Running it](#running-it)
+- [Stopping Kiro and freeing a port](#stopping-kiro-and-freeing-a-port)
+- [The database file](#the-database-file)
+- [Command-line tool](#command-line-tool)
+- [Command cheat sheet](#command-cheat-sheet)
+- [What you can track](#what-you-can-track)
+- [Importing data](#importing-data)
+- [How it's built](#how-its-built)
+
 ## Running it
 
-You need Python 3.9 or newer. Nothing needs installing: the backend uses only
-Python's standard library, and Vue comes bundled in `web/vendor/`.
+You need **Python 3.11 or newer**. Nothing needs installing: the backend uses
+only Python's standard library, and Vue comes bundled in `web/vendor/`.
+
+Check your version with:
 
 ```bash
-python3 server.py --open
+python3 --version
 ```
 
-That serves Kiro at http://localhost:8000 (use `--port` to change it). The
-server only listens on your own computer.
+On Windows, the command is usually `python` or `py` instead of `python3`. Use
+whichever one `--version` works with in every command below.
 
-The first run upgrades `my_data.db` in place. It adds a few columns and tables
-and changes none of your existing rows. To try Kiro on a copy instead, point
-`KIRO_DB` at another file:
+### Start the server
+
+Open a terminal in the Kiro folder (the one with `server.py` in it):
 
 ```bash
-KIRO_DB=/path/to/copy.db python3 server.py
+cd path/to/Kiro
 ```
 
-There is also a small command-line tool:
-
-```bash
-python3 app.py log lift 1 --notes "leg day"
-```
+Start Kiro:
 
 ```bash
-python3 app.py show
+python3 server.py
+```
+
+It prints where it's running and which database file it's using:
+
+```
+Kiro is running at http://localhost:8000
+Database: /home/you/Kiro/my_data.db
+Press Ctrl+C to stop.
+```
+
+Open http://localhost:8000 in your browser. The terminal has to stay open;
+closing it stops Kiro. The server only accepts connections from your own
+computer, never from others on your network.
+
+Options can be combined:
+
+| Option         | What it does                                  | Example                                |
+|----------------|-----------------------------------------------|----------------------------------------|
+| `--open`       | also opens Kiro in your browser               | `python3 server.py --open`             |
+| `--port N`     | use port N instead of 8000                    | `python3 server.py --port 8001`        |
+| `--help`       | lists the options                             | `python3 server.py --help`             |
+
+Use `localhost` in the address, not `127.0.0.1`. They're the same computer,
+but Strava only sends you back to the address you registered (`localhost`).
+
+### Run it in the background (optional)
+
+To keep Kiro running after you close the terminal (Linux and macOS):
+
+```bash
+nohup python3 server.py > kiro.log 2>&1 &
+```
+
+Its messages go to `kiro.log`. Since it has no window, stop it the way the
+next section describes.
+
+On Windows (PowerShell), this starts it without a window:
+
+```powershell
+Start-Process python -ArgumentList "server.py" -WindowStyle Hidden
+```
+
+## Stopping Kiro and freeing a port
+
+**In the terminal where it's running**, press **Ctrl+C**. That stops it and
+frees the port straight away.
+
+Don't use Ctrl+Z on Linux or macOS. It only *pauses* the program, and the
+port stays taken. If you already did, type `fg` and press Enter to bring it
+back, then press Ctrl+C.
+
+If you start Kiro while another copy is still running, it says so:
+
+```
+Port 8000 is already in use, probably by Kiro running somewhere else.
+```
+
+You can open http://localhost:8000 and use the copy that's already running.
+Or start this one on another port with `--port 8001`. Or stop the other copy
+using the steps below.
+
+### Linux and macOS
+
+1. Find what's using the port (change 8000 to your port):
+
+   ```bash
+   lsof -nP -iTCP:8000 -sTCP:LISTEN
+   ```
+
+   You get a line like the one below. The number under PID is the program's
+   ID. No output means the port is already free.
+
+   ```
+   COMMAND   PID  USER  FD  TYPE  DEVICE  SIZE/OFF  NODE  NAME
+   python3   4821 you   3u  IPv4  ...     0t0       TCP   127.0.0.1:8000 (LISTEN)
+   ```
+
+2. Stop it, using that PID:
+
+   ```bash
+   kill 4821
+   ```
+
+3. Only if it's still there after a few seconds (check with step 1 again),
+   force it:
+
+   ```bash
+   kill -9 4821
+   ```
+
+Shortcut: stop whatever is using port 8000 in one go:
+
+```bash
+kill $(lsof -t -iTCP:8000 -sTCP:LISTEN)
+```
+
+Or stop every running Kiro server, whatever its port:
+
+```bash
+pkill -f server.py
+```
+
+On Linux, `fuser` can do the same in one step:
+
+```bash
+fuser -k 8000/tcp
+```
+
+If `lsof` lists nothing but the port still seems taken, the program may
+belong to another user. Run the same command with `sudo` in front.
+
+### Windows
+
+In **PowerShell**:
+
+1. Find the program using the port:
+
+   ```powershell
+   Get-NetTCPConnection -LocalPort 8000 -State Listen | Select-Object OwningProcess
+   ```
+
+2. Stop it, using the number shown (the process ID):
+
+   ```powershell
+   Stop-Process -Id 4821
+   ```
+
+   Or both steps in one go:
+
+   ```powershell
+   Get-NetTCPConnection -LocalPort 8000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }
+   ```
+
+In **Command Prompt** (cmd):
+
+1. Find the program using the port. The last number on the LISTENING line is
+   the process ID:
+
+   ```bat
+   netstat -ano | findstr :8000
+   ```
+
+2. Stop it:
+
+   ```bat
+   taskkill /PID 4821 /F
+   ```
+
+## The database file
+
+All your data is in one file, `my_data.db`, in the Kiro folder.
+
+**You don't need one to start.** If the file doesn't exist, Kiro makes a new,
+empty one the moment it needs it, when the server starts or when you run
+`app.py`. If you delete it while Kiro is running, the next action makes a new
+empty one too. The server's startup message says `(new and empty)` when that
+happens.
+
+Opening an older `my_data.db` upgrades it in place. Kiro adds the newer
+columns and tables and leaves your existing rows unchanged.
+
+| To ...                         | Do this                                                                 |
+|--------------------------------|-------------------------------------------------------------------------|
+| Back it up                     | Download **Backup (JSON)** on the Entries page, `python3 app.py export backup.json`, or copy `my_data.db` while Kiro is stopped |
+| Restore a backup               | Drop the `.json` file on the Import page                                 |
+| Start over with no data        | Stop Kiro, delete (or rename) `my_data.db`, start Kiro again             |
+| Use a different file           | Set `KIRO_DB` to its path (below)                                        |
+
+Deleting `my_data.db` can't be undone. Rename it (for example to
+`my_data.old.db`) if you might want it back.
+
+`KIRO_DB` makes Kiro use another file, which is handy for trying things on a
+copy. If the file or its folder doesn't exist, it's created.
+
+Linux and macOS (for that one command):
+
+```bash
+KIRO_DB=/path/to/test.db python3 server.py
+```
+
+Windows PowerShell (for the rest of that window):
+
+```powershell
+$env:KIRO_DB = "C:\path\to\test.db"
+```
+
+```powershell
+python server.py
+```
+
+Windows Command Prompt:
+
+```bat
+set KIRO_DB=C:\path\to\test.db
+```
+
+```bat
+python server.py
+```
+
+## Command-line tool
+
+`app.py` logs and reads data without opening the page. It works whether or
+not the server is running.
+
+| Command | What it does |
+|---------|--------------|
+| `python3 app.py metrics` | List your metrics with their kind, unit and number of entries |
+| `python3 app.py log NAME` | Log the usual amount for today: a count adds its step (usually 1); a yes/no metric becomes "yes" |
+| `python3 app.py log NAME VALUE` | Log a value: counts add it, numbers and yes/no set it (yes/no: `1` = yes, `0` = no) |
+| `python3 app.py show` | Print the 20 most recent entries |
+| `python3 app.py show NAME --limit 50` | The 50 most recent entries of one metric |
+| `python3 app.py export FILE.json` | Save a full backup (every metric and entry) |
+| `python3 app.py --help` | List the commands; `python3 app.py log --help` and so on for each one |
+
+Options for `log`:
+
+| Option | Meaning | Example |
+|--------|---------|---------|
+| `--date YYYY-MM-DD` | log on another day (default today) | `--date 2026-12-05` |
+| `--time HH:MM` | give the entry a time (24-hour) | `--time 07:30` |
+| `--notes "text"` | add a note | `--notes "leg day"` |
+
+Examples:
+
+```bash
+python3 app.py log water
 ```
 
 ```bash
-python3 app.py export backup.json
+python3 app.py log weight 80.5
 ```
+
+```bash
+python3 app.py log meditate 0 --date 2026-12-05
+```
+
+```bash
+python3 app.py log lift 1 --time 18:00 --notes "leg day"
+```
+
+Metric names are the ones the Metrics page shows (capitals don't matter).
+`app.py` can't create metrics: add them on the Metrics page first.
+
+## Command cheat sheet
+
+| I want to ... | Command |
+|---------------|---------|
+| Start Kiro | `python3 server.py` |
+| Start it and open the browser | `python3 server.py --open` |
+| Start it on another port | `python3 server.py --port 8001` |
+| Stop it | **Ctrl+C** in its terminal |
+| See what's using port 8000 (Linux/macOS) | `lsof -nP -iTCP:8000 -sTCP:LISTEN` |
+| Stop whatever is on port 8000 (Linux/macOS) | `kill $(lsof -t -iTCP:8000 -sTCP:LISTEN)` |
+| Stop every Kiro server (Linux/macOS) | `pkill -f server.py` |
+| See what's using port 8000 (Windows) | `netstat -ano \| findstr :8000` |
+| Stop a program by its ID (Windows) | `taskkill /PID <id> /F` |
+| Log something | `python3 app.py log water` |
+| Back up | `python3 app.py export backup.json` |
+| Start fresh | stop Kiro, delete `my_data.db`, start Kiro |
 
 ## What you can track
 

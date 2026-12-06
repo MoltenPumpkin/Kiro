@@ -44,14 +44,17 @@ def command_log(args):
 
 def command_metrics(args):
     """List every metric with its kind and how many entries it has."""
-    for tracker in store.list_trackers():
+    trackers = store.list_trackers()
+    if not trackers:
+        print("No metrics yet. Add one on the Metrics page (python3 server.py).")
+    for tracker in trackers:
         unit = f" ({tracker['unit']})" if tracker["unit"] else ""
         print(f"{tracker['name']:<20} {tracker['kind']:<8}{unit:<10} {tracker['entries']} entries")
 
 
 def command_show(args):
     """Print the most recent entries, optionally for one metric."""
-    result = store.list_entries(tracker=args.metric, limit=args.limit)
+    result = store.list_entries(tracker=args.metric.lower() if args.metric else None, limit=args.limit)
     for entry in result["entries"]:
         time = entry["time"] or "     "
         notes = f"  {entry['notes']}" if entry["notes"] else ""
