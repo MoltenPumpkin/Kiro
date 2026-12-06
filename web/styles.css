@@ -1,0 +1,963 @@
+/*
+===============================================================================
+ web/styles.css  -  how Kiro looks
+===============================================================================
+
+ Sections:
+   1.  Design tokens       colors, sizes and fonts, set once here
+   2.  Base                page defaults, text, links, form controls
+   3.  Layout              sidebar (bottom bar on phones) and page area
+   4.  Buttons
+   5.  Shared pieces       badges, panels, empty states, tables, tags
+   6.  Heat cells          the squares shared by every calendar
+   7.  Today page          metric cards
+   8.  Insights page       stat tiles, heatmap, month grid
+   9.  Entries, Metrics, Import pages
+   10. Popups              modal, day editor, metric editor
+   11. Tooltip and toast
+   12. Small screens
+
+ Metric colors: an element sets --rgb to its metric's color as "r g b"
+ (e.g. style="--rgb: 51 140 237"), and everything inside uses
+ rgb(var(--rgb)) or rgb(var(--rgb) / 30%), a see-through version. One
+ variable colors a whole card, calendar or badge.
+===============================================================================
+*/
+
+
+/* ----------------------------------------------------------------------------
+   1. Design tokens
+---------------------------------------------------------------------------- */
+
+:root {
+    --bg: #0b0c0f;                    /* page background */
+    --surface: #14161b;               /* cards and panels */
+    --surface-2: #1c1f26;             /* inputs, hover, raised things */
+    --border: rgb(255 255 255 / 8%);
+    --border-strong: rgb(255 255 255 / 16%);
+    --text: #efefef;
+    --text-2: #9c9c9c;                /* secondary text */
+    --accent: #3ffb94;                /* Kiro green */
+    --accent-rgb: 63 251 148;
+    --danger: #eb6263;
+
+    /* Heat levels: how strong a calendar square's color is (level 0 = empty). */
+    --heat-0: rgb(255 255 255 / 6%);
+    --heat-1: 30%;
+    --heat-2: 52%;
+    --heat-3: 76%;
+    --heat-4: 100%;
+
+    --radius: 14px;
+    --radius-small: 8px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --cell: 13px;                     /* heatmap square size */
+    --cell-gap: 3px;
+}
+
+
+/* ----------------------------------------------------------------------------
+   2. Base
+---------------------------------------------------------------------------- */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 var(--font);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 28px; letter-spacing: -0.02em; }
+h2 { font-size: 17px; }
+h1, h2 { text-transform: capitalize; }        /* metric names are stored lowercase */
+
+a { color: var(--accent); }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+.muted { color: var(--text-2); }
+.small_text { font-size: 13px; }
+
+/* Every text box and dropdown. */
+input, select, textarea {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    padding: 8px 10px;
+    min-width: 0;
+}
+
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+input[type="date"], input[type="time"] { color-scheme: dark; }
+
+/* Hidden on screen but still readable by screen readers (e.g. file input). */
+.visually_hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+/* Icons draw as 2px rounded lines in the text color (see js/icons.js). */
+.icon {
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* ----------------------------------------------------------------------------
+   3. Layout
+---------------------------------------------------------------------------- */
+
+.app {
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 14px;
+    border-right: 1px solid var(--border);
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0 12px 20px;
+}
+
+.nav_link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-small);
+    color: var(--text-2);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.nav_link:hover { background: var(--surface); color: var(--text); }
+.nav_link.active { background: var(--surface-2); color: var(--text); }
+.nav_link.active .icon { color: var(--accent); }
+
+.content {
+    min-width: 0;                     /* lets wide tables scroll instead of stretching */
+    padding: 32px 40px 80px;
+}
+
+.page {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Title on the left, controls on the right. */
+.page_header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.date_controls, .button_row, .row_buttons, .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.year_label { font-weight: 700; font-size: 18px; min-width: 48px; text-align: center; }
+.spacer { flex: 1; }
+
+
+/* ----------------------------------------------------------------------------
+   4. Buttons
+---------------------------------------------------------------------------- */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-small);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.button:hover:not(:disabled) { border-color: var(--text-2); }
+.button:disabled { opacity: 0.45; cursor: default; }
+.button.small { padding: 5px 10px; font-size: 14px; }
+.button.wide { width: 100%; }
+
+/* The main action on a screen. */
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #04140b;
+}
+
+.button.danger { color: var(--danger); border-color: rgb(235 98 99 / 40%); }
+
+/* Square buttons holding only an icon. */
+.icon_button {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-small);
+    border: 1px solid transparent;
+    background: none;
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.icon_button:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.icon_button:disabled { opacity: 0.3; cursor: default; }
+.icon_button.small { width: 30px; height: 30px; }
+.icon_button.danger:hover { color: var(--danger); }
+.icon_button.active { color: var(--accent); border-color: var(--border-strong); }
+
+
+/* ----------------------------------------------------------------------------
+   5. Shared pieces
+---------------------------------------------------------------------------- */
+
+/* A metric's icon on a circle of its color. */
+.badge {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgb(var(--rgb));
+    color: rgb(0 0 0 / 82%);          /* dark icon on the bright circle */
+    flex-shrink: 0;
+}
+
+.badge.large { width: 52px; height: 52px; }
+.badge.tiny { width: 20px; height: 20px; }
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.panel_header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel_header h2 { text-transform: none; }
+
+.panel_footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.empty_state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-2);
+}
+
+.empty_state h2 { color: var(--text); text-transform: none; }
+.empty_line { padding: 16px 0; text-align: center; }
+.hint_line { font-size: 13px; }
+
+/* Tables scroll sideways on narrow screens instead of squashing. */
+.table_wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-2);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+}
+
+td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Where an entry came from: "strava", "typed in" ... */
+.source_tag {
+    display: inline-block;
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    text-transform: capitalize;
+}
+
+.status_pill {
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+}
+
+.status_pill.ok { color: var(--accent); border-color: rgb(var(--accent-rgb) / 40%); }
+
+/* Labeled form fields: label text above the control. */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: none;
+    padding: 0;
+    min-width: 0;
+}
+
+.field > span, .field > legend {
+    font-size: 13px;
+    color: var(--text-2);
+    padding: 0;
+    margin-bottom: 2px;
+}
+
+.field_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.field_row .field { flex: 1 1 150px; }
+
+.inline_field { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 14px; }
+
+/* A checkbox with its text. */
+.toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.toggle input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* A number box with its unit after it. */
+.with_unit { display: flex; align-items: center; gap: 8px; }
+.with_unit input { flex: 1; width: 100%; }
+.unit { color: var(--text-2); font-size: 14px; }
+
+
+/* ----------------------------------------------------------------------------
+   6. Heat cells
+   The squares in every calendar. Level classes l0-l4 pick how strong the
+   metric's color is; l0 (nothing logged) is a neutral grey, so color
+   always means "something was logged".
+---------------------------------------------------------------------------- */
+
+.hcell {
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 3px;
+    border: none;
+    padding: 0;
+    background: var(--heat-0);
+    cursor: pointer;
+    display: inline-block;
+}
+
+.hcell.l1 { background: rgb(var(--rgb) / var(--heat-1)); }
+.hcell.l2 { background: rgb(var(--rgb) / var(--heat-2)); }
+.hcell.l3 { background: rgb(var(--rgb) / var(--heat-3)); }
+.hcell.l4 { background: rgb(var(--rgb) / var(--heat-4)); }
+
+/* A yes/no metric answered "no": grey with a small dot. */
+.hcell.no { background: var(--heat-0) radial-gradient(circle, var(--text-2) 1.5px, transparent 2px); }
+
+.hcell.blank { background: none; cursor: default; }
+.hcell.future { opacity: 0.4; }
+.hcell.today { outline: 1.5px solid var(--text); outline-offset: 1px; }
+.hcell:hover:not(.blank) { outline: 1.5px solid var(--text-2); outline-offset: 1px; }
+
+
+/* ----------------------------------------------------------------------------
+   7. Today page
+---------------------------------------------------------------------------- */
+
+.card_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.metric_card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, background 0.2s;
+}
+
+/* Done for the day: a wash of the metric's color. */
+.metric_card.done {
+    border-color: rgb(var(--rgb) / 60%);
+    background: linear-gradient(160deg, rgb(var(--rgb) / 16%), var(--surface) 70%);
+}
+
+.metric_card_header { display: flex; align-items: center; gap: 12px; }
+.metric_card_title { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.metric_card_title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffb35c;
+}
+
+/* Yes / No buttons. */
+.answer_buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.answer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
+    border-radius: var(--radius-small);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.answer:hover { border-color: var(--text-2); }
+.answer.yes.chosen { background: rgb(var(--rgb)); border-color: rgb(var(--rgb)); color: #050505; }
+.answer.no.chosen { background: var(--text-2); border-color: var(--text-2); color: #050505; }
+
+/* Count: the big tap target, with a minus button beside it. */
+.counter { display: flex; align-items: stretch; gap: 8px; }
+
+.count_button {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: baseline;
+    column-gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-small);
+    border: 1px solid rgb(var(--rgb) / 45%);
+    background: rgb(var(--rgb) / 10%);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.08s;
+}
+
+.count_button:hover { background: rgb(var(--rgb) / 18%); }
+.count_button:active { transform: scale(0.98); }
+.count_value { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.count_unit { color: var(--text-2); }
+.count_hint { grid-column: 1 / -1; display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--text-2); }
+.counter .icon_button { height: auto; width: 44px; border-color: var(--border-strong); }
+
+/* Number: the current value and a box to type a new one. */
+.number_entry { display: flex; flex-direction: column; gap: 10px; }
+.number_now { display: flex; align-items: baseline; gap: 6px; }
+
+/* Progress toward the daily goal. */
+.progress { height: 6px; border-radius: 3px; background: var(--heat-0); overflow: hidden; }
+.progress span { display: block; height: 100%; background: rgb(var(--rgb)); border-radius: 3px; transition: width 0.3s; }
+
+/* The last 14 days. */
+.strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.strip .hcell { width: 100%; height: auto; aspect-ratio: 1; }
+
+.add_card {
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    border-style: dashed;
+    color: var(--text-2);
+    font: inherit;
+    cursor: pointer;
+}
+
+.add_card:hover { color: var(--accent); border-color: var(--accent); }
+
+
+/* ----------------------------------------------------------------------------
+   8. Insights page
+---------------------------------------------------------------------------- */
+
+.insight_card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.insight_header { display: flex; align-items: center; gap: 12px; }
+.insight_title { flex: 1; display: flex; flex-direction: column; }
+
+/* The row of numbers above the calendar. Values use the text color, never
+   the metric color, so they're always easy to read. */
+.stat_tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+}
+
+.stat_tile {
+    padding: 10px 14px;
+    border-radius: var(--radius-small);
+    background: var(--surface-2);
+}
+
+.stat_tile dt { font-size: 12px; color: var(--text-2); }
+.stat_tile dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat_tile small { font-size: 12px; font-weight: 400; }
+
+/* Year heatmap: weeks are columns, weekdays rows. */
+.heatmap { display: flex; flex-direction: column; gap: 10px; }
+.heatmap_scroll { overflow-x: auto; padding: 2px 2px 6px; }
+
+.heatmap_months, .heatmap_grid {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), var(--cell));
+    gap: var(--cell-gap);
+}
+
+.heatmap_months {
+    margin-left: 34px;                /* the width of the weekday labels */
+    height: 18px;
+    font-size: 11px;
+    color: var(--text-2);
+}
+
+.heatmap_months span { white-space: nowrap; }
+.heatmap_body { display: flex; gap: 6px; }
+
+.heatmap_weekdays {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    gap: var(--cell-gap);
+    width: 28px;
+    font-size: 10px;
+    line-height: var(--cell);
+    color: var(--text-2);
+}
+
+.heatmap_grid {
+    grid-template-rows: repeat(7, var(--cell));
+    grid-auto-flow: column;           /* fill top to bottom, then the next week */
+    width: max-content;
+}
+
+.legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-2);
+}
+
+.legend .hcell { cursor: default; margin-left: 4px; }
+
+/* Month calendars with numbers. */
+.month_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 18px;
+}
+
+.month_name { font-weight: 600; margin-bottom: 6px; }
+.month_cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.weekday_letter { font-size: 10px; color: var(--text-2); text-align: center; }
+
+.mcell {
+    position: relative;
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 6px;
+    background: var(--heat-0);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+
+.mcell.blank { background: none; cursor: default; }
+.mcell.l1 { background: rgb(var(--rgb) / var(--heat-1)); }
+.mcell.l2 { background: rgb(var(--rgb) / var(--heat-2)); }
+.mcell.l3 { background: rgb(var(--rgb) / var(--heat-3)); color: #070707; }   /* dark text on strong color */
+.mcell.l4 { background: rgb(var(--rgb) / var(--heat-4)); color: #070707; }
+.mcell.future { opacity: 0.4; }
+.mcell.today { outline: 1.5px solid var(--text); outline-offset: 1px; }
+.mcell:hover:not(.blank) { outline: 1.5px solid var(--text-2); }
+
+.mcell_day { position: absolute; top: 2px; left: 4px; font-size: 9px; opacity: 0.65; }
+.mcell_value { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 6px; }
+
+
+/* ----------------------------------------------------------------------------
+   9. Entries, Metrics and Import pages
+---------------------------------------------------------------------------- */
+
+.entries_table tbody tr { cursor: pointer; }
+.entries_table tbody tr:hover, .entries_table tbody tr:focus-visible { background: var(--surface); }
+.notes_cell { max-width: 280px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+
+.metric_label { display: inline-flex; align-items: center; gap: 8px; text-transform: capitalize; }
+
+.metric_list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.metric_list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.metric_list_main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.metric_list_main strong { text-transform: capitalize; }
+.metric_list_count { font-size: 13px; text-align: right; }
+
+.source_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.steps { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); }
+
+.dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 20px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    text-align: center;
+    cursor: pointer;
+    color: var(--text-2);
+}
+
+.dropzone strong { color: var(--text); }
+.dropzone:hover, .dropzone.dragging { border-color: var(--accent); color: var(--accent); }
+
+.review { border-color: rgb(var(--accent-rgb) / 50%); }
+.mapping_table td { vertical-align: middle; }
+.mapping_table select, .mapping_table input { width: 100%; }
+.new_name { margin-top: 6px; }
+.sample_table td { color: var(--text-2); white-space: nowrap; }
+
+
+/* ----------------------------------------------------------------------------
+   10. Popups
+---------------------------------------------------------------------------- */
+
+.modal_backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(0 0 0 / 65%);
+    animation: fade_in 0.15s ease-out;
+}
+
+.modal {
+    width: min(620px, 100%);
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 50%);
+    animation: pop_in 0.15s ease-out;
+}
+
+.modal.wide { width: min(760px, 100%); }
+.modal:focus { outline: none; }
+
+.modal_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 20px 12px;
+}
+
+.modal_body {
+    padding: 4px 20px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal_footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+}
+
+@keyframes fade_in { from { opacity: 0; } }
+@keyframes pop_in { from { opacity: 0; transform: scale(0.97); } }
+
+/* Day editor. */
+.day_title { display: flex; align-items: center; gap: 12px; }
+.day_nav { display: flex; align-items: center; gap: 4px; color: var(--text-2); font-size: 14px; }
+
+.entry_table { display: flex; flex-direction: column; gap: 8px; }
+
+.entry_row {
+    display: grid;
+    grid-template-columns: 120px 150px 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.entry_row.labels { font-size: 12px; color: var(--text-2); }
+.entry_row input, .entry_row select { width: 100%; }
+.entry_source { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-2); padding: 4px 0 0 2px; }
+.add_row { padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* Metric editor. */
+.metric_editor { display: flex; flex-direction: column; gap: 18px; }
+
+.preview_card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: linear-gradient(160deg, rgb(var(--rgb) / 18%), var(--surface-2) 70%);
+    border: 1px solid rgb(var(--rgb) / 50%);
+}
+
+.preview_name { font-weight: 700; font-size: 18px; text-transform: capitalize; }
+
+.kind_choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.kind_choice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-radius: var(--radius-small);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.kind_choice strong { font-size: 15px; }
+.kind_choice input { position: absolute; opacity: 0; }
+.kind_choice.selected { border-color: var(--accent); background: rgb(var(--accent-rgb) / 8%); }
+.kind_choice:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.icon_picker { display: grid; grid-template-columns: repeat(auto-fill, 40px); gap: 6px; }
+
+.icon_choice {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.icon_choice:hover { color: var(--text); border-color: var(--text-2); }
+.icon_choice.selected { background: rgb(var(--rgb)); border-color: rgb(var(--rgb)); color: #050505; }
+
+.color_picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.swatch.selected { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+
+.custom_color input {
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    cursor: pointer;
+}
+
+
+/* ----------------------------------------------------------------------------
+   11. Tooltip and toast
+---------------------------------------------------------------------------- */
+
+.tooltip {
+    position: fixed;
+    z-index: 40;
+    transform: translate(-50%, -100%);   /* centered above the point */
+    display: flex;
+    flex-direction: column;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f2f2f2;
+    color: #111;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;                /* never gets in the way of clicks */
+    box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+}
+
+.tooltip.below { transform: translate(-50%, 0); }
+.tooltip span { color: #444; }
+
+.toast_area {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 30;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px 10px 18px;
+    border-radius: 12px;
+    background: #23262e;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
+    max-width: calc(100vw - 32px);
+}
+
+.toast span::first-letter { text-transform: uppercase; }
+.toast.error { border-color: var(--danger); color: #ffb3b3; }
+
+.toast-enter-active, .toast-leave-active { transition: opacity 0.2s, transform 0.2s; }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(10px); }
+
+
+/* ----------------------------------------------------------------------------
+   12. Small screens
+   Under 800px the sidebar becomes a bar along the bottom (like phone apps),
+   and the content uses the full width.
+---------------------------------------------------------------------------- */
+
+@media (max-width: 800px) {
+    .app { grid-template-columns: 1fr; }
+
+    .sidebar {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        height: auto;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        border-right: none;
+        border-top: 1px solid var(--border);
+        background: rgb(11 12 15 / 95%);
+        backdrop-filter: blur(10px);
+    }
+
+    .brand { display: none; }
+
+    .nav_link {
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .content { padding: 20px 16px 100px; }
+    h1 { font-size: 24px; }
+    .toast_area { bottom: 84px; }
+    .kind_choices { grid-template-columns: 1fr; }
+    .entry_row { grid-template-columns: 1fr 1fr; }
+    .entry_row.labels { display: none; }
+    .metric_list li { flex-wrap: wrap; }
+}
