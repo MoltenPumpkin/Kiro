@@ -1,18 +1,34 @@
 {#
   ===========================================================================
-  kiro_template.html
- 
+  kiro_template.html  -  the Kiro page
+
   This is a TEMPLATE: an ordinary web page with some blanks and instructions
-  that Jinja2 fills in. Jinja2 uses three kinds of special markers:
- 
+  that Jinja2 fills in (app.py's render_page does this). Jinja2 uses three
+  kinds of special markers:
+
     {{ something }}   - "Print the value of something here."
     {% something %}   - "Do something here", like a loop or an if-statement.
                         These print nothing themselves.
     {#  ...  # }      - A comment, like this one (written without the space
                         before the closing brace). It's for humans reading
                         the template and is removed from the finished page.
- 
+
   Everything else is normal HTML and is copied to the finished page as-is.
+
+  What render_page gives this template:
+    year            the year being shown, e.g. 2026
+    trackers        list of {name, color, rgb, entries}, one per metric
+    data_by_months  {tracker name: {month name: {day number: total value}}}
+    color_presets   {"red": "#ed1c24", ...} swatches for the Metrics menu
+
+  Page layout:
+    1. A toolbar with the "Metrics" button.
+    2. For each tracker: a heading, then 12 month boxes of day cells.
+       Each day cell is a button; clicking it opens the day menu.
+    3. Two popup menus (<dialog> elements), hidden until opened:
+         #day_dialog      view, edit, delete and add entries for one day
+         #metrics_dialog  add, recolor and delete metrics
+    The code that makes the menus work is in kiro.js.
   ===========================================================================
 #}
 
@@ -23,97 +39,121 @@
         <title>Kiro Tracker</title>
         <link rel="stylesheet" href="kiro.css">
         <link rel="icon" href="">
-
-        <style>
-            :root {
-                {% for name, value in colors.items() %}
-                --{{ name | lower }}: {{ value }};
-                {% endfor %}
-            }
-
-            {% for name in colors %}
-            .{{ name | lower }}_background {
-                background-color: var(--{{ name | lower }});
-            }
-            {% endfor %}
-
-        </style>
-
+        {# "defer" runs kiro.js after the whole page has loaded #}
+        <script src="kiro.js" defer></script>
     </head>
 
     <body>
 
-        {#
-          The form below does not reload the page by itself. The <script> at the
-          bottom catches the "submit", turns the inputs into JSON and sends it to
-          the Python server (server.py) at POST /api/log. Python saves it to
-          SQLite, and then we reload the page so the new data shows up.
-          This only works when the page is opened through server.py
-          (http://localhost:8000), not by double-clicking kiro.html.
-        #}
-        <form id="log_form" class="log_form">
-            <input name="tracker" placeholder="tracker (e.g. lift)" list="tracker_names" required>
-            <datalist id="tracker_names">
-                {% for name in data_constants["METRICS"] %}<option value="{{ name }}">{% endfor %}
-            </datalist>
-            <input name="date" type="date" required>
-            <input name="time" type="time">
-            <input name="value" type="number" step="any" value="1">
-            <input name="notes" placeholder="notes">
-            <button type="submit">Log</button>
-            <span id="log_status"></span>
-        </form>
+        {# ---- 1. Toolbar ------------------------------------------------ #}
+        <div class="toolbar">
+            <button type="button" id="open_metrics" class="button">Metrics</button>
+            <span class="hint">Click any day to view or edit its entries.</span>
+        </div>
 
-        {% for metric_name, month in data_by_months.items() %}
-            {# trackers that are not in METRIC_DIC get a default color instead of crashing #}
-            {% set color = data_constants["METRICS"].get(metric_name, {}).get("color_primary", "BLUE") | lower %}
-            <h1 style="font-family: sans-serif; width: 100%; color: aliceblue; text-align: center; margin-top: 12px;">{{metric_name[0] | upper + metric_name[1:]}} 2026</h1>
-            <div class="shelf_of_boxes">
-                {% for month, day in month.items() %}
-                <div class='box {{ color }}3_background'>
+        {# ---- 2. One section per tracker --------------------------------- #}
 
-                    <div class='headline'>{{ month[0] | upper + month[1:] }}</div>
-                    <div class='cell_grid'>
-                        {% for day, value in day.items() %}
-                            <div class='cell {{ color }}{% if value == 0 %}2{% endif %}_background' title="{{ month }} {{ day }}: {{ value }}"></div>
-                        {% endfor %}
+        {% if not trackers %}
+            <p class="empty_message">No metrics yet. Click "Metrics" to add one.</p>
+        {% endif %}
+
+        {% for tracker in trackers %}
+            {#
+              --tracker-rgb holds this tracker's color as "r g b". Everything
+              inside the section is colored from it in kiro.css, so one
+              variable recolors the whole section.
+            #}
+            <section class="tracker" style="--tracker-rgb: {{ tracker.rgb }}">
+                <h1 class="tracker_title">{{ tracker.name | capitalize }} {{ year }}</h1>
+
+                <div class="shelf_of_boxes">
+                    {% for month_name, days in data_by_months[tracker.name].items() %}
+                    {# loop.index counts from 1, so January is 1, February 2, ... #}
+                    {% set month_num = loop.index %}
+                    <div class="box">
+                        <div class="headline">{{ month_name | capitalize }}</div>
+                        <div class="cell_grid">
+                            {% for day, value in days.items() %}
+                                {# the day's date as 'YYYY-MM-DD', e.g. 2026-12-05 #}
+                                {% set iso_date = "%04d-%02d-%02d" | format(year, month_num, day) %}
+                                {#
+                                  A <button> so it can be clicked or reached with
+                                  the Tab key. kiro.js reads data-tracker and
+                                  data-date to know which day was clicked.
+                                  "filled" marks days with a non-zero total.
+                                #}
+                                <button type="button"
+                                        class="cell{% if value != 0 %} filled{% endif %}"
+                                        data-tracker="{{ tracker.name }}"
+                                        data-date="{{ iso_date }}"
+                                        title="{{ iso_date }}{% if value != 0 %}: {{ value }}{% endif %}"></button>
+                            {% endfor %}
+                        </div>
                     </div>
-
+                    {% endfor %}
                 </div>
-                {% endfor %}
-            </div>
+            </section>
         {% endfor %}
 
-        <script>
-            const form = document.getElementById("log_form");
-            const status = document.getElementById("log_status");
+        {# ---- 3a. Day menu ---------------------------------------------- #}
+        {#
+          Opens when a day is clicked. kiro.js fills in the title and the
+          list of entries each time, so it starts out mostly empty.
+        #}
+        <dialog id="day_dialog" class="dialog">
+            <div class="dialog_header">
+                <h2 id="day_title"></h2>
+                {# a button inside <form method="dialog"> closes the dialog #}
+                <form method="dialog"><button class="button close" aria-label="Close">&times;</button></form>
+            </div>
 
-            // default the date box to today
-            form.date.value = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+            {# column headings for the rows of entries below #}
+            <div class="entry_row entry_labels">
+                <span>Time</span><span>Value</span><span>Notes</span><span></span>
+            </div>
 
-            form.addEventListener("submit", async (event) => {
-                event.preventDefault(); // stop the browser's normal form submit
+            {# one editable row per existing entry, filled in by kiro.js #}
+            <div id="day_entries"></div>
 
-                const entry = {
-                    tracker: form.tracker.value.trim().toLowerCase(),
-                    date:    form.date.value,
-                    time:    form.time.value,          // "" if left blank
-                    value:   form.value.value === "" ? null : Number(form.value.value),
-                    notes:   form.notes.value || null,
-                };
+            {# the row for adding a new entry to this day #}
+            <form id="new_entry_form" class="entry_row new_entry">
+                <input name="time" type="time" aria-label="Time">
+                <input name="value" type="number" step="any" value="1" aria-label="Value">
+                <input name="notes" placeholder="notes" aria-label="Notes">
+                <button type="submit" class="button primary">Add</button>
+            </form>
 
-                const response = await fetch("/api/log", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(entry),
-                });
+            {# success and error messages from kiro.js appear here #}
+            <p id="day_status" class="status"></p>
+        </dialog>
 
-                if (response.ok) {
-                    location.reload(); // re-render with the new data
-                } else {
-                    status.textContent = "Error: " + (await response.text());
-                }
-            });
-        </script>
+        {# ---- 3b. Metrics menu ------------------------------------------ #}
+        <dialog id="metrics_dialog" class="dialog">
+            <div class="dialog_header">
+                <h2>Metrics</h2>
+                <form method="dialog"><button class="button close" aria-label="Close">&times;</button></form>
+            </div>
+
+            {# the existing metrics, filled in by kiro.js #}
+            <div id="metric_list"></div>
+
+            <h3>Add a metric</h3>
+            <form id="new_metric_form" class="metric_form">
+                <input name="metric_name" placeholder="name (e.g. weight)" maxlength="40" required>
+                <input name="color" type="color" value="{{ color_presets['blue'] }}" aria-label="Color">
+                <button type="submit" class="button primary">Add metric</button>
+            </form>
+
+            {# one-click color swatches; clicking one sets the color box above #}
+            <div class="swatches">
+                {% for name, hex in color_presets.items() %}
+                    <button type="button" class="swatch" data-color="{{ hex }}"
+                            style="background-color: {{ hex }}" title="{{ name }}"></button>
+                {% endfor %}
+            </div>
+
+            <p id="metrics_status" class="status"></p>
+        </dialog>
+
     </body>
 </html>

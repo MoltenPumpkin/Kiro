@@ -1,37 +1,107 @@
+/*
+===============================================================================
+ kiro.css  -  styles for the Kiro page
+===============================================================================
+
+ Sections, in order:
+   1. Reset and page          margins, background, the green page border
+   2. Tracker sections        heading, month boxes, day cells
+   3. Toolbar and buttons     the "Metrics" button, shared button styles
+   4. Popup menus             the day menu and the metrics menu
+   5. Screen sizes            smaller cells on wide screens
+
+ How tracker colors work:
+   Each tracker's <section> sets one variable, --tracker-rgb, to its color
+   written as "r g b" (e.g. "237 28 36"). Everything inside reads it:
+       rgb(var(--tracker-rgb))         full color      (days with data)
+       rgb(var(--tracker-rgb) / .35)   35% see-through (empty days)
+       rgb(var(--tracker-rgb) / .15)   15% see-through (month boxes)
+   So changing a tracker's color in the Metrics menu recolors the whole
+   section, and no per-color CSS classes are needed.
+===============================================================================
+*/
+
+
+/* ----------------------------------------------------------------------------
+   1. Reset and page
+---------------------------------------------------------------------------- */
+
+/* Remove the browser's default spacing, and make widths include padding and
+   borders so sizes are predictable. */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/* Shared values, so a color only has to be changed in one place. */
+:root {
+    --accent: rgb(63 251 148);        /* the green of the page border */
+    --text: aliceblue;
+    --panel: rgb(20 20 20);           /* background of menus and inputs */
+    --danger: rgb(237 28 36);         /* delete buttons and error messages */
+}
 
 body {
     background-color: rgb(0, 0, 0);
+    font-family: sans-serif;
+    color: var(--text);
+    min-height: 100vh;
 
     border-style: solid;
     border-width: 2px;
-    border-color: rgb(63, 251, 148);
+    border-color: var(--accent);
 }
 
+
+/* ----------------------------------------------------------------------------
+   2. Tracker sections
+---------------------------------------------------------------------------- */
+
+/* Fallback color, in case a section is ever missing its --tracker-rgb. */
+.tracker {
+    --tracker-rgb: 64 147 228;
+}
+
+/* "Lift 2026" */
+.tracker_title {
+    width: 100%;
+    text-align: center;
+    margin-top: 12px;
+}
+
+/* Shown instead of the trackers when there are none. */
+.empty_message {
+    text-align: center;
+    margin: 48px;
+}
+
+/* The row of 12 month boxes; wraps onto more lines as needed. */
 .shelf_of_boxes {
     margin-left: 40px;
     margin-right: 40px;
 
     display: flex;
-    flex-wrap: wrap; 
+    flex-wrap: wrap;
     justify-content: center;
-    
-    border-style: solid;
-    border-width: 2px;
-    /* border-color: rgb(15, 185, 247); */
 }
 
-.box{
+/* One month. */
+.box {
     margin: 24px;
     padding: 24px;
     border-radius: 24px;
+    background-color: rgb(var(--tracker-rgb) / .15);
 }
 
+/* The month name. */
+.headline {
+    font-weight: bold;
+    font-size: 60px;
+    padding-bottom: 12px;
+}
+
+/* The days, 7 per row. */
 .cell_grid {
     display: grid;
     grid-template-rows: repeat(5, 1fr);
@@ -39,41 +109,229 @@ body {
     grid-gap: 12px;
 }
 
-.headline {
-    font-family: sans-serif;
-    font-weight: bold;
-    font-size: 60px;
-    color: aliceblue;
-
-    padding-bottom: 12px;
-
-    border-width: 1px;
-    border-color: red;
-
-    /* text-align: center; */
-}
-
+/* One day. These are <button>s so they can be clicked and reached with the
+   keyboard, so the button's default border is removed. */
 .cell {
     width: 60px;
     height: 60px;
-    
     aspect-ratio: 1 / 1;
     border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background-color: rgb(var(--tracker-rgb) / .35);   /* nothing logged */
 }
 
-.cell_empty {
-    width: 60px;
-    height: 60px;
-    
-    background-color: rgb(78, 3, 10);
-    aspect-ratio: 1 / 1;
-    border-radius: 12px;
+/* A day with a non-zero total. */
+.cell.filled {
+    background-color: rgb(var(--tracker-rgb));
+}
+
+/* Hovering or tabbing onto a day outlines it, to show it can be clicked. */
+.cell:hover,
+.cell:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
 }
 
 
-/* The mobile-first pre-defined media queries: */
+/* ----------------------------------------------------------------------------
+   3. Toolbar and buttons
+---------------------------------------------------------------------------- */
 
-/* xl (everything wider than 1280px) */
+/* The strip at the top holding the "Metrics" button. */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 52px 0;
+}
+
+/* Small grey helper text. */
+.hint,
+.muted {
+    color: rgb(240 248 255 / .55);
+    font-size: 14px;
+}
+
+/* Every button and text box, in the toolbar and in the menus. */
+.button,
+.dialog input {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid rgb(240 248 255 / .25);
+    background-color: var(--panel);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.button {
+    cursor: pointer;
+}
+
+.button:hover {
+    border-color: var(--text);
+}
+
+/* The main action of a form: Save, Add, Add metric. */
+.button.primary {
+    background-color: rgb(19 230 123 / .35);
+    border-color: var(--accent);
+}
+
+/* Actions that delete something. */
+.button.danger {
+    color: var(--danger);
+    border-color: rgb(237 28 36 / .5);
+}
+
+/* The × that closes a menu. */
+.button.close {
+    font-size: 20px;
+    line-height: 1;
+    padding: 2px 10px;
+}
+
+/* Color picker boxes: drop the padding so the color fills the box. */
+.dialog input[type="color"] {
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    cursor: pointer;
+}
+
+
+/* ----------------------------------------------------------------------------
+   4. Popup menus
+---------------------------------------------------------------------------- */
+
+/* The popup box itself (a <dialog>, opened by kiro.js with showModal()). */
+.dialog {
+    margin: auto;                    /* centered on the screen */
+    width: min(640px, 92vw);
+    max-height: 85vh;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--accent);
+    background-color: rgb(10 10 10);
+    color: var(--text);
+}
+
+/* Everything behind an open popup is dimmed. */
+.dialog::backdrop {
+    background-color: rgb(0 0 0 / .7);
+}
+
+/* Title on the left, × on the right. */
+.dialog_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.dialog h3 {
+    margin: 20px 0 8px;
+    font-size: 16px;
+}
+
+/* Day menu: one row per entry, lined up in columns:
+   time | value | notes (stretches) | buttons */
+.entry_row {
+    display: grid;
+    grid-template-columns: 140px 90px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+/* The column headings above the rows. */
+.entry_labels {
+    font-size: 12px;
+    color: rgb(240 248 255 / .55);
+    margin-bottom: 4px;
+}
+
+/* The "add an entry" row is set apart from the existing entries. */
+.new_entry {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(240 248 255 / .15);
+}
+
+/* Save and Delete side by side in the last column. */
+.row_buttons {
+    display: flex;
+    gap: 6px;
+}
+
+/* Metrics menu: one row per metric. */
+.metric_row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(240 248 255 / .1);
+}
+
+/* The name stretches, pushing the count and Delete to the right. */
+.metric_name {
+    flex: 1;
+    font-weight: bold;
+}
+
+/* The "add a metric" form. */
+.metric_form {
+    display: flex;
+    gap: 8px;
+}
+
+.metric_form input[name="metric_name"] {
+    flex: 1;
+}
+
+/* The row of preset color circles. */
+.swatches {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.swatch:hover {
+    border-color: var(--text);
+}
+
+/* Messages under a menu ("Saved.", or an error). Empty ones take no space. */
+.status {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--accent);
+}
+
+.status:empty {
+    display: none;
+}
+
+.status.error {
+    color: var(--danger);
+}
+
+
+/* ----------------------------------------------------------------------------
+   5. Screen sizes
+   The sizes above are the defaults (big cells, for small screens). The
+   blocks below change them on wider screens.
+---------------------------------------------------------------------------- */
+
+/* xl (everything wider than 1280px): smaller month boxes and cells, so
+   more months fit on a row. */
 @media (min-width: 1280px) {
     .box {
         margin: 8px;
@@ -84,62 +342,17 @@ body {
     .headline {
         font-size: 20px;
     }
+
     .cell_grid {
         grid-gap: 4px;
     }
+
     .cell {
         width: 20px;
         height: 20px;
         border-radius: 4px;
     }
-
-    .cell_empty {
-        width: 20px;
-        height: 20px;
-        border-radius: 4px;
-    }
 }
 
-
-/* xs (everything wider than 475px) */
-/* @media (min-width: 475px) {} */
-
-/* sm (everything wider than 640px) */
-/* @media (min-width: 640px) {} */
-
-/* md (everything wider than 768px) */
-/* @media (min-width: 768px) {} */
-
-/* lg (everything wider than 1024px) */
-/* @media (min-width: 1024px) {} */
-
-
-/* 2xl (everything wider than 1536px) */
-/* @media (min-width: 1536px) {} */
-
-
-/* the "log an entry" form at the top of the page */
-.log_form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    padding: 12px;
-    font-family: sans-serif;
-    color: aliceblue;
-}
-
-.log_form input,
-.log_form button {
-    padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid rgb(63, 251, 148);
-    background-color: rgb(20, 20, 20);
-    color: aliceblue;
-    font-size: 14px;
-}
-
-.log_form button {
-    cursor: pointer;
-    background-color: rgb(19, 230, 123, .35);
-}
+/* Other common breakpoints, for later:
+   xs  475px    sm  640px    md  768px    lg  1024px    2xl  1536px  */
