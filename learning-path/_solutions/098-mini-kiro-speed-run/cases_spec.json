@@ -1,0 +1,1412 @@
+{
+ "title": "098 mini-Kiro Speed Run",
+ "lang": "fullstack",
+ "intro": "This is a refactor: these cases pass before you start, and must still pass when you finish. The API cases start `server.py` in an empty folder (changes carry `X-Kiro: 1`). The page cases mount `App.vue` on 7 December 2026 with a fake API: Water (count, 3), Sleep (number, 7.5) and Stretch (yes / no, 1).",
+ "cases": [
+  {
+   "name": "Every kind on one day",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Stretch",
+       "kind": "boolean"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 7
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 7.5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Stretch",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A day with nothing logged",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-08",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Other days don't leak in",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-06",
+       "mode": "add",
+       "value": 5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-08",
+       "mode": "add",
+       "value": 9
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-06",
+       "mode": "set",
+       "value": 6
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-08",
+       "mode": "set",
+       "value": 9
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "The order you chose",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Steps",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Steps",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 4000
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics/order",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "names": [
+        "Steps",
+        "Water",
+        "Sleep"
+       ]
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cleared, renamed and deleted",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Mood",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 8
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": null
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "PATCH",
+      "path": "/api/metrics/Water",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Glasses"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Mood",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 4
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "DELETE",
+      "path": "/api/metrics/Mood",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Twelve metrics",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 00",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 01",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 02",
+       "kind": "boolean"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 03",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 04",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 05",
+       "kind": "boolean"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 06",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 07",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 08",
+       "kind": "boolean"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 09",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 10",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Metric 11",
+       "kind": "boolean"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 00",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 01",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 4.5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 02",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 04",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 4.5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 05",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 06",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 08",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 09",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Metric 10",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 4.5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Days that aren't days",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-02-30",
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=yesterday",
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Today",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2
+       }
+      ]
+     },
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 3
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": 7.5
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": 1
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-06": 2,
+        "2026-12-07": 3
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "texts",
+      ".metric-card .metric-name"
+     ],
+     [
+      "texts",
+      ".metric-card .metric-value"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "The Metrics page, loaded when it's needed",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/metrics",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2
+       }
+      ]
+     },
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 3
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": 7.5
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": 1
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-06": 2,
+        "2026-12-07": 3
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "texts",
+      ".metric-item .metric-name"
+     ],
+     [
+      "route"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "The Insights page, loaded when it's needed",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/insights",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2
+       }
+      ]
+     },
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 3
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": 7.5
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": 1
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-06": 2,
+        "2026-12-07": 3
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "count",
+      ".day:not(.blank)"
+     ],
+     [
+      "classes",
+      ".day[data-date=\"2026-12-07\"]"
+     ],
+     [
+      "texts",
+      ".tile-value"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Going from page to page",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2
+       }
+      ]
+     },
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 3
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": 7.5
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": 1
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-06": 2,
+        "2026-12-07": 3
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "go",
+      "/insights"
+     ],
+     [
+      "text",
+      ".year"
+     ],
+     [
+      "go",
+      "/metrics"
+     ],
+     [
+      "count",
+      ".metric-item"
+     ],
+     [
+      "go",
+      "/"
+     ],
+     [
+      "count",
+      ".metric-card"
+     ],
+     [
+      "requests"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "An address that isn't a page",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/nowhere",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2
+       }
+      ]
+     },
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 3
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": 7.5
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": 1
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-06": 2,
+        "2026-12-07": 3
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "route"
+     ],
+     [
+      "text",
+      ".date-title"
+     ]
+    ]
+   }
+  }
+ ]
+}
