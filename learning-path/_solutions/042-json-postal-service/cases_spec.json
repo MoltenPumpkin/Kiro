@@ -1,0 +1,17 @@
+{
+  "title": "042 JSON Postal Service",
+  "intro": "Each case starts your server and sends real requests (see assignment 41). JSON bodies are shown decoded.",
+  "cases": [
+    {"name": "All stamps still work", "group": "normal", "input": {"http": "postal", "requests": [{"path": "/api/stamps", "show": ["status", "type"]}, {"path": "/api/stamps/oldest"}]}},
+    {"name": "Count", "group": "normal", "input": {"http": "postal", "requests": [{"path": "/api/stamps/count"}]}},
+    {"name": "Total value", "group": "normal", "input": {"http": "postal", "requests": [{"path": "/api/stamps/total"}]}},
+    {"name": "One stamp", "group": "normal", "input": {"http": "postal", "requests": [{"path": "/api/stamps/3"}, {"path": "/api/stamps/6"}]}},
+    {"name": "Countries", "group": "normal", "input": {"http": "postal", "requests": [{"path": "/api/countries"}]}},
+    {"name": "A stamp that doesn't exist", "group": "edge", "input": {"http": "postal", "requests": [{"path": "/api/stamps/9"}, {"path": "/api/stamps/0"}]}},
+    {"name": "A query string is ignored", "group": "edge", "input": {"http": "postal", "requests": [{"path": "/api/stamps/count?fresh=1"}]}},
+    {"name": "A leading zero", "group": "edge", "input": {"http": "postal", "requests": [{"path": "/api/stamps/002"}]}},
+    {"name": "Not a number", "group": "invalid", "input": {"http": "postal", "requests": [{"path": "/api/stamps/abc"}, {"path": "/api/stamps/-1"}]}},
+    {"name": "An empty id", "group": "invalid", "input": {"http": "postal", "requests": [{"path": "/api/stamps/"}]}},
+    {"name": "Nothing there", "group": "invalid", "input": {"http": "postal", "requests": [{"path": "/api/parcels"}]}}
+  ]
+}

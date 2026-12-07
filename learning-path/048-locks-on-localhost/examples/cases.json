@@ -1,0 +1,355 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A Host with a port",
+      "group": "normal",
+      "input": {
+        "call": "vault.host_name",
+        "args": [
+          "localhost:8048"
+        ]
+      },
+      "expected": {
+        "returns": "localhost"
+      }
+    },
+    {
+      "name": "An IPv6 Host",
+      "group": "normal",
+      "input": {
+        "call": "vault.host_name",
+        "args": [
+          "[::1]:8048"
+        ]
+      },
+      "expected": {
+        "returns": "[::1]"
+      }
+    },
+    {
+      "name": "Reading from this computer",
+      "group": "normal",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "path": "/api/notes"
+          },
+          {
+            "path": "/api/notes",
+            "headers": {
+              "Host": "localhost:8048"
+            }
+          },
+          {
+            "path": "/api/notes",
+            "headers": {
+              "Host": "[::1]:8048"
+            },
+            "show": [
+              "status"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": [
+              {
+                "id": 1,
+                "text": "The spare key is under the gnome."
+              }
+            ]
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": [
+              {
+                "id": 1,
+                "text": "The spare key is under the gnome."
+              }
+            ]
+          },
+          {
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "Adding a note with the header",
+      "group": "normal",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/notes",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "text": "Buy more gnomes"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "type": "application/json",
+            "body": {
+              "id": 2,
+              "text": "Buy more gnomes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Capitals and no port",
+      "group": "edge",
+      "input": {
+        "call": "vault.host_name",
+        "args": [
+          "LocalHost"
+        ]
+      },
+      "expected": {
+        "returns": "localhost"
+      }
+    },
+    {
+      "name": "A name that starts like localhost",
+      "group": "edge",
+      "input": {
+        "call": "vault.host_name",
+        "args": [
+          "localhost.evil.example:8048"
+        ]
+      },
+      "expected": {
+        "returns": "localhost.evil.example"
+      }
+    },
+    {
+      "name": "A capitalised Host is still localhost",
+      "group": "edge",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "path": "/api/notes",
+            "headers": {
+              "Host": "LOCALHOST:8048"
+            },
+            "show": [
+              "status"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "Reading doesn't need the header",
+      "group": "edge",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "path": "/api/notes",
+            "show": [
+              "status"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "Another website's name",
+      "group": "invalid",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "path": "/api/notes",
+            "headers": {
+              "Host": "evil.example"
+            }
+          },
+          {
+            "path": "/api/notes",
+            "headers": {
+              "Host": "localhost.evil.example:8048"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 403,
+            "type": "application/json",
+            "body": {
+              "error": "this server only answers on localhost"
+            }
+          },
+          {
+            "status": 403,
+            "type": "application/json",
+            "body": {
+              "error": "this server only answers on localhost"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "An empty Host",
+      "group": "invalid",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "path": "/api/notes",
+            "headers": {
+              "Host": ""
+            }
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 403,
+            "type": "application/json",
+            "body": {
+              "error": "this server only answers on localhost"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "A change without the header",
+      "group": "invalid",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/notes",
+            "json": {
+              "text": "sneaky"
+            }
+          },
+          {
+            "path": "/api/notes"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 403,
+            "type": "application/json",
+            "body": {
+              "error": "missing X-Kiro header"
+            }
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": [
+              {
+                "id": 1,
+                "text": "The spare key is under the gnome."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "The wrong header value",
+      "group": "invalid",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/notes",
+            "headers": {
+              "X-Kiro": "yes"
+            },
+            "json": {
+              "text": "sneaky"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 403,
+            "type": "application/json",
+            "body": {
+              "error": "missing X-Kiro header"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "The right header but the wrong Host",
+      "group": "invalid",
+      "input": {
+        "http": "vault",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/notes",
+            "headers": {
+              "X-Kiro": "1",
+              "Host": "evil.example"
+            },
+            "json": {
+              "text": "sneaky"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 403,
+            "type": "application/json",
+            "body": {
+              "error": "this server only answers on localhost"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

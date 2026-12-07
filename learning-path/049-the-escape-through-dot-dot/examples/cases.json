@@ -1,0 +1,294 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The home page",
+      "group": "normal",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/",
+            "show": [
+              "status",
+              "type"
+            ]
+          },
+          {
+            "path": "/index.html",
+            "show": [
+              "status",
+              "type"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/html"
+          },
+          {
+            "status": 200,
+            "type": "text/html"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stylesheet and script",
+      "group": "normal",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/style.css"
+          },
+          {
+            "path": "/app.js",
+            "show": [
+              "status",
+              "type"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/css",
+            "body": "h1 { color: #7a3; }\n"
+          },
+          {
+            "status": 200,
+            "type": "text/javascript"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A text file",
+      "group": "normal",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/notes/today.txt"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/plain",
+            "body": "Today: the button exhibit.\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A name with a space",
+      "group": "normal",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/notes/my%20list.txt"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/plain",
+            "body": "1. Thimbles  2. Buttons  3. Bottle caps\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A folder isn't a file",
+      "group": "edge",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/notes"
+          },
+          {
+            "path": "/notes/"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          },
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A query string",
+      "group": "edge",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/style.css?v=2",
+            "show": [
+              "status",
+              "type"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/css"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A file that isn't there",
+      "group": "edge",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/logo.png"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Plain dots",
+      "group": "invalid",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/../secret.txt"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Encoded dots",
+      "group": "invalid",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/%2e%2e/secret.txt"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Encoded dots inside a folder",
+      "group": "invalid",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/notes/%2e%2e/%2e%2e/secret.txt"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Encoded capital dots",
+      "group": "invalid",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/%2E%2E/files.py",
+            "show": [
+              "status"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404
+          }
+        ]
+      }
+    },
+    {
+      "name": "An encoded slash",
+      "group": "invalid",
+      "input": {
+        "http": "files",
+        "requests": [
+          {
+            "path": "/%2e%2e%2fsecret.txt"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "Not found"
+          }
+        ]
+      }
+    }
+  ]
+}

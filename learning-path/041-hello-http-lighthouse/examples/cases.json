@@ -1,0 +1,281 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The home page",
+      "group": "normal",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/html",
+            "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Gull Rock Lighthouse</title>\n  <link rel=\"stylesheet\" href=\"/style.css\">\n</head>\n<body>\n  <h1>Gull Rock Lighthouse</h1>\n  <p>Shining since 1871. Ask the server: <a href=\"/beam\">is the beam on?</a>\n  or <a href=\"/keeper\">who's on duty?</a></p>\n</body>\n</html>\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "The page by name",
+      "group": "normal",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/index.html",
+            "show": [
+              "status",
+              "type"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/html"
+          }
+        ]
+      }
+    },
+    {
+      "name": "The stylesheet",
+      "group": "normal",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/style.css"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/css",
+            "body": "body { font-family: sans-serif; background: #0b1d3a; color: #fdf6d8; padding: 2rem; }\na { color: #ffd34d; }\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "The beam",
+      "group": "normal",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/beam"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/plain",
+            "body": "The light is on.\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "The keeper",
+      "group": "normal",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/keeper"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/plain",
+            "body": "Keeper on duty: Morag\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Content-Length is right",
+      "group": "normal",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/beam",
+            "show": [
+              "status",
+              "Content-Length"
+            ],
+            "show_headers": [
+              "Content-Length"
+            ]
+          },
+          {
+            "path": "/nowhere",
+            "show": [
+              "status",
+              "Content-Length"
+            ],
+            "show_headers": [
+              "Content-Length"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "Content-Length": "17"
+          },
+          {
+            "status": 404,
+            "Content-Length": "14"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A query string is ignored",
+      "group": "edge",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/?visit=1",
+            "show": [
+              "status",
+              "type"
+            ]
+          },
+          {
+            "path": "/beam?loud=yes"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "text/html"
+          },
+          {
+            "status": 200,
+            "type": "text/plain",
+            "body": "The light is on.\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A trailing slash",
+      "group": "edge",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/beam/"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "No ship here.\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Paths are case-sensitive",
+      "group": "edge",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/BEAM"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "No ship here.\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST isn't supported",
+      "group": "invalid",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/",
+            "body": "hello",
+            "show": [
+              "status"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 501
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sneaking out of the folder",
+      "group": "invalid",
+      "input": {
+        "http": "lighthouse",
+        "requests": [
+          {
+            "path": "/../lighthouse.py"
+          },
+          {
+            "path": "/lighthouse.py"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "No ship here.\n"
+          },
+          {
+            "status": 404,
+            "type": "text/plain",
+            "body": "No ship here.\n"
+          }
+        ]
+      }
+    }
+  ]
+}

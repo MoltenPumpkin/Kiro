@@ -5,8 +5,9 @@ It does three things:
   1. Finds the code to check: your `starter/` folder, unless the
      KIRO_LP_TARGET environment variable points somewhere else (the course
      tools use that to check the solutions).
-  2. Runs one example case: calls a function, or runs a script with
-     arguments, typed input and files.
+  2. Runs one example case: calls a function, runs a script with
+     arguments, typed input and files, or starts your web server and sends
+     it requests.
   3. Loads the example cases from `examples/cases.json`.
 """
 
@@ -108,10 +109,97 @@ def run(spec):
         return result
 
 
+# The program the "http" cases run: it starts the server on a free port in
+# a background thread, sends each request in turn and prints the answers.
+HTTP_RUNNER = r"""
+import http.client, importlib, json, sys, threading
+from http.server import ThreadingHTTPServer
+
+spec = json.loads(sys.stdin.read())
+sys.path.insert(0, ".")
+module = importlib.import_module(spec["http"])
+if spec.get("setup"):
+    getattr(module, spec["setup"])()
+server = ThreadingHTTPServer(("127.0.0.1", 0), getattr(module, spec.get("handler", "Handler")))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+answers = []
+for request in spec["requests"]:
+    con = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+    headers = dict(request.get("headers", {}))
+    body = None
+    if "json" in request:
+        body = json.dumps(request["json"]).encode()
+        headers.setdefault("Content-Type", "application/json")
+    elif "body" in request:
+        body = request["body"].encode()
+    try:
+        con.request(request.get("method", "GET"), request["path"], body=body, headers=headers)
+        response = con.getresponse()
+        data = response.read()
+    except Exception as error:
+        answers.append({"error": type(error).__name__ + " (the server sent no answer)"})
+        continue
+    kind = (response.getheader("Content-Type") or "").split(";")[0].strip()
+    text = data.decode("utf-8", "replace")
+    if kind == "application/json":
+        try:
+            text = json.loads(data)
+        except ValueError:
+            pass
+    answer = {"status": response.status, "type": kind, "body": text}
+    for name in request.get("show_headers", []):
+        answer[name] = response.getheader(name)
+    if "show" in request:
+        answer = {key: answer[key] for key in request["show"]}
+    answers.append(answer)
+    con.close()
+server.shutdown()
+print(json.dumps(answers))
+"""
+
+
+def http(spec):
+    """Start the server in an empty temporary folder, send it requests and
+    describe the answers.
+
+    spec keys:
+      http      the module whose `Handler` class answers requests
+      setup     optional: a function in that module to call first
+      files     {name: text} written into the folder first
+      requests  a list of requests, each with:
+                  method ("GET" if missing), path, headers,
+                  json (a body sent as JSON) or body (a text body),
+                  show (only keep these keys of the answer),
+                  show_headers (also report these answer headers)
+
+    Each answer is {"status", "type" (the Content-Type, without
+    "; charset=..."), "body" (JSON bodies are decoded)}.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        folder = pathlib.Path(folder)
+        shutil.copytree(TARGET, folder, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.db", "node_modules"))
+        for name, text in spec.get("files", {}).items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(text, encoding="utf-8")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", **spec.get("env", {}))
+        proc = subprocess.run(
+            [sys.executable, "-c", HTTP_RUNNER],
+            input=json.dumps(spec), capture_output=True, text=True,
+            encoding="utf-8", cwd=folder, env=env, timeout=30,
+        )
+        if proc.returncode != 0:
+            lines = proc.stderr.strip().splitlines()
+            return {"error": lines[-1] if lines else f"exit code {proc.returncode}"}
+        return {"answers": json.loads(proc.stdout.strip().splitlines()[-1])}
+
+
 def run_case(spec):
     """Run one case's input, whatever its kind."""
     if "call" in spec:
         return call(spec)
     if "run" in spec:
         return run(spec)
+    if "http" in spec:
+        return http(spec)
     raise ValueError(f"unknown case kind: {spec}")

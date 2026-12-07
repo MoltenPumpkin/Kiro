@@ -1,0 +1,17 @@
+{
+  "title": "044 The Misrouted Mail",
+  "intro": "Each case starts your server and sends real requests (see assignment 41). The server starts with 3 entries every time.",
+  "cases": [
+    {"name": "All entries", "group": "normal", "input": {"http": "router", "requests": [{"path": "/api/entries"}]}},
+    {"name": "One entry", "group": "normal", "input": {"http": "router", "requests": [{"path": "/api/entries/2"}]}},
+    {"name": "The latest entry", "group": "normal", "input": {"http": "router", "requests": [{"path": "/api/entries/latest"}]}},
+    {"name": "Delete an entry", "group": "normal", "input": {"http": "router", "requests": [{"method": "DELETE", "path": "/api/entries/2"}, {"path": "/api/entries"}]}},
+    {"name": "One metric's entries", "group": "normal", "input": {"http": "router", "requests": [{"path": "/api/metrics/water/entries"}]}},
+    {"name": "An entry that doesn't exist", "group": "edge", "input": {"http": "router", "requests": [{"path": "/api/entries/99"}, {"method": "DELETE", "path": "/api/entries/99"}]}},
+    {"name": "Look-alike paths", "group": "edge", "input": {"http": "router", "requests": [{"path": "/api/entries/"}, {"path": "/api/entriesXYZ"}, {"path": "/api/entries/2/extra"}]}},
+    {"name": "Deleting twice", "group": "edge", "input": {"http": "router", "requests": [{"method": "DELETE", "path": "/api/entries/3"}, {"method": "DELETE", "path": "/api/entries/3"}]}},
+    {"name": "The wrong method", "group": "invalid", "input": {"http": "router", "requests": [{"method": "POST", "path": "/api/entries"}, {"method": "DELETE", "path": "/api/entries/latest"}]}},
+    {"name": "An id that isn't a number", "group": "invalid", "input": {"http": "router", "requests": [{"path": "/api/entries/two"}, {"method": "DELETE", "path": "/api/entries/two"}]}},
+    {"name": "Capitals in a metric name", "group": "invalid", "input": {"http": "router", "requests": [{"path": "/api/metrics/WATER/entries"}]}}
+  ]
+}

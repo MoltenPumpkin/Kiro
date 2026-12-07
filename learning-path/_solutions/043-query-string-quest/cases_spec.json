@@ -1,0 +1,18 @@
+{
+  "title": "043 Query String Quest",
+  "intro": "`parse_query` cases call the function directly. The other cases start your server and send real requests (see assignment 41).",
+  "cases": [
+    {"name": "Parsing a query", "group": "normal", "input": {"call": "treasure.parse_query", "args": ["/api/treasure?island=skull&max=3"]}},
+    {"name": "Skull Island's best 3", "group": "normal", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?island=skull&max=3"}]}},
+    {"name": "A space written as +", "group": "normal", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?island=Turtle+Bay"}]}},
+    {"name": "A minimum value", "group": "normal", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?min_value=55&max=10"}]}},
+    {"name": "No query: the top 5", "group": "normal", "input": {"http": "treasure", "requests": [{"path": "/api/treasure"}]}},
+    {"name": "Percent-encoding, repeats and blanks", "group": "edge", "input": {"call": "treasure.parse_query", "args": ["/api/treasure?island=Turtle%20Bay&max=2&max=9&note="]}},
+    {"name": "No query string at all", "group": "edge", "input": {"call": "treasure.parse_query", "args": ["/api/treasure"]}},
+    {"name": "An island with no treasure, and ties", "group": "edge", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?island=Atlantis"}, {"path": "/api/treasure?min_value=40&max=20&island=turtle%20bay"}]}},
+    {"name": "Max out of range", "group": "invalid", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?max=0"}, {"path": "/api/treasure?max=21"}]}},
+    {"name": "Max that isn't a number", "group": "invalid", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?max=lots"}, {"path": "/api/treasure?max="}]}},
+    {"name": "A bad minimum", "group": "invalid", "input": {"http": "treasure", "requests": [{"path": "/api/treasure?min_value=heaps"}]}},
+    {"name": "The wrong path", "group": "invalid", "input": {"http": "treasure", "requests": [{"path": "/api/gold?island=skull"}]}}
+  ]
+}

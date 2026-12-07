@@ -1,0 +1,19 @@
+{
+  "title": "048 Locks on Localhost",
+  "intro": "`host_name` cases call the function directly. The other cases start your server and send real requests (see assignment 41). Without a `Host` header in the request, the test client sends `Host: 127.0.0.1:<port>`, as a browser would.",
+  "cases": [
+    {"name": "A Host with a port", "group": "normal", "input": {"call": "vault.host_name", "args": ["localhost:8048"]}},
+    {"name": "An IPv6 Host", "group": "normal", "input": {"call": "vault.host_name", "args": ["[::1]:8048"]}},
+    {"name": "Reading from this computer", "group": "normal", "input": {"http": "vault", "requests": [{"path": "/api/notes"}, {"path": "/api/notes", "headers": {"Host": "localhost:8048"}}, {"path": "/api/notes", "headers": {"Host": "[::1]:8048"}, "show": ["status"]}]}},
+    {"name": "Adding a note with the header", "group": "normal", "input": {"http": "vault", "requests": [{"method": "POST", "path": "/api/notes", "headers": {"X-Kiro": "1"}, "json": {"text": "Buy more gnomes"}}]}},
+    {"name": "Capitals and no port", "group": "edge", "input": {"call": "vault.host_name", "args": ["LocalHost"]}},
+    {"name": "A name that starts like localhost", "group": "edge", "input": {"call": "vault.host_name", "args": ["localhost.evil.example:8048"]}},
+    {"name": "A capitalised Host is still localhost", "group": "edge", "input": {"http": "vault", "requests": [{"path": "/api/notes", "headers": {"Host": "LOCALHOST:8048"}, "show": ["status"]}]}},
+    {"name": "Reading doesn't need the header", "group": "edge", "input": {"http": "vault", "requests": [{"path": "/api/notes", "show": ["status"]}]}},
+    {"name": "Another website's name", "group": "invalid", "input": {"http": "vault", "requests": [{"path": "/api/notes", "headers": {"Host": "evil.example"}}, {"path": "/api/notes", "headers": {"Host": "localhost.evil.example:8048"}}]}},
+    {"name": "An empty Host", "group": "invalid", "input": {"http": "vault", "requests": [{"path": "/api/notes", "headers": {"Host": ""}}]}},
+    {"name": "A change without the header", "group": "invalid", "input": {"http": "vault", "requests": [{"method": "POST", "path": "/api/notes", "json": {"text": "sneaky"}}, {"path": "/api/notes"}]}},
+    {"name": "The wrong header value", "group": "invalid", "input": {"http": "vault", "requests": [{"method": "POST", "path": "/api/notes", "headers": {"X-Kiro": "yes"}, "json": {"text": "sneaky"}}]}},
+    {"name": "The right header but the wrong Host", "group": "invalid", "input": {"http": "vault", "requests": [{"method": "POST", "path": "/api/notes", "headers": {"X-Kiro": "1", "Host": "evil.example"}, "json": {"text": "sneaky"}}]}}
+  ]
+}

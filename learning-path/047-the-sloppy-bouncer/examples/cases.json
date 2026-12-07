@@ -1,0 +1,283 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A tidy name",
+      "group": "normal",
+      "input": {
+        "call": "bouncer.clean_name",
+        "args": [
+          "  Ada Lovelace "
+        ]
+      },
+      "expected": {
+        "returns": "Ada Lovelace"
+      }
+    },
+    {
+      "name": "A real birthday",
+      "group": "normal",
+      "input": {
+        "call": "bouncer.clean_date",
+        "args": [
+          "2001-12-07"
+        ]
+      },
+      "expected": {
+        "returns": "2001-12-07"
+      }
+    },
+    {
+      "name": "A colour in capitals",
+      "group": "normal",
+      "input": {
+        "call": "bouncer.clean_color",
+        "args": [
+          "#FFaa00"
+        ]
+      },
+      "expected": {
+        "returns": "#ffaa00"
+      }
+    },
+    {
+      "name": "Admitting a guest",
+      "group": "normal",
+      "input": {
+        "http": "bouncer",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/guests",
+            "json": {
+              "name": " Grace ",
+              "birthday": "1990-06-15",
+              "wristband": "#00FF7F"
+            }
+          },
+          {
+            "path": "/api/guests"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "type": "application/json",
+            "body": {
+              "name": "Grace",
+              "birthday": "1990-06-15",
+              "wristband": "#00ff7f"
+            }
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": [
+              {
+                "name": "Grace",
+                "birthday": "1990-06-15",
+                "wristband": "#00ff7f"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "A leap day",
+      "group": "edge",
+      "input": {
+        "call": "bouncer.clean_date",
+        "args": [
+          "2024-02-29"
+        ]
+      },
+      "expected": {
+        "returns": "2024-02-29"
+      }
+    },
+    {
+      "name": "Exactly 30 characters",
+      "group": "edge",
+      "input": {
+        "call": "bouncer.clean_name",
+        "args": [
+          "Abcdefghijklmnopqrstuvwxyzabcd"
+        ]
+      },
+      "expected": {
+        "returns": "Abcdefghijklmnopqrstuvwxyzabcd"
+      }
+    },
+    {
+      "name": "Not a leap year",
+      "group": "edge",
+      "input": {
+        "call": "bouncer.clean_date",
+        "args": [
+          "2025-02-29"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Only spaces",
+      "group": "invalid",
+      "input": {
+        "call": "bouncer.clean_name",
+        "args": [
+          "   "
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Impossible dates",
+      "group": "invalid",
+      "input": {
+        "call": "bouncer.clean_date",
+        "args": [
+          "2026-02-30"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Letters past F",
+      "group": "invalid",
+      "input": {
+        "call": "bouncer.clean_color",
+        "args": [
+          "#GGGGGG"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Punctuation",
+      "group": "invalid",
+      "input": {
+        "call": "bouncer.clean_color",
+        "args": [
+          "#[]^_^]"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Not text at all",
+      "group": "invalid",
+      "input": {
+        "call": "bouncer.clean_date",
+        "args": [
+          20011207
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Admitting a blank name",
+      "group": "invalid",
+      "input": {
+        "http": "bouncer",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/guests",
+            "json": {
+              "name": "   ",
+              "birthday": "1990-06-15",
+              "wristband": "#00ff7f"
+            }
+          },
+          {
+            "path": "/api/guests"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 400,
+            "type": "application/json",
+            "body": {
+              "error": "a name is 1-30 characters"
+            }
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Admitting a bad wristband",
+      "group": "invalid",
+      "input": {
+        "http": "bouncer",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/guests",
+            "json": {
+              "name": "Zed",
+              "birthday": "1990-13-01",
+              "wristband": "#00ff7f"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/guests",
+            "json": {
+              "name": "Zed",
+              "birthday": "1990-12-01",
+              "wristband": "#ZZZZZZ"
+            }
+          },
+          {
+            "path": "/api/guests"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 400,
+            "type": "application/json",
+            "body": {
+              "error": "a birthday looks like 2001-12-07"
+            }
+          },
+          {
+            "status": 400,
+            "type": "application/json",
+            "body": {
+              "error": "a colour looks like #ff8800"
+            }
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": []
+          }
+        ]
+      }
+    }
+  ]
+}

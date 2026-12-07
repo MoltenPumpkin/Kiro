@@ -17,7 +17,7 @@
 | 2 Programs that remember | 11–20 | yes | yes | yes |
 | 3 The brain: logic and tests | 21–30 | yes | yes | yes |
 | 4 Storing data with SQLite | 31–40 | yes | yes | yes |
-| 5 The web backend | 41–50 | – | – | – |
+| 5 The web backend | 41–50 | yes | yes | yes |
 | 6 Browser foundations | 51–60 | – | – | – |
 | 7 Vue 3 with the full toolchain | 61–70 | – | – | – |
 | 8 Visualization and UX | 71–80 | – | – | – |
@@ -93,3 +93,17 @@
   because `SELECT id` alone can be answered by scanning the covering index.
 - **Test imports (37, 40).** Test files import `harness` before the module
   under test, because the harness puts the code folder on `sys.path`.
+- **HTTP cases (unit 5).** A new case kind, `"http"`, in the harness: it
+  copies the code folder into a temporary folder, starts the module's
+  `Handler` on a free port in a background thread, sends each request with
+  `http.client` (paths exactly as written, so `%2e%2e` tricks reach the
+  server), and records status, Content-Type (without charset) and body
+  (JSON decoded). Each case is a fresh process, so in-memory data and
+  database files start clean. Earlier folders keep their older copy of the
+  harness; it's the same apart from this addition.
+- **Ports.** Each server in unit 5 listens on 8000 + its assignment number
+  (8041 ... 8050), so it never clashes with Kiro on 8000.
+- **050's own tests.** Task 5 asks the learner for `tests/test_my_api.py`;
+  the solution folder has an example (`test_my_api.py`), checked by hand
+  with `discover -p "test_my*"`. The checklist covers what requests can't
+  show (no SQL in routes, a 500 for a crashing route).

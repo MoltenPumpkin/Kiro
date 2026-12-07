@@ -1,0 +1,18 @@
+{
+  "title": "049 The Escape Through Dot-Dot",
+  "intro": "Each case starts your server and sends real requests (see assignment 41). The folder holds `public/` (index.html, style.css, app.js, notes/today.txt, notes/my list.txt) and, next to it, `secret.txt`, which must never be sent. Paths are sent exactly as written: the test client doesn't tidy them up.",
+  "cases": [
+    {"name": "The home page", "group": "normal", "input": {"http": "files", "requests": [{"path": "/", "show": ["status", "type"]}, {"path": "/index.html", "show": ["status", "type"]}]}},
+    {"name": "Stylesheet and script", "group": "normal", "input": {"http": "files", "requests": [{"path": "/style.css"}, {"path": "/app.js", "show": ["status", "type"]}]}},
+    {"name": "A text file", "group": "normal", "input": {"http": "files", "requests": [{"path": "/notes/today.txt"}]}},
+    {"name": "A name with a space", "group": "normal", "input": {"http": "files", "requests": [{"path": "/notes/my%20list.txt"}]}},
+    {"name": "A folder isn't a file", "group": "edge", "input": {"http": "files", "requests": [{"path": "/notes"}, {"path": "/notes/"}]}},
+    {"name": "A query string", "group": "edge", "input": {"http": "files", "requests": [{"path": "/style.css?v=2", "show": ["status", "type"]}]}},
+    {"name": "A file that isn't there", "group": "edge", "input": {"http": "files", "requests": [{"path": "/logo.png"}]}},
+    {"name": "Plain dots", "group": "invalid", "input": {"http": "files", "requests": [{"path": "/../secret.txt"}]}},
+    {"name": "Encoded dots", "group": "invalid", "input": {"http": "files", "requests": [{"path": "/%2e%2e/secret.txt"}]}},
+    {"name": "Encoded dots inside a folder", "group": "invalid", "input": {"http": "files", "requests": [{"path": "/notes/%2e%2e/%2e%2e/secret.txt"}]}},
+    {"name": "Encoded capital dots", "group": "invalid", "input": {"http": "files", "requests": [{"path": "/%2E%2E/files.py", "show": ["status"]}]}},
+    {"name": "An encoded slash", "group": "invalid", "input": {"http": "files", "requests": [{"path": "/%2e%2e%2fsecret.txt"}]}}
+  ]
+}

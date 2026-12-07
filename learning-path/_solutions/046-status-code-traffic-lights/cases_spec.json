@@ -1,0 +1,18 @@
+{
+  "title": "046 Status Code Traffic Lights",
+  "intro": "Each case starts your server and sends real requests (see assignment 41). The shop starts with a mug (8), a tote (12) and a badge (2) every time. These cases pass before AND after the refactor.",
+  "cases": [
+    {"name": "List and get", "group": "normal", "input": {"http": "shop", "requests": [{"path": "/api/items"}, {"path": "/api/items/tote"}]}},
+    {"name": "Add an item", "group": "normal", "input": {"http": "shop", "requests": [{"method": "POST", "path": "/api/items", "json": {"name": "poster", "price": 15}}]}},
+    {"name": "Change a price", "group": "normal", "input": {"http": "shop", "requests": [{"method": "PUT", "path": "/api/items/mug", "json": {"price": 9}}]}},
+    {"name": "Delete an item", "group": "normal", "input": {"http": "shop", "requests": [{"method": "DELETE", "path": "/api/items/badge"}, {"path": "/api/items"}]}},
+    {"name": "The average price", "group": "normal", "input": {"http": "shop", "requests": [{"path": "/api/stats/average-price"}]}},
+    {"name": "Something that isn't there", "group": "edge", "input": {"http": "shop", "requests": [{"path": "/api/items/hat"}, {"method": "PUT", "path": "/api/items/hat", "json": {"price": 3}}, {"method": "DELETE", "path": "/api/items/hat"}]}},
+    {"name": "A duplicate", "group": "edge", "input": {"http": "shop", "requests": [{"method": "POST", "path": "/api/items", "json": {"name": "mug", "price": 5}}]}},
+    {"name": "A server bug", "group": "edge", "note": "the average of no prices divides by zero", "input": {"http": "shop", "requests": [{"method": "DELETE", "path": "/api/items/mug"}, {"method": "DELETE", "path": "/api/items/tote"}, {"method": "DELETE", "path": "/api/items/badge"}, {"path": "/api/stats/average-price"}]}},
+    {"name": "Bad prices", "group": "invalid", "input": {"http": "shop", "requests": [{"method": "POST", "path": "/api/items", "json": {"name": "hat", "price": 0}}, {"method": "PUT", "path": "/api/items/mug", "json": {"price": "9"}}]}},
+    {"name": "Bad names", "group": "invalid", "input": {"http": "shop", "requests": [{"method": "POST", "path": "/api/items", "json": {"name": "Big Hat", "price": 5}}, {"method": "POST", "path": "/api/items", "json": {"price": 5}}]}},
+    {"name": "Bad bodies", "group": "invalid", "input": {"http": "shop", "requests": [{"method": "POST", "path": "/api/items", "body": "hat,5"}, {"method": "PUT", "path": "/api/items/mug", "json": [9]}]}},
+    {"name": "The wrong method and path", "group": "invalid", "input": {"http": "shop", "requests": [{"method": "DELETE", "path": "/api/items"}, {"path": "/api/shop"}]}}
+  ]
+}

@@ -113,6 +113,37 @@ def describe_run(case, lang):
     return "\n".join(parts)
 
 
+def describe_http(case):
+    spec, result = case["input"], case["expected"]
+    parts = [f"### {case['name']}\n"]
+    if case.get("note"):
+        parts.append(f"{case['note']}\n")
+    for name, text in spec.get("files", {}).items():
+        parts.append(f"File `{name}` in the folder first:\n\n{block(text)}")
+    if "error" in result:
+        parts.append(f"The server didn't start. Last error line: `{result['error']}`\n")
+        return "\n".join(parts)
+    for number, (request, answer) in enumerate(zip(spec["requests"], result["answers"]), 1):
+        lines = [f"{request.get('method', 'GET')} {request['path']}"]
+        lines += [f"{k}: {v}" for k, v in request.get("headers", {}).items()]
+        if "json" in request:
+            lines += ["", json.dumps(request["json"], ensure_ascii=False)]
+        elif "body" in request:
+            lines += ["", request["body"]]
+        parts.append(f"Request {number}:\n\n{block(chr(10).join(lines), 'http')}")
+        if "error" in answer:
+            parts.append(f"Answer {number}: {answer['error']}\n")
+            continue
+        head = " ".join(str(answer[k]) for k in ("status", "type") if k in answer and answer[k] != "")
+        lines = [head] if head else []
+        lines += [f"{k}: {v}" for k, v in answer.items() if k not in ("status", "type", "body")]
+        if "body" in answer:
+            body = answer["body"]
+            lines += ["", body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)]
+        parts.append(f"Answer {number}:\n\n{block(chr(10).join(lines), 'text')}")
+    return "\n".join(parts)
+
+
 def quote(arg):
     safe = all(c.isalnum() or c in "-_./=:,+@%" for c in arg) and arg
     return arg if safe else "'" + arg.replace("'", "'\\''") + "'"
@@ -143,7 +174,9 @@ def markdown(folder, spec, cases):
                 lines.append(f"| {c['name']}{note} | `{call}` | {result} |")
             lines.append("")
         for c in chosen:
-            if "call" not in c["input"]:
+            if "http" in c["input"]:
+                lines.append(describe_http(c))
+            elif "call" not in c["input"]:
                 lines.append(describe_run(c, lang))
     return "\n".join(lines).replace("\n\n\n", "\n\n").strip() + "\n"
 

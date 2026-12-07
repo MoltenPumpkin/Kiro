@@ -1,0 +1,17 @@
+{
+  "title": "041 Hello HTTP Lighthouse",
+  "intro": "Each case starts your server (the `Handler` class in `lighthouse.py`) on a free port, sends the requests in order and records each answer: the status code, the Content-Type (without `; charset=utf-8`) and the body. Some cases only keep part of the answer.",
+  "cases": [
+    {"name": "The home page", "group": "normal", "input": {"http": "lighthouse", "requests": [{"path": "/"}]}},
+    {"name": "The page by name", "group": "normal", "input": {"http": "lighthouse", "requests": [{"path": "/index.html", "show": ["status", "type"]}]}},
+    {"name": "The stylesheet", "group": "normal", "input": {"http": "lighthouse", "requests": [{"path": "/style.css"}]}},
+    {"name": "The beam", "group": "normal", "input": {"http": "lighthouse", "requests": [{"path": "/beam"}]}},
+    {"name": "The keeper", "group": "normal", "input": {"http": "lighthouse", "requests": [{"path": "/keeper"}]}},
+    {"name": "Content-Length is right", "group": "normal", "input": {"http": "lighthouse", "requests": [{"path": "/beam", "show": ["status", "Content-Length"], "show_headers": ["Content-Length"]}, {"path": "/nowhere", "show": ["status", "Content-Length"], "show_headers": ["Content-Length"]}]}},
+    {"name": "A query string is ignored", "group": "edge", "input": {"http": "lighthouse", "requests": [{"path": "/?visit=1", "show": ["status", "type"]}, {"path": "/beam?loud=yes"}]}},
+    {"name": "A trailing slash", "group": "edge", "input": {"http": "lighthouse", "requests": [{"path": "/beam/"}]}},
+    {"name": "Paths are case-sensitive", "group": "edge", "input": {"http": "lighthouse", "requests": [{"path": "/BEAM"}]}},
+    {"name": "POST isn't supported", "group": "invalid", "input": {"http": "lighthouse", "requests": [{"method": "POST", "path": "/", "body": "hello", "show": ["status"]}]}},
+    {"name": "Sneaking out of the folder", "group": "invalid", "input": {"http": "lighthouse", "requests": [{"path": "/../lighthouse.py"}, {"path": "/lighthouse.py"}]}}
+  ]
+}

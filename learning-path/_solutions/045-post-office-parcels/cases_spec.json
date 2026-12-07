@@ -1,0 +1,17 @@
+{
+  "title": "045 Post Office Parcels",
+  "intro": "Each case starts your server and sends real requests (see assignment 41). The server starts with parcels 1 (to Grace) and 2 (to Alan) every time. A `json` body is sent as JSON; a `body` is sent as plain text.",
+  "cases": [
+    {"name": "Send a parcel", "group": "normal", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "json": {"to": "Ada", "weight": 2.5}}, {"path": "/api/parcels"}]}},
+    {"name": "Change a weight", "group": "normal", "input": {"http": "parcels", "requests": [{"method": "PUT", "path": "/api/parcels/1", "json": {"weight": 4}}, {"path": "/api/parcels/1"}]}},
+    {"name": "Change both fields", "group": "normal", "input": {"http": "parcels", "requests": [{"method": "PUT", "path": "/api/parcels/2", "json": {"to": "Alan Turing", "weight": 11}}]}},
+    {"name": "Two new parcels get new ids", "group": "normal", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "json": {"to": "Ada", "weight": 1}}, {"method": "POST", "path": "/api/parcels", "json": {"to": "Bo", "weight": 3}}]}},
+    {"name": "Names are stripped, 30 kg is allowed", "group": "edge", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "json": {"to": "  Cy  ", "weight": 30}}]}},
+    {"name": "An empty change", "group": "edge", "input": {"http": "parcels", "requests": [{"method": "PUT", "path": "/api/parcels/1", "json": {}}]}},
+    {"name": "A parcel that doesn't exist", "group": "edge", "input": {"http": "parcels", "requests": [{"method": "PUT", "path": "/api/parcels/9", "json": {"weight": 1}}]}},
+    {"name": "Bad weights", "group": "invalid", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "json": {"to": "Ada", "weight": 0}}, {"method": "POST", "path": "/api/parcels", "json": {"to": "Ada", "weight": 31}}, {"method": "POST", "path": "/api/parcels", "json": {"to": "Ada", "weight": true}}, {"method": "POST", "path": "/api/parcels", "json": {"to": "Ada", "weight": "2"}}, {"path": "/api/parcels"}]}},
+    {"name": "Missing and unknown fields", "group": "invalid", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "json": {"weight": 2}}, {"method": "POST", "path": "/api/parcels", "json": {"to": "  ", "weight": 2}}, {"method": "PUT", "path": "/api/parcels/1", "json": {"colour": "red"}}]}},
+    {"name": "A body that isn't JSON", "group": "invalid", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "body": "to=Ada"}]}},
+    {"name": "JSON that isn't an object", "group": "invalid", "input": {"http": "parcels", "requests": [{"method": "POST", "path": "/api/parcels", "json": ["Ada", 2]}, {"method": "POST", "path": "/api/parcels"}]}}
+  ]
+}

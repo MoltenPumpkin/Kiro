@@ -1,0 +1,20 @@
+{
+  "title": "047 The Sloppy Bouncer",
+  "intro": "Most cases call the `clean_` functions directly. The `POST /api/guests` cases start your server and send real requests (see assignment 41).",
+  "cases": [
+    {"name": "A tidy name", "group": "normal", "input": {"call": "bouncer.clean_name", "args": ["  Ada Lovelace "]}},
+    {"name": "A real birthday", "group": "normal", "input": {"call": "bouncer.clean_date", "args": ["2001-12-07"]}},
+    {"name": "A colour in capitals", "group": "normal", "input": {"call": "bouncer.clean_color", "args": ["#FFaa00"]}},
+    {"name": "Admitting a guest", "group": "normal", "input": {"http": "bouncer", "requests": [{"method": "POST", "path": "/api/guests", "json": {"name": " Grace ", "birthday": "1990-06-15", "wristband": "#00FF7F"}}, {"path": "/api/guests"}]}},
+    {"name": "A leap day", "group": "edge", "input": {"call": "bouncer.clean_date", "args": ["2024-02-29"]}},
+    {"name": "Exactly 30 characters", "group": "edge", "input": {"call": "bouncer.clean_name", "args": ["Abcdefghijklmnopqrstuvwxyzabcd"]}},
+    {"name": "Not a leap year", "group": "edge", "input": {"call": "bouncer.clean_date", "args": ["2025-02-29"]}},
+    {"name": "Only spaces", "group": "invalid", "input": {"call": "bouncer.clean_name", "args": ["   "]}},
+    {"name": "Impossible dates", "group": "invalid", "input": {"call": "bouncer.clean_date", "args": ["2026-02-30"]}},
+    {"name": "Letters past F", "group": "invalid", "input": {"call": "bouncer.clean_color", "args": ["#GGGGGG"]}},
+    {"name": "Punctuation", "group": "invalid", "input": {"call": "bouncer.clean_color", "args": ["#[]^_^]"]}},
+    {"name": "Not text at all", "group": "invalid", "input": {"call": "bouncer.clean_date", "args": [20011207]}},
+    {"name": "Admitting a blank name", "group": "invalid", "input": {"http": "bouncer", "requests": [{"method": "POST", "path": "/api/guests", "json": {"name": "   ", "birthday": "1990-06-15", "wristband": "#00ff7f"}}, {"path": "/api/guests"}]}},
+    {"name": "Admitting a bad wristband", "group": "invalid", "input": {"http": "bouncer", "requests": [{"method": "POST", "path": "/api/guests", "json": {"name": "Zed", "birthday": "1990-13-01", "wristband": "#00ff7f"}}, {"method": "POST", "path": "/api/guests", "json": {"name": "Zed", "birthday": "1990-12-01", "wristband": "#ZZZZZZ"}}, {"path": "/api/guests"}]}}
+  ]
+}

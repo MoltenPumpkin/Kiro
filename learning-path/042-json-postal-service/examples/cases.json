@@ -1,0 +1,319 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "All stamps still work",
+      "group": "normal",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps",
+            "show": [
+              "status",
+              "type"
+            ]
+          },
+          {
+            "path": "/api/stamps/oldest"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json"
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "id": 1,
+              "name": "Penny Black",
+              "country": "UK",
+              "year": 1840,
+              "pence": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Count",
+      "group": "normal",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/count"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "count": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Total value",
+      "group": "normal",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/total"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "pence": 1625
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "One stamp",
+      "group": "normal",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/3"
+          },
+          {
+            "path": "/api/stamps/6"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "id": 3,
+              "name": "Blue Mauritius",
+              "country": "Mauritius",
+              "year": 1847,
+              "pence": 900
+            }
+          },
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "id": 6,
+              "name": "Basel Dove",
+              "country": "Switzerland",
+              "year": 1845,
+              "pence": 120
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Countries",
+      "group": "normal",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/countries"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": [
+              "France",
+              "Mauritius",
+              "Switzerland",
+              "UK",
+              "USA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "A stamp that doesn't exist",
+      "group": "edge",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/9"
+          },
+          {
+            "path": "/api/stamps/0"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "application/json",
+            "body": {
+              "error": "no stamp 9"
+            }
+          },
+          {
+            "status": 404,
+            "type": "application/json",
+            "body": {
+              "error": "no stamp 0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "A query string is ignored",
+      "group": "edge",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/count?fresh=1"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "count": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "A leading zero",
+      "group": "edge",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/002"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 200,
+            "type": "application/json",
+            "body": {
+              "id": 2,
+              "name": "Inverted Jenny",
+              "country": "USA",
+              "year": 1918,
+              "pence": 450
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Not a number",
+      "group": "invalid",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/abc"
+          },
+          {
+            "path": "/api/stamps/-1"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "application/json",
+            "body": {
+              "error": "nothing at /api/stamps/abc"
+            }
+          },
+          {
+            "status": 404,
+            "type": "application/json",
+            "body": {
+              "error": "nothing at /api/stamps/-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "An empty id",
+      "group": "invalid",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/stamps/"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "application/json",
+            "body": {
+              "error": "nothing at /api/stamps/"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nothing there",
+      "group": "invalid",
+      "input": {
+        "http": "postal",
+        "requests": [
+          {
+            "path": "/api/parcels"
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "type": "application/json",
+            "body": {
+              "error": "nothing at /api/parcels"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
