@@ -23,13 +23,15 @@ mini-version of a real Kiro feature.
   assignment numbers, so you can always look back.
 - **Self-contained folders.** Every assignment has its own starter. Nothing
   depends on another assignment's folder.
-- **Checks you run yourself.** These all match what Kiro uses: Python's
-  standard library and no build step.
+- **Checks you run yourself.**
   - Python assignments: `python3 -m unittest` (built into Python, nothing to
     install).
-  - JavaScript logic: `node --test` (built into Node.js 18 and newer).
-  - Pages in a browser (assignments 57 onward with a UI): Playwright for
-    Python, pinned to one version. Installed once, in assignment 57.
+  - Plain JavaScript (unit 6): `node --test` (built into Node.js 18 and newer).
+  - Vue assignments (unit 7 onward): `npm test`, which runs Vitest with Vue
+    Test Utils. Each folder has its own `package.json` with exact versions;
+    run `npm install` once in it.
+  - Pages in a real browser (assignment 57 onward, where needed): Playwright
+    for Python, pinned to one version. Installed once, in assignment 57.
   - Things a program can't judge, like whether a layout looks balanced: a
     `CHECKLIST.md`.
 - **Debug bug counts** start at 1 obvious bug (assignment 8) and grow to 4
@@ -153,40 +155,49 @@ real server.
 | 59 | `059-midnight-date-mixup` | Dates in JavaScript (local versus UTC, ISO strings) | 17, 54, 58 | Debug (3 bugs) | A diary app that files late-night entries under the wrong day | 60 min |
 | 60 | `060-boss-quick-log-boxes` | **Boss:** quick-log boxes in plain JavaScript | 51–59 + 50 | Build | A row of metric-colored boxes with icons that log today with one click, tested in a browser (Kiro's original top row) | 100 min |
 
-## Unit 7: Vue 3 without a build step (61–70)
+## Unit 7: Vue 3 with the full toolchain (61–70)
 
-The same Vue setup Kiro uses: one vendored file, components written as
-JavaScript objects with template strings. The boss is Kiro's Today page.
+Real-world Vue: a project made with `npm` and Vite, single-file components
+(`.vue` files), the Composition API (`<script setup>`), Pinia for shared
+state, Vue Router for pages, Vue DevTools for inspecting the app, and
+Vitest with Vue Test Utils for tests. The boss is Kiro's Today page, built
+into a production bundle.
+
+Kiro itself loads one vendored Vue file and writes each component as a
+JavaScript object with a template string. Each handout has a "How Kiro does
+it" box showing the same idea in Kiro's style, so you can read both.
 
 | # | Folder | New concept | Reuses | Type | The fun build | Time |
 |---|--------|-------------|--------|------|---------------|------|
-| 61 | `061-vue-hello-reactor` | `createApp`, reactive data and `{{ }}` | 56, 57 | Build | A reactor control panel whose numbers update themselves | 50 min |
-| 62 | `062-directive-dance-floor` | `v-if`, `v-for`, `:class`, `:style` | 55, 61 | Extend | A dance floor of colored tiles; add "spotlight" on the top dancer | 55 min |
-| 63 | `063-v-model-pet-shop` | Events (`@click`) and forms (`v-model`) | 61, 62 | Build | A pet-adoption form with live preview | 55 min |
-| 64 | `064-the-computed-that-forgot` | Computed properties and watchers | 22, 62, 63 | Debug (3 bugs) | A shopping cart whose total goes stale and whose watcher loops | 60 min |
-| 65 | `065-component-lego-set` | Components and props | 24, 62, 63 | Build | Snap together `BrickBadge` and `BrickCard` components | 60 min |
-| 66 | `066-emit-the-signal-flare` | Child-to-parent events (`emits`) | 63, 65 | Extend | A rescue team where each scout fires a flare; add "cancel flare" | 60 min |
-| 67 | `067-slot-machine-modal` | Slots (default and named) | 65, 66 | Refactor | Collapse three copy-pasted popups into one `ModalWindow` with slots (like `Modal.js`) | 60 min |
-| 68 | `068-the-store-that-didnt-share` | A shared reactive store (`reactive()`) | 64, 65, 66 | Debug (3 bugs) | Two widgets that should share state but drift apart | 65 min |
-| 69 | `069-hash-router-railway` | Hash routing and dynamic components (`<component :is>`) | 43, 65, 68 | Extend | A railway with stations at `#/north` and `#/south`; add a new line | 60 min |
-| 70 | `070-boss-the-today-page` | **Boss:** Kiro's Today page in Vue | 61–69 | Build | Cards per metric (Mark done, a +/− counter, a number box), date arrows and a day popup | 120 min |
+| 61 | `061-vite-launch-pad` | A Vue project with npm and Vite: `package.json`, `npm install`, `npm run dev`, a first `.vue` single-file component | 56, 57 | Build | Launch a rocket countdown page from your first `.vue` file, with hot reload as you edit | 60 min |
+| 62 | `062-directive-dance-floor` | Template syntax: `{{ }}`, `v-if`, `v-for` with `:key`, `:class`, `:style` | 55, 61 | Extend | A dance floor of colored tiles; add "spotlight" on the top dancer | 55 min |
+| 63 | `063-ref-and-v-model-pet-shop` | The Composition API: `<script setup>`, `ref`, `reactive`, `@click` and `v-model` | 61, 62 | Build | A pet-adoption form with a live preview card | 60 min |
+| 64 | `064-the-computed-that-forgot` | `computed` and `watch`, and inspecting state with Vue DevTools | 22, 62, 63 | Debug (3 bugs) | A shopping cart whose total goes stale and whose watcher loops; DevTools helps you catch them | 65 min |
+| 65 | `065-component-lego-set` | Components and props (`defineProps`), tested with Vitest and Vue Test Utils | 24, 62, 63 | Build | Snap together `BrickBadge.vue` and `BrickCard.vue`, then mount them in tests | 65 min |
+| 66 | `066-emit-the-signal-flare` | Child-to-parent events (`defineEmits`) and `v-model` on components (`defineModel`) | 63, 65 | Extend | A rescue team where each scout fires a flare; add "cancel flare" | 60 min |
+| 67 | `067-slot-machine-modal` | Slots (default and named) and `<Teleport>` | 65, 66 | Refactor | Collapse three copy-pasted popups into one `ModalWindow.vue` with slots (like Kiro's `Modal.js`) | 60 min |
+| 68 | `068-the-pinia-that-didnt-share` | Shared state with Pinia (`defineStore`, state, getters, actions) | 64, 65, 66 | Debug (3 bugs) | Two widgets that should share one store but drift apart (Kiro's `store.js`, the Pinia way) | 70 min |
+| 69 | `069-vue-router-railway` | Vue Router: routes, `<RouterLink>`, `<RouterView>`, route params, navigation | 43, 65, 68 | Extend | A railway with stations at `/north` and `/south/:platform`; add a new line and a 404 station | 65 min |
+| 70 | `070-boss-the-today-page` | **Boss:** Kiro's Today page, built for production (`npm run build`, Vite's dev proxy to a Python API) | 61–69 | Build | Cards per metric (Mark done, a +/− counter, a number box), date arrows and a day popup, talking to a small Python API | 120 min |
 
 ## Unit 8: Visualization and user experience (71–80)
 
 What makes Kiro pleasant: calendar heatmaps, color, tooltips, undo,
-accessibility and responsive layout. The boss is the Insights heatmap.
+accessibility and responsive layout. Everything is built as `.vue`
+components in a Vite project, and you learn to package reusable behavior as
+composables (`useSomething()` functions). The boss is the Insights heatmap.
 
 | # | Folder | New concept | Reuses | Type | The fun build | Time |
 |---|--------|-------------|--------|------|---------------|------|
 | 71 | `071-calendar-quilt` | Calendar math: laying a year out as week columns | 53, 59, 62 | Build | Stitch a year-long quilt: one square per day, weeks as columns, month labels | 70 min |
 | 72 | `072-heat-paint-levels` | Color scales with CSS variables and alpha (`rgb(var(--rgb) / 52%)`) | 26, 52, 71 | Extend | Paint the quilt by heat level; add a Less → More legend | 65 min |
 | 73 | `073-month-grid-mishaps` | Month calendars with values in cells | 59, 71, 72 | Debug (3 bugs) | A month grid that starts on the wrong weekday and hides zero values | 70 min |
-| 74 | `074-the-tooltip-that-wouldnt-leave` | Event delegation and lifecycle cleanup | 57, 68, 73 | Debug (3 bugs) | One tooltip for a whole page that gets stuck, flickers and leaks listeners (Kiro's real bug!) | 70 min |
-| 75 | `075-toast-with-undo-butter` | Timers and closures (`setTimeout`, undo callbacks) | 66, 68 | Build | Toast messages that pop up, fade away and can undo the last action | 70 min |
+| 74 | `074-the-tooltip-that-wouldnt-leave` | Lifecycle hooks and cleanup (`onMounted`, `onUnmounted`) with event delegation | 57, 68, 73 | Debug (3 bugs) | One tooltip for a whole page that gets stuck, flickers and leaks listeners (Kiro's real bug!) | 70 min |
+| 75 | `075-toast-with-undo-butter` | Composables: reusable logic in a `useToast()` function (timers, undo callbacks) | 66, 68 | Build | Toast messages that pop up, fade away and can undo the last action | 70 min |
 | 76 | `076-keyboard-only-quest` | Accessibility: labels, `aria-pressed`, focus, keyboard use | 62, 63, 75 | Refactor | Make a mouse-only game playable by keyboard and screen reader, with nothing else changed | 75 min |
 | 77 | `077-shrink-ray-responsive` | Responsive design with media queries | 53, 76 | Extend | Shrink a dashboard for phones: the sidebar becomes a bottom bar | 65 min |
 | 78 | `078-contrast-detective` | Color contrast (relative luminance, WCAG ratios) | 55, 72 | Build | A detective that flags unreadable text and color pairs | 70 min |
-| 79 | `079-remember-me-locker` | `localStorage` for preferences | 63, 69, 77 | Extend | A theme and layout locker that survives reloads; add "reset to defaults" | 60 min |
+| 79 | `079-remember-me-locker` | `localStorage` for preferences, wrapped in a `useStoredSetting()` composable | 63, 69, 75, 77 | Extend | A theme and layout locker that survives reloads; add "reset to defaults" | 60 min |
 | 80 | `080-boss-the-insights-heatmap` | **Boss:** the Insights heatmap | 71–79 | Build | A year heatmap per metric with legend, tooltips, stats tiles, a show-numbers toggle, and click-a-day | 120 min |
 
 ## Unit 9: Imports, integrations and running for real (81–90)
@@ -216,14 +227,14 @@ starter, so every folder still stands alone.
 
 | # | Folder | New concept | Reuses | Type | The fun build | Time |
 |---|--------|-------------|--------|------|---------------|------|
-| 91 | `091-mini-kiro-foundations` | Wiring a full-stack app (server + database + static frontend) | 40, 50, 61 | Build | The skeleton: `server.py`, `db.py`, `store.py`, `index.html` and `main.js` running together | 120 min |
+| 91 | `091-mini-kiro-foundations` | Wiring a full-stack app: a Python API, SQLite, and a Vite + Vue frontend (dev proxy in development, Python serving the built `dist/` in production) | 40, 50, 70 | Build | The skeleton: `server.py`, `db.py`, `store.py` and a Vue app with Router and Pinia, running together | 120 min |
 | 92 | `092-mini-kiro-metrics` | End-to-end feature work (an API route plus a page plus tests) | 50, 65, 67, 91 | Extend | Add the Metrics page: create, edit and reorder metrics through the API | 110 min |
-| 93 | `093-mini-kiro-today` | Optimistic UI updates and syncing with the server | 70, 75, 92 | Extend | Add the Today page: quick logging with undo, a Cards/Cells switch | 120 min |
+| 93 | `093-mini-kiro-today` | Optimistic UI updates in Pinia actions, rolled back if the server says no | 70, 75, 92 | Extend | Add the Today page: quick logging with undo, a Cards/Cells switch | 120 min |
 | 94 | `094-mini-kiro-insights-bug-hunt` | Debugging across layers (SQL to API to UI) | 23, 59, 80, 93 | Debug (4 bugs) | Insights is wired in, but streaks, dates and levels are subtly wrong | 110 min |
-| 95 | `095-mini-kiro-test-fortress` | **Level-up:** a full test suite (unit, API, browser) and CI | 21, 50, 60, 94 | Build | Write the test suite mini-Kiro never had, plus a GitHub Actions workflow | 120 min |
+| 95 | `095-mini-kiro-test-fortress` | **Level-up:** a full test suite (`unittest`, Vitest, Playwright) with ESLint, and CI | 21, 50, 60, 65, 94 | Build | Write the test suite mini-Kiro never had, add linting, and run it all in a GitHub Actions workflow | 120 min |
 | 96 | `096-mini-kiro-log-and-learn` | **Level-up:** `logging` and schema versioning (`PRAGMA user_version`) | 37, 46, 95 | Refactor | Swap `print` for real logging and column checks for version numbers; every test still passes | 100 min |
 | 97 | `097-mini-kiro-shields-up` | **Level-up:** security headers, body size limits, rate limiting | 48, 49, 96 | Extend | Raise the shields: CSP, `nosniff`, request limits, and tests that prove them | 100 min |
-| 98 | `098-mini-kiro-speed-run` | **Level-up:** measuring and fixing performance (`timeit`, N+1 queries) | 34, 39, 97 | Refactor | Make the overview 10× faster with one grouped query; prove nothing changed | 110 min |
+| 98 | `098-mini-kiro-speed-run` | **Level-up:** measuring and fixing performance (`timeit`, N+1 queries, lazy-loaded routes) | 34, 39, 69, 97 | Refactor | Make the overview 10× faster with one grouped query and split the bundle per page; prove nothing changed | 110 min |
 | 99 | `099-mini-kiro-safety-net` | **Level-up:** backups and restore (`sqlite3` backup API, scheduled export) | 36, 87, 89, 98 | Extend | Nightly backups with a systemd timer, keeping 7 old copies, and a tested restore | 110 min |
 | 100 | `100-boss-mini-kiro-launch-day` | **Final boss:** ship it | everything | Build | Assemble the polished mini-Kiro: all features and level-ups, passing an accessibility audit and the whole test suite | 120 min |
 

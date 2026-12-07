@@ -162,7 +162,27 @@ Kiro is a personal tracker that runs on your own computer. Its parts:
 | `localStorage` | the Cards / Cells choice in `views/TodayView.js` [79] |
 | `Intl` / `toLocaleString` formatting | `formatNumber`, `formatTime` in `util.js` [59] |
 
-## 9. Vue 3 (no build step)
+## 9. Vue 3
+
+Kiro uses Vue with no build step: one vendored file, components written as
+objects with template strings (the Options API). At your request, the path
+teaches the full, standard Vue toolchain instead, and every Vue handout shows
+how Kiro writes the same thing:
+
+| Full-toolchain skill | Kiro's no-build equivalent | Taught in |
+|----------------------|----------------------------|-----------|
+| npm, `package.json`, Vite dev server and production build | `web/vendor/vue.esm-browser.prod.js` loaded from `index.html` | [61, 70] |
+| Single-file components (`.vue`: template, script, style) | `web/js/components/*.js` with `template:` strings | [61] |
+| Composition API (`<script setup>`, `ref`, `computed`, `watch`) | Options API (`data`, `computed`, `watch`, `methods`) | [63, 64] |
+| `defineProps`, `defineEmits`, `defineModel` | `props:`, `emits:` options | [65, 66] |
+| Pinia stores | `web/js/store.js` (`reactive`) | [68] |
+| Vue Router | `readHash` in `main.js` | [69] |
+| Composables (`useToast()`, `useStoredSetting()`) | helper functions and mixins of methods | [75, 79] |
+| Vue DevTools | none | [64] |
+| Vitest + Vue Test Utils, ESLint | none | [65, 95] |
+
+Vue skills Kiro shows directly:
+
 
 | Skill | Where in Kiro |
 |-------|---------------|
@@ -217,8 +237,7 @@ Kiro is a personal tracker that runs on your own computer. Its parts:
 
 ## Level-up: what Kiro lacks but should have
 
-All of these fit Kiro's stack (Python standard library, SQLite, Vue without
-a build step, Linux). The final unit adds them to the rebuilt project.
+All of these fit Kiro's stack (Python standard library, SQLite, Vue, Linux). The final unit adds them to the rebuilt project.
 
 | Skill | Why Kiro needs it | Taught in |
 |-------|-------------------|-----------|
@@ -236,3 +255,4 @@ a build step, Linux). The final unit adds them to the rebuilt project.
 | **Accessibility audit** (keyboard-only walk-through, contrast checks, screen-reader labels) | Some controls rely on hover | [76, 78, 100] |
 | **Time zones done right** (store the local date on purpose, test around midnight) | Date bugs hide in UTC versus local time | [59, 94] |
 | **Type hints** (standard-library `typing`, checked by reading only; no extra tools) | Makes function contracts explicit | [24, 96] |
+| **A frontend build toolchain** (Vite, single-file components, Pinia, Vue Router, Vitest, ESLint) | Kiro's no-build setup is simple, but has no component tests, linting or production bundle | [61–70, 91, 95, 98] |

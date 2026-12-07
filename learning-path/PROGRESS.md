@@ -19,7 +19,7 @@
 | 4 Storing data with SQLite | 31–40 | – | – | – |
 | 5 The web backend | 41–50 | – | – | – |
 | 6 Browser foundations | 51–60 | – | – | – |
-| 7 Vue 3 without a build step | 61–70 | – | – | – |
+| 7 Vue 3 with the full toolchain | 61–70 | – | – | – |
 | 8 Visualization and UX | 71–80 | – | – | – |
 | 9 Imports, integrations, ops | 81–90 | – | – | – |
 | 10 Rebuild mini-Kiro, level up | 91–100 | – | – | – |
@@ -29,13 +29,18 @@
 - **Test tooling.** Kiro has no tests of its own, so each assignment uses the
   closest tool built into its stack, with no extra installs where possible:
   - Python: `unittest` (standard library).
-  - JavaScript logic: `node --test` (built into Node.js 18+).
+  - JavaScript logic: `node --test` (built into Node.js 18+) in unit 6;
+    Vitest with Vue Test Utils from unit 7.
   - Browser behavior: Playwright for Python, pinned to one exact version and
     installed once in assignment 57.
   - `CHECKLIST.md` only for checks no program can make.
-- **Vue.** Each Vue starter gets its own copy of the vendored
-  `vue.esm-browser.prod.js` that Kiro uses, so the folders stay
-  self-contained and work offline.
+- **Vue: the full toolchain (your request).** Units 7–10 use a Vite project
+  with `.vue` single-file components, the Composition API, Pinia, Vue Router,
+  Vue DevTools, Vitest + Vue Test Utils, and ESLint in unit 10. This differs
+  from Kiro's no-build setup, so every Vue handout has a "How Kiro does it"
+  box. Each Vue folder has its own `package.json` with exact versions
+  (pinned when the unit is built); run `npm install` once per folder. The
+  JavaScript test tool is `node --test` in unit 6 and Vitest from unit 7.
 - **PDFs.** `scripts/build_pdfs` uses pandoc (Markdown → HTML, with a
   stylesheet for readable monospaced code), then headless Chromium (HTML →
   PDF). The script checks that both tools exist and says what to install if
