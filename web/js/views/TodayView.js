@@ -3,15 +3,26 @@
  views/TodayView.js  -  the Today page: log everything for a day, fast
 ===============================================================================
 
- One card per metric, with the control that suits its kind:
+ Two layouts, switched with Cards / Cells at the top (the choice is
+ remembered in this browser):
 
-   Yes / No   two buttons. Tap the chosen one again to clear it.
+ Cards: one card per metric, with the control that suits its kind:
+
+   Yes / No   one Mark done button. Tap it again to clear the day (a day
+              without an entry counts as "no").
    Count      tap the card's big button to add one step (e.g. +1 glass);
               the minus button takes one back. A bar fills toward the goal.
    Number     type the value and press Enter (or Save).
 
  Every card also shows the last 14 days as a strip of squares, and the
- current streak. The arrows at the top move to earlier days, so a missed
+ current streak.
+
+ Cells: every metric as one small square, like a calendar square, with its
+ icon on top. The square's color is that day's value (grey = nothing yet)
+ and a small corner badge shows the number. Clicking a square logs: yes/no
+ toggles done, a count adds one step, and a number (which needs typing)
+ opens the day's popup. Right-click a square to open the popup for any
+ metric. The arrows at the top move to earlier days, so a missed
  day can be filled in the same quick way. Each action shows a message with
  Undo where it can be undone.
 
@@ -24,16 +35,27 @@ import AppIcon from "../components/AppIcon.js";
 import { api, withQuery } from "../api.js";
 import { state, dataChanged, openDay, openMetric, toast, toastError } from "../store.js";
 import {
-    addDays, formatDate, formatNumber, formatValue, heatScale, hexToRgb, isDone, nowTime, relativeDay,
+    addDays, compactNumber, formatDate, formatNumber, formatValue, heatScale, hexToRgb, isDone, nowTime, relativeDay,
 } from "../util.js";
 
 const STRIP_DAYS = 14;
+
+/** Where the Cards / Cells choice is remembered (the browser's localStorage). */
+const LAYOUT_KEY = "kiro.todayLayout";
 
 export default {
     name: "TodayView",
     components: { AppIcon },
     data() {
-        return { state, date: state.today, overview: [], drafts: {}, loading: true };
+        return {
+            state,
+            date: state.today,
+            overview: [],
+            drafts: {},
+            loading: true,
+            layout: localStorage.getItem(LAYOUT_KEY) === "cells" ? "cells" : "cards",
+            popped: null,          // the cell that just logged, for its little bounce
+        };
     },
     computed: {
         isToday() {
@@ -51,6 +73,9 @@ export default {
                 return {
                     tracker,
                     value,
+                    level: level(value),
+                    badge: this.badge(tracker, value),
+                    cellTip: this.cellTip(tracker, value),
                     done: isDone(tracker.kind, value),
                     rgb: hexToRgb(tracker.color),
                     progress: goal ? Math.min(1, (value ?? 0) / goal) : null,
@@ -71,6 +96,9 @@ export default {
         },
     },
     watch: {
+        layout(value) {
+            localStorage.setItem(LAYOUT_KEY, value);
+        },
         date: "load",
         "state.version": "load",
         "state.today"(today, previous) {
@@ -84,6 +112,42 @@ export default {
         this.load();
     },
     methods: {
+        /** The number in a cell's corner: a count or number, nothing for yes/no or empty. */
+        badge(tracker, value) {
+            if (tracker.kind === "boolean" || value === null || value === undefined) {
+                return null;
+            }
+            return compactNumber(value);
+        },
+        /** A cell's tooltip: name, the day's value, and what a click does. */
+        cellTip(tracker, value) {
+            const shown = value === null && tracker.kind !== "boolean" ? "Nothing logged" : formatValue(value, tracker);
+            let action = "Click to enter a value";
+            if (tracker.kind === "boolean") {
+                action = value > 0 ? "Click to undo" : "Click to mark done";
+            } else if (tracker.kind === "count") {
+                action = `Click to add ${formatNumber(tracker.settings.step)}${tracker.unit ? " " + tracker.unit : ""}`;
+            }
+            const name = tracker.name.charAt(0).toUpperCase() + tracker.name.slice(1);
+            return `${name}|${shown}|${action}`;
+        },
+        /** Clicking a cell: the same quick log as that metric's card. */
+        async tap(card) {
+            const tracker = card.tracker;
+            if (tracker.kind === "number") {
+                openDay(tracker.name, this.date);
+                return;
+            }
+            if (tracker.kind === "boolean") {
+                await this.toggle(tracker, card.value);
+            } else {
+                await this.add(tracker);
+            }
+            // Restart the bounce even when the same cell is clicked twice quickly.
+            this.popped = null;
+            this.$nextTick(() => { this.popped = tracker.name; });
+        },
+
         async load() {
             try {
                 this.overview = await api("GET", withQuery("/api/overview", {
@@ -195,6 +259,19 @@ export default {
                     <p class="muted">{{ formatDate(date, 'long') }}</p>
                 </div>
                 <div class="date_controls">
+                    <!-- Cards or compact cells -->
+                    <div class="segmented layout_switch" role="group" aria-label="Layout">
+                        <button type="button" :class="{ chosen: layout === 'cards' }" :aria-pressed="layout === 'cards'"
+                                @click="layout = 'cards'" data-tip="One card per metric">
+                            <app-icon name="list" :size="16" /> Cards
+                        </button>
+                        <button type="button" :class="{ chosen: layout === 'cells' }" :aria-pressed="layout === 'cells'"
+                                @click="layout = 'cells'" data-tip="Small squares, click to log">
+                            <app-icon name="grid" :size="16" /> Cells
+                        </button>
+                    </div>
+                    <!-- Day arrows, kept together on one line -->
+                    <div class="day_arrows">
                     <button class="icon_button" @click="shift(-1)" aria-label="Previous day" data-tip="Previous day">
                         <app-icon name="chevron-left" />
                     </button>
@@ -202,6 +279,7 @@ export default {
                     <button class="icon_button" :disabled="isToday" @click="shift(1)" aria-label="Next day" data-tip="Next day">
                         <app-icon name="chevron-right" />
                     </button>
+                    </div>
                 </div>
             </header>
 
@@ -212,7 +290,29 @@ export default {
                 <button class="button primary" @click="openMetric()"><app-icon name="plus" :size="16" /> New metric</button>
             </div>
 
-            <div class="card_grid">
+            <!-- Cells: one square per metric -->
+            <div v-if="layout === 'cells' && overview.length" class="cell_grid">
+                <div v-for="card in cards" :key="card.tracker.name" class="metric_cell_item" :style="{ '--rgb': card.rgb }">
+                    <button class="metric_cell" :class="['l' + card.level, { done: card.done, pop: popped === card.tracker.name }]"
+                            :data-tip="card.cellTip" :aria-label="card.cellTip.replaceAll('|', '. ')"
+                            @click="tap(card)" @contextmenu.prevent="openDay(card.tracker.name, date)">
+                        <app-icon :name="card.tracker.icon" :size="26" />
+                        <span v-if="card.badge !== null" class="cell_badge">{{ card.badge }}</span>
+                        <span v-else-if="card.tracker.kind === 'boolean' && card.done" class="cell_badge">
+                            <app-icon name="check" :size="11" />
+                        </span>
+                    </button>
+                    <span class="metric_cell_name">{{ card.tracker.name }}</span>
+                </div>
+                <div class="metric_cell_item">
+                    <button class="metric_cell add_cell" @click="openMetric()" aria-label="New metric" data-tip="New metric">
+                        <app-icon name="plus" :size="24" />
+                    </button>
+                    <span class="metric_cell_name">New</span>
+                </div>
+            </div>
+
+            <div v-else class="card_grid">
                 <article v-for="card in cards" :key="card.tracker.name" class="metric_card"
                          :class="{ done: card.done }" :style="{ '--rgb': card.rgb }">
 

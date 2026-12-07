@@ -436,6 +436,82 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
    7. Today page
 ---------------------------------------------------------------------------- */
 
+/* Cards / Cells switch in the header: only as wide as its two buttons. */
+.segmented.layout_switch { flex: 0 0 auto; }
+.layout_switch button { padding: 5px 12px; }
+.day_arrows { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+
+/* Cells layout: every metric as one square, like a big calendar square. */
+.cell_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 14px 10px;
+    max-width: 900px;
+}
+
+.metric_cell_item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+
+.metric_cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: var(--heat-0);
+    color: rgb(var(--rgb));                 /* empty day: the icon in the metric's color */
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+}
+
+/* The same color steps as the calendar squares (section 6). */
+.metric_cell.l1 { background: rgb(var(--rgb) / var(--heat-1)); color: var(--text); }
+.metric_cell.l2 { background: rgb(var(--rgb) / var(--heat-2)); color: var(--text); }
+.metric_cell.l3 { background: rgb(var(--rgb) / var(--heat-3)); color: rgb(0 0 0 / 82%); }
+.metric_cell.l4 { background: rgb(var(--rgb) / var(--heat-4)); color: rgb(0 0 0 / 82%); }
+
+.metric_cell:hover { outline: 2px solid rgb(var(--rgb)); outline-offset: 2px; }
+.metric_cell:active { transform: scale(0.94); }
+.metric_cell.pop { animation: cell_pop 0.3s ease-out; }
+
+@keyframes cell_pop {
+    40% { transform: scale(1.1); }
+}
+
+/* The day's number (or a tick for yes/no) in the top-right corner. */
+.cell_badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--text);
+    color: #050505;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--bg);        /* a gap so it stands off the square */
+}
+
+.metric_cell_name {
+    max-width: 100%;
+    font-size: 12px;
+    color: var(--text-2);
+    text-transform: capitalize;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.metric_cell.add_cell { background: none; border: 1.5px dashed var(--border-strong); color: var(--text-2); }
+.metric_cell.add_cell:hover { outline: none; border-color: var(--text-2); color: var(--text); }
+
 .card_grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

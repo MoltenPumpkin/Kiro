@@ -327,9 +327,14 @@ A metric can also have:
 
 ## Pages
 
-- **Today**: one card per metric, for quick logging. There are Yes/No
+- **Today**: one card per metric, for quick logging. There are Mark done
   buttons, a +/− counter or a number box, plus a 14-day strip. Click any
-  square or the pen to open that day's entries.
+  square or the pen to open that day's entries. The **Cards / Cells** switch
+  at the top changes to a compact view instead. That view shows each metric
+  as one small square with its icon, colored by the day's value, with the
+  number in its corner. Click a square to log: yes/no toggles done, a count
+  adds one step, and a number opens the day so you can type it.
+  Right-click a square to open the day's entries.
 - **Insights**: a year heatmap (or month calendars with numbers) and stats
   for each metric: totals, averages, best day, streaks, goal days.
 - **Entries**: every entry, filtered by metric, source or date. It also has
