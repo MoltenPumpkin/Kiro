@@ -1,0 +1,1440 @@
+{
+  "lang": "fullstack",
+  "cases": [
+    {
+      "name": "Reordering",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Steps",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Sleep",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics/order",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "names": [
+                "Sleep",
+                "Water",
+                "Steps"
+              ]
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Steps",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Sleep",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 2
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 1
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 1
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Renaming keeps the entries",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 2
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/metrics/Water",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Glasses"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Glasses",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/day?date=2026-12-07",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "value": 2.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "name": "Glasses",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Glasses",
+              "date": "2026-12-07",
+              "value": 3.0
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Glasses",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0,
+                "value": 3.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "A new colour, and a name with a space",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Deep sleep",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/metrics/Deep%20sleep",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "color": "#9B6DFF"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Deep sleep",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "name": "Deep sleep",
+              "kind": "number",
+              "color": "#9b6dff",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Deep sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deleting",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Steps",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 2
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/metrics/Water",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/day?date=2026-12-07",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Steps",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "value": 2.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "deleted": "Water"
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 1,
+                "value": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "The Metrics page",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          }
+        },
+        "steps": [
+          [
+            "texts",
+            ".metric-item .metric-name"
+          ],
+          [
+            "texts",
+            ".metric-kind"
+          ],
+          [
+            "attr",
+            ".metric-item:first-child .up",
+            "disabled"
+          ],
+          [
+            "attr",
+            ".metric-item:last-child .down",
+            "disabled"
+          ],
+          [
+            "texts",
+            "nav a"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Water",
+            "Steps",
+            "Sleep"
+          ],
+          [
+            "Count",
+            "Count",
+            "Number"
+          ],
+          "",
+          "",
+          [
+            "Today",
+            "Metrics"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Adding a metric",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          },
+          "POST /api/metrics": {
+            "status": 201,
+            "json": {
+              "name": "Reading",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 3
+            }
+          }
+        },
+        "steps": [
+          [
+            "fill",
+            "#new-name",
+            "  Reading "
+          ],
+          [
+            "select",
+            "#new-kind",
+            "number"
+          ],
+          [
+            "click",
+            ".add"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "texts",
+            ".metric-name"
+          ],
+          [
+            "value",
+            "#new-name"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "POST /api/metrics {\"name\":\"Reading\",\"kind\":\"number\",\"color\":\"#338ced\"}"
+          ],
+          [
+            "Water",
+            "Steps",
+            "Sleep",
+            "Reading"
+          ],
+          ""
+        ]
+      }
+    },
+    {
+      "name": "Moving Sleep up",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          },
+          "POST /api/metrics/order": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 2
+              }
+            ]
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".metric-item:last-child .up"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "texts",
+            ".metric-name"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "POST /api/metrics/order {\"names\":[\"Water\",\"Sleep\",\"Steps\"]}"
+          ],
+          [
+            "Water",
+            "Sleep",
+            "Steps"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Deleting after asking",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          },
+          "DELETE /api/metrics/Water": {
+            "json": {
+              "deleted": "Water"
+            }
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".metric-item:first-child .delete"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ],
+          [
+            "click",
+            ".confirm-delete"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "texts",
+            ".metric-name"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Delete Water?",
+          [
+            "GET /api/metrics",
+            "DELETE /api/metrics/Water"
+          ],
+          [
+            "Steps",
+            "Sleep"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "Renaming to the same name in other capitals",
+      "group": "edge",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/metrics/Water",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "WATER"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "name": "WATER",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "WATER",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Renaming",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          },
+          "PATCH /api/metrics/Steps": {
+            "json": {
+              "name": "Walking",
+              "kind": "count",
+              "color": "#e0a030",
+              "position": 1
+            }
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".metric-item:nth-child(2) .rename"
+          ],
+          [
+            "fill",
+            ".rename-input",
+            "Walking"
+          ],
+          [
+            "click",
+            ".save"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "texts",
+            ".metric-name"
+          ],
+          [
+            "count",
+            ".rename-input"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "PATCH /api/metrics/Steps {\"name\":\"Walking\"}"
+          ],
+          [
+            "Water",
+            "Walking",
+            "Sleep"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "Changing my mind",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".metric-item:first-child .delete"
+          ],
+          [
+            "click",
+            ".cancel"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "count",
+            ".metric-item"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics"
+          ],
+          3
+        ]
+      }
+    },
+    {
+      "name": "An order that leaves one out",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Steps",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Sleep",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics/order",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "names": [
+                "Sleep",
+                "Water"
+              ]
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics/order",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "names": [
+                "Sleep",
+                "Water",
+                "Water"
+              ]
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Steps",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Sleep",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 2
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "names must list every metric exactly once"
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "names must list every metric exactly once"
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#338ced",
+                "position": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Renaming onto another metric",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Steps",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/metrics/Steps",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "water"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/metrics/Steps",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Steps",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "there's already a metric called water"
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "only name and color can change"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "A metric that isn't there",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "PATCH",
+            "path": "/api/metrics/Nope",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "color": "#000000"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/metrics/Nope",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "body": {
+              "error": "no metric called 'Nope'"
+            }
+          },
+          {
+            "status": 404,
+            "body": {
+              "error": "no metric called 'Nope'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "The server says no",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/metrics",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Steps",
+                "kind": "count",
+                "color": "#e0a030",
+                "position": 1
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 2
+              }
+            ]
+          },
+          "POST /api/metrics": {
+            "status": 400,
+            "json": {
+              "error": "there's already a metric called Water"
+            }
+          }
+        },
+        "steps": [
+          [
+            "fill",
+            "#new-name",
+            "Water"
+          ],
+          [
+            "click",
+            ".add"
+          ],
+          [
+            "text",
+            ".error"
+          ],
+          [
+            "count",
+            ".metric-item"
+          ],
+          [
+            "value",
+            "#new-name"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "there's already a metric called Water",
+          3,
+          "Water"
+        ]
+      }
+    }
+  ]
+}

@@ -44,6 +44,17 @@ def expected_outputs(folder, solution, spec):
     env = dict(os.environ, KIRO_LP_TARGET=str(solution))
     if spec.get("lang") == "vue":
         return vue_outputs(folder, solution, spec, env)
+    if spec.get("lang") == "fullstack":
+        # Python cases through the Python harness, Vue cases through Vitest.
+        vue = [c for c in spec["cases"] if is_vue_case(c["input"])]
+        python = [c for c in spec["cases"] if not is_vue_case(c["input"])]
+        found = {}
+        if vue:
+            found.update(zip((c["name"] for c in vue), vue_outputs(folder, solution, dict(spec, cases=vue), env)))
+        if python:
+            found.update(zip((c["name"] for c in python),
+                             expected_outputs(folder, solution, dict(spec, lang="python", cases=python))))
+        return [found[c["name"]] for c in spec["cases"]]
     inputs = json.dumps([case["input"] for case in spec["cases"]])
     if spec.get("lang", "python") == "python":
         code = (
@@ -65,6 +76,17 @@ def expected_outputs(folder, solution, spec):
     if proc.returncode != 0:
         raise SystemExit(f"{folder.name}: running the solution failed:\n{proc.stderr}")
     return json.loads(proc.stdout.strip().splitlines()[-1])
+
+
+def is_vue_case(spec):
+    return "mount" in spec or ":" in spec.get("call", "")
+
+
+def case_lang(case, lang):
+    """A full-stack assignment's cases are Python or Vue, one by one."""
+    if lang != "fullstack":
+        return lang
+    return "vue" if is_vue_case(case["input"]) else "python"
 
 
 def vue_outputs(folder, solution, spec, env):
@@ -269,8 +291,8 @@ def markdown(folder, spec, cases):
         if calls:
             lines.append("| Case | Call | Result |\n|------|------|--------|")
             for c in calls:
-                call = call_text(c["input"], lang).replace("|", "\\|")
-                result = result_text(c["expected"], lang).replace("|", "\\|")
+                call = call_text(c["input"], case_lang(c, lang)).replace("|", "\\|")
+                result = result_text(c["expected"], case_lang(c, lang)).replace("|", "\\|")
                 note = f" ({c['note']})" if c.get("note") else ""
                 lines.append(f"| {c['name']}{note} | `{call}` | {result} |")
             lines.append("")
@@ -282,7 +304,7 @@ def markdown(folder, spec, cases):
             elif "mount" in c["input"]:
                 lines.append(describe_mount(c))
             elif "call" not in c["input"]:
-                lines.append(describe_run(c, lang))
+                lines.append(describe_run(c, case_lang(c, lang)))
     return "\n".join(lines).replace("\n\n\n", "\n\n").strip() + "\n"
 
 

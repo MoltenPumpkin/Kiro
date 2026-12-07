@@ -1,0 +1,1059 @@
+{
+  "lang": "fullstack",
+  "cases": [
+    {
+      "name": "Creating and listing metrics",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Stretch",
+              "kind": "boolean",
+              "color": "#2E7D32"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Stretch",
+              "kind": "boolean",
+              "color": "#2e7d32",
+              "position": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Stretch",
+                "kind": "boolean",
+                "color": "#2e7d32",
+                "position": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Counting glasses",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 2
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/day?date=2026-12-07",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "value": 1.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "value": 3.0
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0,
+                "value": 3.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Yes/no and numbers",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Stretch",
+              "kind": "boolean"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Weight",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Stretch",
+              "date": "2026-12-07",
+              "mode": "set",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "mode": "set",
+              "value": 80.5
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "mode": "set",
+              "value": 80.1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/day?date=2026-12-07",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Stretch",
+              "kind": "boolean",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Weight",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Stretch",
+              "date": "2026-12-07",
+              "value": 1.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "value": 80.5
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "value": 80.1
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Stretch",
+                "kind": "boolean",
+                "color": "#338ced",
+                "position": 0,
+                "value": 1.0
+              },
+              {
+                "name": "Weight",
+                "kind": "number",
+                "color": "#338ced",
+                "position": 1,
+                "value": 80.1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "The Today page",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/day?date=2026-12-07": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0,
+                "value": 3
+              },
+              {
+                "name": "Stretch",
+                "kind": "boolean",
+                "color": "#2e7d32",
+                "position": 1,
+                "value": 1
+              },
+              {
+                "name": "Weight",
+                "kind": "number",
+                "color": "#e0a030",
+                "position": 2,
+                "value": null
+              }
+            ]
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".date-title"
+          ],
+          [
+            "texts",
+            ".metric-row"
+          ],
+          [
+            "count",
+            ".message"
+          ],
+          [
+            "texts",
+            "nav a"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Monday 7 December 2026",
+          [
+            "Water3",
+            "StretchYes",
+            "Weight–"
+          ],
+          0,
+          [
+            "Today"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Nothing yet",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/day?date=2026-12-07": {
+            "json": []
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".message"
+          ],
+          [
+            "count",
+            ".metric-row"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "No metrics yet.",
+          0,
+          [
+            "GET /api/day?date=2026-12-07"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A day with nothing logged",
+      "group": "edge",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Weight",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/day?date=2026-01-01",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Weight",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0,
+                "value": null
+              },
+              {
+                "name": "Weight",
+                "kind": "number",
+                "color": "#338ced",
+                "position": 1,
+                "value": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Clearing a day",
+      "group": "edge",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Weight",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "mode": "set",
+              "value": 80
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "mode": "set",
+              "value": null
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/day?date=2026-12-07",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Weight",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "value": 80.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "value": null
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "name": "Weight",
+                "kind": "number",
+                "color": "#338ced",
+                "position": 0,
+                "value": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Names differ only in capitals",
+      "group": "edge",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "there's already a metric called water"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "An unknown address",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/settings/nope",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/day?date=2026-12-07": {
+            "json": []
+          }
+        },
+        "steps": [
+          [
+            "route"
+          ],
+          [
+            "text",
+            ".date-title"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "/",
+          "Monday 7 December 2026"
+        ]
+      }
+    },
+    {
+      "name": "Not a name",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "  ",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Way too long a name for any metric at all",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "colour"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 400,
+            "body": {
+              "error": "a metric name is 1-30 letters, digits, spaces, - or _"
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "a metric name is 1-30 letters, digits, spaces, - or _"
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "kind must be count, number or boolean"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Logging to a metric that doesn't exist",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Juggling",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "body": {
+              "error": "no metric called 'Juggling'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Adding to a number",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Weight",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Weight",
+              "date": "2026-02-30",
+              "mode": "set",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Weight",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "only counts can be added to; use mode set"
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "date must be a real date like 2026-12-07"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Without the X-Kiro header",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Sneaky"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/metrics",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 403,
+            "body": {
+              "error": "missing X-Kiro header"
+            }
+          },
+          {
+            "status": 200,
+            "body": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "No built page yet",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "path": "/",
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/nothing",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 404,
+            "body": {
+              "error": "no dist/ yet: run npm run build"
+            }
+          },
+          {
+            "status": 404,
+            "body": {
+              "error": "nothing at /api/nothing"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "The server is down",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/day?date=2026-12-07": {
+            "status": 500,
+            "json": {
+              "error": "server error"
+            }
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".error"
+          ],
+          [
+            "count",
+            ".metric-row"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "server error",
+          0
+        ]
+      }
+    }
+  ]
+}

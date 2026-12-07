@@ -47,6 +47,16 @@ def run_checks(folder, target):
     else:
         env.pop("KIRO_LP_TARGET", None)
     tests = folder / "tests"
+    if (tests / "vitest.config.mjs").exists() and list(tests.glob("test_*.py")):
+        # Full-stack assignments (unit 10): both the Python and the Vue checks.
+        outputs, passed = [], True
+        for cmd, cwd in (([sys.executable, "-m", "unittest", "discover", "-s", "tests"], folder),
+                         (["npx", "vitest", "run", "--config", str(tests / "vitest.config.mjs")],
+                          target or folder / "starter")):
+            proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=900)
+            passed = passed and proc.returncode == 0
+            outputs.append(proc.stdout + proc.stderr)
+        return passed, "\n".join(outputs)
     if (tests / "vitest.config.mjs").exists():
         # Vue assignments: tests run with Vitest from the code folder.
         code = target or folder / "starter"

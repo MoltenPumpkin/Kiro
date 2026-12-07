@@ -32,7 +32,14 @@ if str(TARGET) not in sys.path:
 def load_cases():
     """All example cases, as a list of dicts."""
     path = ASSIGNMENT / "examples" / "cases.json"
-    return json.loads(path.read_text(encoding="utf-8"))["cases"]
+    cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+    # In a full-stack assignment, Vitest checks the Vue cases (mounting a
+    # component, or calling "src/file.js:function"); these checks take the rest.
+    return [case for case in cases if not is_vue_case(case["input"])]
+
+
+def is_vue_case(spec):
+    return "mount" in spec or ":" in spec.get("call", "")
 
 
 def plain(value):
@@ -187,7 +194,7 @@ def http(spec):
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         shutil.copytree(TARGET, folder, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.db", "node_modules"))
+                        ignore=shutil.ignore_patterns("__pycache__", "*.db", "node_modules", "dist"))
         for name, text in spec.get("files", {}).items():
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
             (folder / name).write_text(text, encoding="utf-8")
@@ -356,7 +363,7 @@ def browser(spec):
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         shutil.copytree(TARGET, folder, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.db", "node_modules"))
+                        ignore=shutil.ignore_patterns("__pycache__", "*.db", "node_modules", "dist"))
         for name, text in spec.get("files", {}).items():
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
             (folder / name).write_text(text, encoding="utf-8")

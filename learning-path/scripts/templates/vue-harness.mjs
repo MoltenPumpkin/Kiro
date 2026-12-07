@@ -28,7 +28,13 @@ export const TARGET = path.resolve(process.env.KIRO_LP_TARGET || path.join(ASSIG
 /** All example cases. */
 export function loadCases() {
     const file = process.env.KIRO_LP_CASES || path.join(ASSIGNMENT, "examples", "cases.json");
-    return JSON.parse(fs.readFileSync(file, "utf8")).cases;
+    // In a full-stack assignment the Python checks take the other cases.
+    return JSON.parse(fs.readFileSync(file, "utf8")).cases.filter((c) => isVueCase(c.input));
+}
+
+/** Mounting a component, or calling "src/file.js:function". */
+export function isVueCase(input) {
+    return "mount" in input || ("call" in input && input.call.includes(":"));
 }
 
 /** Run one case and compare (or, for the course tools, record) the result. */
