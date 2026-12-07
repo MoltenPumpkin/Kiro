@@ -1,0 +1,351 @@
+{
+ "title": "099 mini-Kiro Safety Net",
+ "lang": "python",
+ "intro": "Most cases use `probe.scenario` (see `tests/probe.py`): a temporary folder with a `minikiro.db` (Water at 2, Sleep at 7.5 on 7 December) and an empty `backups/`. The `backup.py` cases run the script in an empty folder.",
+ "cases": [
+  {
+   "name": "A first backup",
+   "group": "normal",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "list"
+      ],
+      [
+       "water_in",
+       "minikiro-2026-12-07-030000.db"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Restoring",
+   "group": "normal",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "add",
+       5
+      ],
+      [
+       "water"
+      ],
+      [
+       "restore",
+       "minikiro-2026-12-07-030000.db",
+       "2026-12-07T09:00:00"
+      ],
+      [
+       "water"
+      ],
+      [
+       "files"
+      ],
+      [
+       "water_in",
+       "before-restore-2026-12-07-090000.db"
+      ]
+     ]
+    ]
+   },
+   "note": "The restore keeps the database as it was first, so the restore can be undone."
+  },
+  {
+   "name": "A week of nights",
+   "group": "normal",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "backup",
+       "2026-12-01T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-02T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-03T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-04T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-05T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-06T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-08T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-09T03:00:00"
+      ],
+      [
+       "list"
+      ]
+     ]
+    ]
+   },
+   "note": "Nine nightly backups; only the newest seven stay."
+  },
+  {
+   "name": "The timer",
+   "group": "normal",
+   "input": {
+    "call": "backup.timer_units",
+    "args": [
+     "/home/sam/mini kiro",
+     "/usr/bin/python3"
+    ]
+   }
+  },
+  {
+   "name": "Other files are left alone",
+   "group": "edge",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "write",
+       "notes.txt",
+       "keep me"
+      ],
+      [
+       "write",
+       "minikiro-old.db",
+       "not a dated backup"
+      ],
+      [
+       "backup",
+       "2026-12-01T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-02T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-03T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-04T03:00:00",
+       2
+      ],
+      [
+       "files"
+      ]
+     ]
+    ]
+   },
+   "note": "Only `minikiro-YYYY-MM-DD-HHMMSS.db` files count as backups; the last backup keeps 2."
+  },
+  {
+   "name": "Two backups in the same second",
+   "group": "edge",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "list"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Restoring twice",
+   "group": "edge",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "add",
+       1
+      ],
+      [
+       "restore",
+       "minikiro-2026-12-07-030000.db",
+       "2026-12-07T09:00:00"
+      ],
+      [
+       "restore",
+       "before-restore-2026-12-07-090000.db",
+       "2026-12-07T10:00:00"
+      ],
+      [
+       "water"
+      ]
+     ]
+    ]
+   },
+   "note": "Undoing a restore: restore the before-restore copy."
+  },
+  {
+   "name": "Listing with no backups",
+   "group": "edge",
+   "input": {
+    "run": "backup.py",
+    "args": [
+     "list"
+    ]
+   }
+  },
+  {
+   "name": "Restoring a file that isn't a database",
+   "group": "invalid",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "write",
+       "junk.db",
+       "hello"
+      ],
+      [
+       "restore",
+       "junk.db",
+       "2026-12-07T09:00:00"
+      ],
+      [
+       "water"
+      ],
+      [
+       "files"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Restoring someone else's database",
+   "group": "invalid",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "other_db",
+       "notes.db"
+      ],
+      [
+       "restore",
+       "notes.db",
+       "2026-12-07T09:00:00"
+      ],
+      [
+       "water"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Restoring a backup that isn't there",
+   "group": "invalid",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "restore",
+       "minikiro-2020-01-01-030000.db",
+       "2026-12-07T09:00:00"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Restoring the database onto itself",
+   "group": "invalid",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "restore_db"
+      ],
+      [
+       "water"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Backing up a database that isn't there",
+   "group": "invalid",
+   "input": {
+    "call": "probe.scenario",
+    "args": [
+     [
+      [
+       "remove_db"
+      ],
+      [
+       "backup",
+       "2026-12-07T03:00:00"
+      ],
+      [
+       "files"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "make with no database",
+   "group": "invalid",
+   "input": {
+    "run": "backup.py",
+    "args": [
+     "make"
+    ]
+   },
+   "note": "Run in an empty folder: there's no `minikiro.db`."
+  }
+ ]
+}
