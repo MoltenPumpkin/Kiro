@@ -1,0 +1,18 @@
+{
+  "title": "011 While the Kettle Boils",
+  "intro": "Each case runs `kettle.py` and types a list of commands, one per line. Every `> ` in the output is the prompt for one command.",
+  "cases": [
+    {"name": "Order, list, serve", "group": "normal", "input": {"run": "kettle.py", "stdin": "order green tea\norder mint\nlist\nserve\nlist\nquit\n"}},
+    {"name": "Undo the newest order", "group": "normal", "input": {"run": "kettle.py", "stdin": "order mint\nundo\nquit\n"}},
+    {"name": "Count the queue", "group": "normal", "input": {"run": "kettle.py", "stdin": "count\norder chai\ncount\norder oolong\ncount\nserve\nserve\nquit\n"}},
+    {"name": "Boil for 3 seconds", "group": "normal", "input": {"run": "kettle.py", "stdin": "boil 3\nquit\n"}},
+    {"name": "A busy morning", "group": "normal", "input": {"run": "kettle.py", "stdin": "order earl grey\norder rooibos\norder matcha\nundo\nserve\nboil 2\nserve\ncount\nquit\n"}},
+    {"name": "Undo with nothing ordered", "group": "edge", "input": {"run": "kettle.py", "stdin": "undo\nquit\n"}},
+    {"name": "Boil for 0 seconds", "group": "edge", "input": {"run": "kettle.py", "stdin": "boil 0\nquit\n"}},
+    {"name": "Blank lines are ignored", "group": "edge", "input": {"run": "kettle.py", "stdin": "\n\norder mint\n\nquit\n"}},
+    {"name": "Closing with orders left", "group": "edge", "input": {"run": "kettle.py", "stdin": "order mint\norder chai\nquit\n"}},
+    {"name": "Boil for a word", "group": "invalid", "input": {"run": "kettle.py", "stdin": "boil abc\nboil\nquit\n"}},
+    {"name": "Boil for too long", "group": "invalid", "input": {"run": "kettle.py", "stdin": "boil 99\nquit\n"}},
+    {"name": "Unknown commands and empty orders", "group": "invalid", "input": {"run": "kettle.py", "stdin": "dance\norder\norder   \nquit\n"}}
+  ]
+}

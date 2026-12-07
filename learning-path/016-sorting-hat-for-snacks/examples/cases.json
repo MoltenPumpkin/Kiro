@@ -1,0 +1,421 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "By rating (already works)",
+      "group": "normal",
+      "input": {
+        "call": "snack_sort.by_rating",
+        "args": [
+          [
+            {
+              "name": "popcorn",
+              "rating": 4,
+              "price": 1.5
+            },
+            {
+              "name": "chocolate",
+              "rating": 5,
+              "price": 3.0
+            },
+            {
+              "name": "apple",
+              "rating": 3,
+              "price": 0.5
+            },
+            {
+              "name": "Mochi",
+              "rating": 5,
+              "price": 2.5
+            },
+            {
+              "name": "crisps",
+              "rating": 2,
+              "price": 1.5
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Mochi",
+          "chocolate",
+          "popcorn",
+          "apple",
+          "crisps"
+        ]
+      }
+    },
+    {
+      "name": "By price",
+      "group": "normal",
+      "input": {
+        "call": "snack_sort.by_price",
+        "args": [
+          [
+            {
+              "name": "popcorn",
+              "rating": 4,
+              "price": 1.5
+            },
+            {
+              "name": "chocolate",
+              "rating": 5,
+              "price": 3.0
+            },
+            {
+              "name": "apple",
+              "rating": 3,
+              "price": 0.5
+            },
+            {
+              "name": "Mochi",
+              "rating": 5,
+              "price": 2.5
+            },
+            {
+              "name": "crisps",
+              "rating": 2,
+              "price": 1.5
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "apple",
+          "crisps",
+          "popcorn",
+          "Mochi",
+          "chocolate"
+        ]
+      }
+    },
+    {
+      "name": "By name, ignoring capitals",
+      "group": "normal",
+      "input": {
+        "call": "snack_sort.by_name",
+        "args": [
+          [
+            {
+              "name": "popcorn",
+              "rating": 4,
+              "price": 1.5
+            },
+            {
+              "name": "chocolate",
+              "rating": 5,
+              "price": 3.0
+            },
+            {
+              "name": "apple",
+              "rating": 3,
+              "price": 0.5
+            },
+            {
+              "name": "Mochi",
+              "rating": 5,
+              "price": 2.5
+            },
+            {
+              "name": "crisps",
+              "rating": 2,
+              "price": 1.5
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "apple",
+          "chocolate",
+          "crisps",
+          "Mochi",
+          "popcorn"
+        ]
+      }
+    },
+    {
+      "name": "Top 2",
+      "group": "normal",
+      "input": {
+        "call": "snack_sort.top",
+        "args": [
+          [
+            {
+              "name": "popcorn",
+              "rating": 4,
+              "price": 1.5
+            },
+            {
+              "name": "chocolate",
+              "rating": 5,
+              "price": 3.0
+            },
+            {
+              "name": "apple",
+              "rating": 3,
+              "price": 0.5
+            },
+            {
+              "name": "Mochi",
+              "rating": 5,
+              "price": 2.5
+            },
+            {
+              "name": "crisps",
+              "rating": 2,
+              "price": 1.5
+            }
+          ],
+          2
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Mochi",
+          "chocolate"
+        ]
+      }
+    },
+    {
+      "name": "Top, with the default of 3",
+      "group": "normal",
+      "input": {
+        "call": "snack_sort.top",
+        "args": [
+          [
+            {
+              "name": "popcorn",
+              "rating": 4,
+              "price": 1.5
+            },
+            {
+              "name": "chocolate",
+              "rating": 5,
+              "price": 3.0
+            },
+            {
+              "name": "apple",
+              "rating": 3,
+              "price": 0.5
+            },
+            {
+              "name": "Mochi",
+              "rating": 5,
+              "price": 2.5
+            },
+            {
+              "name": "crisps",
+              "rating": 2,
+              "price": 1.5
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Mochi",
+          "chocolate",
+          "popcorn"
+        ]
+      }
+    },
+    {
+      "name": "Best value",
+      "group": "normal",
+      "input": {
+        "call": "snack_sort.best_value",
+        "args": [
+          [
+            {
+              "name": "popcorn",
+              "rating": 4,
+              "price": 1.5
+            },
+            {
+              "name": "chocolate",
+              "rating": 5,
+              "price": 3.0
+            },
+            {
+              "name": "apple",
+              "rating": 3,
+              "price": 0.5
+            },
+            {
+              "name": "Mochi",
+              "rating": 5,
+              "price": 2.5
+            },
+            {
+              "name": "crisps",
+              "rating": 2,
+              "price": 1.5
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": "apple"
+      }
+    },
+    {
+      "name": "Top more than there are",
+      "group": "edge",
+      "input": {
+        "call": "snack_sort.top",
+        "args": [
+          [
+            {
+              "name": "fig",
+              "rating": 4,
+              "price": 1.0
+            },
+            {
+              "name": "date",
+              "rating": 4,
+              "price": 1.2
+            }
+          ],
+          10
+        ]
+      },
+      "expected": {
+        "returns": [
+          "date",
+          "fig"
+        ]
+      }
+    },
+    {
+      "name": "Same price: alphabetical",
+      "group": "edge",
+      "input": {
+        "call": "snack_sort.by_price",
+        "args": [
+          [
+            {
+              "name": "nuts",
+              "rating": 3,
+              "price": 2.0
+            },
+            {
+              "name": "kiwi",
+              "rating": 4,
+              "price": 2.0
+            },
+            {
+              "name": "brie",
+              "rating": 5,
+              "price": 2.0
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "brie",
+          "kiwi",
+          "nuts"
+        ]
+      }
+    },
+    {
+      "name": "A free snack is skipped",
+      "group": "edge",
+      "input": {
+        "call": "snack_sort.best_value",
+        "args": [
+          [
+            {
+              "name": "free sample",
+              "rating": 1,
+              "price": 0
+            },
+            {
+              "name": "pretzel",
+              "rating": 3,
+              "price": 1.0
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": "pretzel"
+      }
+    },
+    {
+      "name": "No snacks at all",
+      "group": "edge",
+      "input": {
+        "call": "snack_sort.best_value",
+        "args": [
+          []
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Top 0",
+      "group": "invalid",
+      "input": {
+        "call": "snack_sort.top",
+        "args": [
+          [
+            {
+              "name": "fig",
+              "rating": 4,
+              "price": 1.0
+            }
+          ],
+          0
+        ]
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "Top -2",
+      "group": "invalid",
+      "input": {
+        "call": "snack_sort.top",
+        "args": [
+          [
+            {
+              "name": "fig",
+              "rating": 4,
+              "price": 1.0
+            }
+          ],
+          -2
+        ]
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "A snack without a price",
+      "group": "invalid",
+      "input": {
+        "call": "snack_sort.by_price",
+        "args": [
+          [
+            {
+              "name": "mystery",
+              "rating": 3
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "raises": "KeyError"
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A Monday",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.weekday_name",
+        "args": [
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": "Monday"
+      }
+    },
+    {
+      "name": "Ten days on",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.add_days",
+        "args": [
+          "2026-03-14",
+          10
+        ]
+      },
+      "expected": {
+        "returns": "2026-03-24"
+      }
+    },
+    {
+      "name": "Two weeks back",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.add_days",
+        "args": [
+          "2026-03-14",
+          -14
+        ]
+      },
+      "expected": {
+        "returns": "2026-02-28"
+      }
+    },
+    {
+      "name": "Days until Christmas",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.days_between",
+        "args": [
+          "2026-03-14",
+          "2026-12-25"
+        ]
+      },
+      "expected": {
+        "returns": 286
+      }
+    },
+    {
+      "name": "In the future",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.days_until",
+        "args": [
+          "2026-12-25",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": "in 18 days"
+      }
+    },
+    {
+      "name": "In the past",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.days_until",
+        "args": [
+          "2026-12-01",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": "6 days ago"
+      }
+    },
+    {
+      "name": "Week start of a Thursday",
+      "group": "normal",
+      "input": {
+        "call": "timemachine.week_start",
+        "args": [
+          "2026-12-10"
+        ]
+      },
+      "expected": {
+        "returns": "2026-12-07"
+      }
+    },
+    {
+      "name": "Across the new year",
+      "group": "edge",
+      "input": {
+        "call": "timemachine.add_days",
+        "args": [
+          "2026-12-30",
+          5
+        ]
+      },
+      "expected": {
+        "returns": "2027-01-04"
+      }
+    },
+    {
+      "name": "A leap day",
+      "group": "edge",
+      "input": {
+        "call": "timemachine.weekday_name",
+        "args": [
+          "2024-02-29"
+        ]
+      },
+      "expected": {
+        "returns": "Thursday"
+      }
+    },
+    {
+      "name": "Tomorrow",
+      "group": "edge",
+      "input": {
+        "call": "timemachine.days_until",
+        "args": [
+          "2026-12-08",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": "tomorrow"
+      }
+    },
+    {
+      "name": "A Monday is its own week start",
+      "group": "edge",
+      "input": {
+        "call": "timemachine.week_start",
+        "args": [
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": "2026-12-07"
+      }
+    },
+    {
+      "name": "A date that doesn't exist",
+      "group": "invalid",
+      "input": {
+        "call": "timemachine.add_days",
+        "args": [
+          "2026-02-30",
+          1
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "American-style date",
+      "group": "invalid",
+      "input": {
+        "call": "timemachine.weekday_name",
+        "args": [
+          "12/07/2026"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Not a date at all",
+      "group": "invalid",
+      "input": {
+        "call": "timemachine.days_between",
+        "args": [
+          "yesterday",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    }
+  ]
+}

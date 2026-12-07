@@ -1,0 +1,16 @@
+{
+  "title": "018 The JSON Jar of Secrets",
+  "intro": "Each case may start with a `scores.json`, runs `jar.py`, types commands, and checks the output and the file afterwards. Cases that add a score show the bug.",
+  "cases": [
+    {"name": "The first score creates the file", "group": "normal", "input": {"run": "jar.py", "stdin": "add ana 50\nquit\n", "read": ["scores.json"]}},
+    {"name": "Add, then reload", "group": "normal", "input": {"run": "jar.py", "files": {"scores.json": "{\"ana\": 40}\n"}, "stdin": "add ana 50\nreload\nshow\nquit\n", "read": ["scores.json"]}},
+    {"name": "Several players, sorted by name in the file", "group": "normal", "input": {"run": "jar.py", "stdin": "add zoe 30\nadd ana 45\nadd max 45\nshow\nbest\nquit\n", "read": ["scores.json"]}},
+    {"name": "A lower score doesn't replace the best", "group": "normal", "input": {"run": "jar.py", "files": {"scores.json": "{\"bo\": 80}\n"}, "stdin": "add bo 60\nshow\nquit\n", "read": ["scores.json"]}},
+    {"name": "Reading a saved jar", "group": "normal", "input": {"run": "jar.py", "files": {"scores.json": "{\n  \"ana\": 12,\n  \"bo\": 99\n}\n"}, "stdin": "show\nbest\nquit\n", "read": ["scores.json"]}},
+    {"name": "An empty jar", "group": "edge", "input": {"run": "jar.py", "stdin": "show\nbest\nquit\n", "read": ["scores.json"]}},
+    {"name": "Names are stored in lowercase", "group": "edge", "input": {"run": "jar.py", "stdin": "add ANA 10\nadd ana 5\nquit\n", "read": ["scores.json"]}},
+    {"name": "A score of zero", "group": "edge", "input": {"run": "jar.py", "stdin": "add cat 0\nreload\nshow\nquit\n", "read": ["scores.json"]}},
+    {"name": "A damaged file", "group": "invalid", "input": {"run": "jar.py", "files": {"scores.json": "{'ana': 40}\n"}, "stdin": "show\nquit\n", "read": ["scores.json"]}},
+    {"name": "Bad add commands", "group": "invalid", "input": {"run": "jar.py", "stdin": "add ana\nadd ana lots\nadd ana -5\nfly\nquit\n", "read": ["scores.json"]}}
+  ]
+}

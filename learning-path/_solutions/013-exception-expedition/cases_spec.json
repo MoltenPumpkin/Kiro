@@ -1,0 +1,19 @@
+{
+  "title": "013 Exception Expedition",
+  "intro": "Function cases call `parse_steps` from `expedition.py`. Program cases run the step log and type one answer per line.",
+  "cases": [
+    {"name": "A plain number", "group": "normal", "input": {"call": "expedition.parse_steps", "args": ["12000"]}},
+    {"name": "Commas", "group": "normal", "input": {"call": "expedition.parse_steps", "args": ["12,000"]}},
+    {"name": "Spaces around", "group": "normal", "input": {"call": "expedition.parse_steps", "args": [" 7 "]}},
+    {"name": "Three days of walking", "group": "normal", "input": {"run": "expedition.py", "stdin": "8000\n12,500\n6000\ndone\n"}},
+    {"name": "A typo, then the real number", "group": "normal", "input": {"run": "expedition.py", "stdin": "twelve\n12000\ndone\n"}},
+    {"name": "Zero steps is fine", "group": "edge", "input": {"call": "expedition.parse_steps", "args": ["0"]}},
+    {"name": "Done straight away", "group": "edge", "input": {"run": "expedition.py", "stdin": "DONE\n"}},
+    {"name": "The input runs out without done", "group": "edge", "input": {"run": "expedition.py", "stdin": "5000\n7000\n"}},
+    {"name": "A word", "group": "invalid", "input": {"call": "expedition.parse_steps", "args": ["twelve"]}},
+    {"name": "A negative number", "group": "invalid", "input": {"call": "expedition.parse_steps", "args": ["-5"]}},
+    {"name": "A decimal", "group": "invalid", "input": {"call": "expedition.parse_steps", "args": ["3.5"]}},
+    {"name": "Nothing typed", "group": "invalid", "input": {"call": "expedition.parse_steps", "args": [""]}},
+    {"name": "Every kind of mistake", "group": "invalid", "input": {"run": "expedition.py", "stdin": "lots\n-40\n\n9000\ndone\n"}}
+  ]
+}

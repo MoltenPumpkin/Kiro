@@ -1,0 +1,16 @@
+{
+  "title": "012 Modules Moving Day",
+  "intro": "Each case sets `boxes` and `van_capacity` at the top of `planner.py` and compares everything it prints. These outputs must stay exactly the same through your refactor.",
+  "cases": [
+    {"name": "The example move", "group": "normal", "input": {"run": "planner.py", "set": {"boxes": [["books", 18], ["kitchen", 12], ["clothes", 7], ["lamp", 3]], "van_capacity": 30}}},
+    {"name": "A small flat", "group": "normal", "input": {"run": "planner.py", "set": {"boxes": [["plants", 6], ["games", 4]], "van_capacity": 20}}},
+    {"name": "Lots of heavy boxes", "group": "normal", "input": {"run": "planner.py", "set": {"boxes": [["records", 22], ["tools", 25], ["books", 18], ["desk", 28]], "van_capacity": 50}}},
+    {"name": "A tiny van", "group": "normal", "input": {"run": "planner.py", "set": {"boxes": [["a", 5], ["b", 5], ["c", 5], ["d", 5]], "van_capacity": 10}}},
+    {"name": "Heaviest box last", "group": "normal", "input": {"run": "planner.py", "set": {"boxes": [["socks", 1], ["shoes", 4], ["fridge", 16]], "van_capacity": 40}}},
+    {"name": "No boxes at all", "group": "edge", "input": {"run": "planner.py", "set": {"boxes": [], "van_capacity": 30}}},
+    {"name": "A box that exactly fills the van", "group": "edge", "input": {"run": "planner.py", "set": {"boxes": [["sofa", 30], ["cushion", 2]], "van_capacity": 30}}},
+    {"name": "Two equally heavy boxes", "group": "edge", "input": {"run": "planner.py", "set": {"boxes": [["left", 20], ["right", 20]], "van_capacity": 25}}},
+    {"name": "A box heavier than the van", "group": "invalid", "input": {"run": "planner.py", "set": {"boxes": [["piano", 250], ["stool", 5]], "van_capacity": 30}}},
+    {"name": "A van with no space", "group": "invalid", "input": {"run": "planner.py", "set": {"boxes": [["mug", 1]], "van_capacity": 0}}}
+  ]
+}

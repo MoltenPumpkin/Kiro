@@ -1,0 +1,185 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Bake a layer cake",
+      "group": "normal",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "bake",
+          "cake",
+          "--layers",
+          "3"
+        ]
+      },
+      "expected": {
+        "stdout": "Baking a 3-layer cake.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Bake with the default layers",
+      "group": "normal",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "bake",
+          "pie"
+        ]
+      },
+      "expected": {
+        "stdout": "Baking a 1-layer pie.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Boil water",
+      "group": "normal",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "boil",
+          "8"
+        ]
+      },
+      "expected": {
+        "stdout": "Boiling water for 8 minutes.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Boil salted water",
+      "group": "normal",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "boil",
+          "10",
+          "--salt"
+        ]
+      },
+      "expected": {
+        "stdout": "Boiling salted water for 10 minutes.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A table's order",
+      "group": "normal",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "order",
+          "soup",
+          "salad",
+          "--table",
+          "4"
+        ]
+      },
+      "expected": {
+        "stdout": "Table 4 ordered: soup, salad.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "The option can come first",
+      "group": "edge",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "order",
+          "--table",
+          "12",
+          "pancakes"
+        ]
+      },
+      "expected": {
+        "stdout": "Table 12 ordered: pancakes.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A dish name with spaces (quoted)",
+      "group": "edge",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "order",
+          "fish and chips",
+          "--table",
+          "1"
+        ]
+      },
+      "expected": {
+        "stdout": "Table 1 ordered: fish and chips.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Zero layers",
+      "group": "edge",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "bake",
+          "cake",
+          "--layers",
+          "0"
+        ]
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 1,
+        "error": "A cake needs at least 1 layer."
+      }
+    },
+    {
+      "name": "Layers aren't a number",
+      "group": "invalid",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "bake",
+          "cake",
+          "--layers",
+          "abc"
+        ]
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 2,
+        "error": "kitchen.py bake: error: argument --layers: invalid int value: 'abc'"
+      }
+    },
+    {
+      "name": "Order without a table",
+      "group": "invalid",
+      "input": {
+        "run": "kitchen.py",
+        "args": [
+          "order",
+          "soup"
+        ]
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 2,
+        "error": "kitchen.py order: error: the following arguments are required: --table"
+      }
+    },
+    {
+      "name": "No command at all",
+      "group": "invalid",
+      "input": {
+        "run": "kitchen.py",
+        "args": []
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 2,
+        "error": "kitchen.py: error: the following arguments are required: command"
+      }
+    }
+  ]
+}

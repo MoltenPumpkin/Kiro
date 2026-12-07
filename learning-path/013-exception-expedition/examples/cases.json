@@ -1,0 +1,169 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A plain number",
+      "group": "normal",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          "12000"
+        ]
+      },
+      "expected": {
+        "returns": 12000
+      }
+    },
+    {
+      "name": "Commas",
+      "group": "normal",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          "12,000"
+        ]
+      },
+      "expected": {
+        "returns": 12000
+      }
+    },
+    {
+      "name": "Spaces around",
+      "group": "normal",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          " 7 "
+        ]
+      },
+      "expected": {
+        "returns": 7
+      }
+    },
+    {
+      "name": "Three days of walking",
+      "group": "normal",
+      "input": {
+        "run": "expedition.py",
+        "stdin": "8000\n12,500\n6000\ndone\n"
+      },
+      "expected": {
+        "stdout": "Steps today (or done):   Logged 8000. Total: 8000\nSteps today (or done):   Logged 12500. Total: 20500\nSteps today (or done):   Logged 6000. Total: 26500\nSteps today (or done): Expedition over: 3 days, 26500 steps, 8833 a day on average.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A typo, then the real number",
+      "group": "normal",
+      "input": {
+        "run": "expedition.py",
+        "stdin": "twelve\n12000\ndone\n"
+      },
+      "expected": {
+        "stdout": "Steps today (or done):   Oops: 'twelve' is not a whole number. Try again.\nSteps today (or done):   Logged 12000. Total: 12000\nSteps today (or done): Expedition over: 1 days, 12000 steps, 12000 a day on average.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Zero steps is fine",
+      "group": "edge",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          "0"
+        ]
+      },
+      "expected": {
+        "returns": 0
+      }
+    },
+    {
+      "name": "Done straight away",
+      "group": "edge",
+      "input": {
+        "run": "expedition.py",
+        "stdin": "DONE\n"
+      },
+      "expected": {
+        "stdout": "Steps today (or done): No days logged.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "The input runs out without done",
+      "group": "edge",
+      "input": {
+        "run": "expedition.py",
+        "stdin": "5000\n7000\n"
+      },
+      "expected": {
+        "stdout": "Steps today (or done):   Logged 5000. Total: 5000\nSteps today (or done):   Logged 7000. Total: 12000\nSteps today (or done): Expedition over: 2 days, 12000 steps, 6000 a day on average.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A word",
+      "group": "invalid",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          "twelve"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "A negative number",
+      "group": "invalid",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          "-5"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "A decimal",
+      "group": "invalid",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          "3.5"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Nothing typed",
+      "group": "invalid",
+      "input": {
+        "call": "expedition.parse_steps",
+        "args": [
+          ""
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Every kind of mistake",
+      "group": "invalid",
+      "input": {
+        "run": "expedition.py",
+        "stdin": "lots\n-40\n\n9000\ndone\n"
+      },
+      "expected": {
+        "stdout": "Steps today (or done):   Oops: 'lots' is not a whole number. Try again.\nSteps today (or done):   Oops: steps can't be negative. Try again.\nSteps today (or done):   Oops: '' is not a whole number. Try again.\nSteps today (or done):   Logged 9000. Total: 9000\nSteps today (or done): Expedition over: 1 days, 9000 steps, 9000 a day on average.\n",
+        "exit": 0
+      }
+    }
+  ]
+}

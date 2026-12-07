@@ -14,7 +14,7 @@
 | Unit | Assignments | Built | Verified | PDFs |
 |------|-------------|-------|----------|------|
 | 1 First steps in Python | 1–10 | yes | yes | yes |
-| 2 Programs that remember | 11–20 | – | – | – |
+| 2 Programs that remember | 11–20 | yes | yes | yes |
 | 3 The brain: logic and tests | 21–30 | – | – | – |
 | 4 Storing data with SQLite | 31–40 | – | – | – |
 | 5 The web backend | 41–50 | – | – | – |
@@ -66,3 +66,9 @@
   cause, fix and the cases that trigger it.
 - **No pipes in table code cells.** Pandoc keeps `\|` literally inside code in
   tables, so handouts avoid `|` there.
+- **Determinism.** Programs that use "today" take a `--date` / `--today`
+  option (or a `today` parameter), and every case passes one, so expected
+  outputs never depend on the day the checks run.
+- **argparse messages** are compared by their last error line only, with
+  `prog=` fixed, so they match across Python 3.11–3.13. No case compares
+  `--help` output, whose layout changes between Python versions.

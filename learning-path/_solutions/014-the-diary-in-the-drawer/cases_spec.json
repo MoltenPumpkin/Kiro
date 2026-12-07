@@ -1,0 +1,17 @@
+{
+  "title": "014 The Diary in the Drawer",
+  "intro": "Each case may start with a `diary.txt` already in the folder, runs `diary.py`, types some commands, and checks both the output and the file afterwards.",
+  "cases": [
+    {"name": "The first entry creates the file", "group": "normal", "input": {"run": "diary.py", "stdin": "write Found a fossil\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Reading two entries", "group": "normal", "input": {"run": "diary.py", "files": {"diary.txt": "Climbed the old oak.\nSaw a heron by the lake.\n"}, "stdin": "read\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Adding to an existing diary", "group": "normal", "input": {"run": "diary.py", "files": {"diary.txt": "Day one.\n"}, "stdin": "write Day two.\nwrite Day three.\nread\ncount\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Searching ignores capitals", "group": "normal", "input": {"run": "diary.py", "files": {"diary.txt": "Made pancakes.\nPANCAKES again!\nWent swimming.\n"}, "stdin": "search pancakes\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Wiping the diary", "group": "normal", "input": {"run": "diary.py", "files": {"diary.txt": "Secret 1\nSecret 2\n"}, "stdin": "wipe\nYES\nread\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Reading when there's no file yet", "group": "edge", "input": {"run": "diary.py", "stdin": "read\ncount\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Blank lines in the file are skipped", "group": "edge", "input": {"run": "diary.py", "files": {"diary.txt": "First\n\n\nSecond\n"}, "stdin": "read\ncount\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Search finds nothing", "group": "edge", "input": {"run": "diary.py", "files": {"diary.txt": "Rainy day.\n"}, "stdin": "search sunshine\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Wipe, then change your mind", "group": "edge", "input": {"run": "diary.py", "files": {"diary.txt": "Keep me.\nMe too.\n"}, "stdin": "wipe\nno\nquit\n", "read": ["diary.txt"]}},
+    {"name": "Writing nothing", "group": "invalid", "input": {"run": "diary.py", "stdin": "write\nwrite    \nquit\n", "read": ["diary.txt"]}},
+    {"name": "Unknown command", "group": "invalid", "input": {"run": "diary.py", "files": {"diary.txt": "Hello.\n"}, "stdin": "burn\nquit\n", "read": ["diary.txt"]}}
+  ]
+}

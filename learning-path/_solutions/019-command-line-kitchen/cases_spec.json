@@ -1,0 +1,17 @@
+{
+  "title": "019 The Command-Line Kitchen",
+  "intro": "Each case runs `kitchen.py` with some arguments. For errors, the check compares the exit code and the last line printed to the error stream.",
+  "cases": [
+    {"name": "Bake a layer cake", "group": "normal", "input": {"run": "kitchen.py", "args": ["bake", "cake", "--layers", "3"]}},
+    {"name": "Bake with the default layers", "group": "normal", "input": {"run": "kitchen.py", "args": ["bake", "pie"]}},
+    {"name": "Boil water", "group": "normal", "input": {"run": "kitchen.py", "args": ["boil", "8"]}},
+    {"name": "Boil salted water", "group": "normal", "input": {"run": "kitchen.py", "args": ["boil", "10", "--salt"]}},
+    {"name": "A table's order", "group": "normal", "input": {"run": "kitchen.py", "args": ["order", "soup", "salad", "--table", "4"]}},
+    {"name": "The option can come first", "group": "edge", "input": {"run": "kitchen.py", "args": ["order", "--table", "12", "pancakes"]}},
+    {"name": "A dish name with spaces (quoted)", "group": "edge", "input": {"run": "kitchen.py", "args": ["order", "fish and chips", "--table", "1"]}},
+    {"name": "Zero layers", "group": "edge", "input": {"run": "kitchen.py", "args": ["bake", "cake", "--layers", "0"]}},
+    {"name": "Layers aren't a number", "group": "invalid", "input": {"run": "kitchen.py", "args": ["bake", "cake", "--layers", "abc"]}},
+    {"name": "Order without a table", "group": "invalid", "input": {"run": "kitchen.py", "args": ["order", "soup"]}},
+    {"name": "No command at all", "group": "invalid", "input": {"run": "kitchen.py", "args": []}}
+  ]
+}

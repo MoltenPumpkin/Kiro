@@ -1,0 +1,17 @@
+{
+  "title": "015 Comprehension Compression Co.",
+  "intro": "Each case calls one function from `packing.py`. `ITEMS` (the sample list) is tent 2.4 kg, stove 0.9, map 0.1, sleeping bag 1.6 and torch 0.2; the tent and stove aren't packed yet.",
+  "cases": [
+    {"name": "Unpacked items", "group": "normal", "input": {"call": "packing.unpacked_names", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "stove", "weight": 0.9, "packed": false}, {"name": "map", "weight": 0.1, "packed": true}, {"name": "sleeping bag", "weight": 1.6, "packed": true}, {"name": "torch", "weight": 0.2, "packed": true}]]}},
+    {"name": "Heavy items (over 1 kg)", "group": "normal", "input": {"call": "packing.heavy_items", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "stove", "weight": 0.9, "packed": false}, {"name": "map", "weight": 0.1, "packed": true}, {"name": "sleeping bag", "weight": 1.6, "packed": true}, {"name": "torch", "weight": 0.2, "packed": true}]]}},
+    {"name": "Heavy items with a lower limit", "group": "normal", "input": {"call": "packing.heavy_items", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "stove", "weight": 0.9, "packed": false}, {"name": "map", "weight": 0.1, "packed": true}], 0.5]}},
+    {"name": "Weights by name", "group": "normal", "input": {"call": "packing.weights", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "stove", "weight": 0.9, "packed": false}, {"name": "map", "weight": 0.1, "packed": true}, {"name": "sleeping bag", "weight": 1.6, "packed": true}, {"name": "torch", "weight": 0.2, "packed": true}]]}},
+    {"name": "Total weight", "group": "normal", "input": {"call": "packing.total_weight", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "stove", "weight": 0.9, "packed": false}, {"name": "map", "weight": 0.1, "packed": true}, {"name": "sleeping bag", "weight": 1.6, "packed": true}, {"name": "torch", "weight": 0.2, "packed": true}]]}},
+    {"name": "Shouty labels", "group": "normal", "input": {"call": "packing.shout_labels", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "sleeping bag", "weight": 1.6, "packed": true}]]}},
+    {"name": "Packed count", "group": "normal", "input": {"call": "packing.packed_count", "args": [[{"name": "tent", "weight": 2.4, "packed": false}, {"name": "stove", "weight": 0.9, "packed": false}, {"name": "map", "weight": 0.1, "packed": true}, {"name": "sleeping bag", "weight": 1.6, "packed": true}, {"name": "torch", "weight": 0.2, "packed": true}]]}},
+    {"name": "An empty list totals 0", "group": "edge", "input": {"call": "packing.total_weight", "args": [[]]}},
+    {"name": "Exactly at the limit isn't heavy", "group": "edge", "input": {"call": "packing.heavy_items", "args": [[{"name": "pot", "weight": 1.0, "packed": false}, {"name": "pan", "weight": 1.01, "packed": false}]]}},
+    {"name": "Everything packed", "group": "edge", "input": {"call": "packing.unpacked_names", "args": [[{"name": "map", "weight": 0.1, "packed": true}]]}},
+    {"name": "An item without a weight", "group": "invalid", "note": "a missing key crashes, before and after the refactor", "input": {"call": "packing.total_weight", "args": [[{"name": "mystery", "packed": false}]]}}
+  ]
+}

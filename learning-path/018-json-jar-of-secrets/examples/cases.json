@@ -1,0 +1,197 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The first score creates the file",
+      "group": "normal",
+      "input": {
+        "run": "jar.py",
+        "stdin": "add ana 50\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> New best for ana: 50\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"ana\": 50\n}\n"
+        }
+      }
+    },
+    {
+      "name": "Add, then reload",
+      "group": "normal",
+      "input": {
+        "run": "jar.py",
+        "files": {
+          "scores.json": "{\"ana\": 40}\n"
+        },
+        "stdin": "add ana 50\nreload\nshow\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 1 scores. Commands: add NAME SCORE, show, best, reload, quit\n> New best for ana: 50\n> Reloaded 1 scores.\n> 1. ana 50\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"ana\": 50\n}\n"
+        }
+      }
+    },
+    {
+      "name": "Several players, sorted by name in the file",
+      "group": "normal",
+      "input": {
+        "run": "jar.py",
+        "stdin": "add zoe 30\nadd ana 45\nadd max 45\nshow\nbest\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> New best for zoe: 30\n> New best for ana: 45\n> New best for max: 45\n> 1. ana 45\n2. max 45\n3. zoe 30\n> Best: ana with 45\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"ana\": 45,\n  \"max\": 45,\n  \"zoe\": 30\n}\n"
+        }
+      }
+    },
+    {
+      "name": "A lower score doesn't replace the best",
+      "group": "normal",
+      "input": {
+        "run": "jar.py",
+        "files": {
+          "scores.json": "{\"bo\": 80}\n"
+        },
+        "stdin": "add bo 60\nshow\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 1 scores. Commands: add NAME SCORE, show, best, reload, quit\n> bo's best is still 80\n> 1. bo 80\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"bo\": 80\n}\n"
+        }
+      }
+    },
+    {
+      "name": "Reading a saved jar",
+      "group": "normal",
+      "input": {
+        "run": "jar.py",
+        "files": {
+          "scores.json": "{\n  \"ana\": 12,\n  \"bo\": 99\n}\n"
+        },
+        "stdin": "show\nbest\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 2 scores. Commands: add NAME SCORE, show, best, reload, quit\n> 1. bo 99\n2. ana 12\n> Best: bo with 99\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"ana\": 12,\n  \"bo\": 99\n}\n"
+        }
+      }
+    },
+    {
+      "name": "An empty jar",
+      "group": "edge",
+      "input": {
+        "run": "jar.py",
+        "stdin": "show\nbest\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> The jar is empty.\n> No scores yet.\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": null
+        }
+      }
+    },
+    {
+      "name": "Names are stored in lowercase",
+      "group": "edge",
+      "input": {
+        "run": "jar.py",
+        "stdin": "add ANA 10\nadd ana 5\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> New best for ana: 10\n> ana's best is still 10\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"ana\": 10\n}\n"
+        }
+      }
+    },
+    {
+      "name": "A score of zero",
+      "group": "edge",
+      "input": {
+        "run": "jar.py",
+        "stdin": "add cat 0\nreload\nshow\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> New best for cat: 0\n> Reloaded 1 scores.\n> 1. cat 0\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{\n  \"cat\": 0\n}\n"
+        }
+      }
+    },
+    {
+      "name": "A damaged file",
+      "group": "invalid",
+      "input": {
+        "run": "jar.py",
+        "files": {
+          "scores.json": "{'ana': 40}\n"
+        },
+        "stdin": "show\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "scores.json is damaged; starting fresh.\nThe jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> The jar is empty.\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": "{'ana': 40}\n"
+        }
+      }
+    },
+    {
+      "name": "Bad add commands",
+      "group": "invalid",
+      "input": {
+        "run": "jar.py",
+        "stdin": "add ana\nadd ana lots\nadd ana -5\nfly\nquit\n",
+        "read": [
+          "scores.json"
+        ]
+      },
+      "expected": {
+        "stdout": "The jar holds 0 scores. Commands: add NAME SCORE, show, best, reload, quit\n> Use: add NAME SCORE (a whole number)\n> Use: add NAME SCORE (a whole number)\n> Use: add NAME SCORE (a whole number)\n> Unknown command: fly\n> ",
+        "exit": 0,
+        "files": {
+          "scores.json": null
+        }
+      }
+    }
+  ]
+}

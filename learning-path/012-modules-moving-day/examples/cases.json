@@ -1,0 +1,260 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The example move",
+      "group": "normal",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "books",
+              18
+            ],
+            [
+              "kitchen",
+              12
+            ],
+            [
+              "clothes",
+              7
+            ],
+            [
+              "lamp",
+              3
+            ]
+          ],
+          "van_capacity": 30
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: BOOKS (18 kg) [HEAVY]\nBox 2: KITCHEN (12 kg)\nBox 3: CLOTHES (7 kg)\nBox 4: LAMP (3 kg)\nTotal: 40 kg\nHeaviest: books (18 kg)\nFront door: Box 1: BOOKS (18 kg) [HEAVY]\nTrips needed: 2\nTrip 1: books, kitchen\nTrip 2: clothes, lamp\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A small flat",
+      "group": "normal",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "plants",
+              6
+            ],
+            [
+              "games",
+              4
+            ]
+          ],
+          "van_capacity": 20
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: PLANTS (6 kg)\nBox 2: GAMES (4 kg)\nTotal: 10 kg\nHeaviest: plants (6 kg)\nFront door: Box 1: PLANTS (6 kg)\nTrips needed: 1\nTrip 1: plants, games\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Lots of heavy boxes",
+      "group": "normal",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "records",
+              22
+            ],
+            [
+              "tools",
+              25
+            ],
+            [
+              "books",
+              18
+            ],
+            [
+              "desk",
+              28
+            ]
+          ],
+          "van_capacity": 50
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: RECORDS (22 kg) [HEAVY]\nBox 2: TOOLS (25 kg) [HEAVY]\nBox 3: BOOKS (18 kg) [HEAVY]\nBox 4: DESK (28 kg) [HEAVY]\nTotal: 93 kg\nHeaviest: desk (28 kg)\nFront door: Box 4: DESK (28 kg) [HEAVY]\nTrips needed: 2\nTrip 1: records, tools\nTrip 2: books, desk\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A tiny van",
+      "group": "normal",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "a",
+              5
+            ],
+            [
+              "b",
+              5
+            ],
+            [
+              "c",
+              5
+            ],
+            [
+              "d",
+              5
+            ]
+          ],
+          "van_capacity": 10
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: A (5 kg)\nBox 2: B (5 kg)\nBox 3: C (5 kg)\nBox 4: D (5 kg)\nTotal: 20 kg\nHeaviest: a (5 kg)\nFront door: Box 1: A (5 kg)\nTrips needed: 2\nTrip 1: a, b\nTrip 2: c, d\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Heaviest box last",
+      "group": "normal",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "socks",
+              1
+            ],
+            [
+              "shoes",
+              4
+            ],
+            [
+              "fridge",
+              16
+            ]
+          ],
+          "van_capacity": 40
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: SOCKS (1 kg)\nBox 2: SHOES (4 kg)\nBox 3: FRIDGE (16 kg) [HEAVY]\nTotal: 21 kg\nHeaviest: fridge (16 kg)\nFront door: Box 3: FRIDGE (16 kg) [HEAVY]\nTrips needed: 1\nTrip 1: socks, shoes, fridge\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "No boxes at all",
+      "group": "edge",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [],
+          "van_capacity": 30
+        }
+      },
+      "expected": {
+        "stdout": "No boxes to move.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A box that exactly fills the van",
+      "group": "edge",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "sofa",
+              30
+            ],
+            [
+              "cushion",
+              2
+            ]
+          ],
+          "van_capacity": 30
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: SOFA (30 kg) [HEAVY]\nBox 2: CUSHION (2 kg)\nTotal: 32 kg\nHeaviest: sofa (30 kg)\nFront door: Box 1: SOFA (30 kg) [HEAVY]\nTrips needed: 2\nTrip 1: sofa\nTrip 2: cushion\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Two equally heavy boxes",
+      "group": "edge",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "left",
+              20
+            ],
+            [
+              "right",
+              20
+            ]
+          ],
+          "van_capacity": 25
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: LEFT (20 kg) [HEAVY]\nBox 2: RIGHT (20 kg) [HEAVY]\nTotal: 40 kg\nHeaviest: left (20 kg)\nFront door: Box 1: LEFT (20 kg) [HEAVY]\nTrips needed: 2\nTrip 1: left\nTrip 2: right\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A box heavier than the van",
+      "group": "invalid",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "piano",
+              250
+            ],
+            [
+              "stool",
+              5
+            ]
+          ],
+          "van_capacity": 30
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: PIANO (250 kg) [HEAVY]\nBox 2: STOOL (5 kg)\nTotal: 255 kg\nHeaviest: piano (250 kg)\nFront door: Box 1: PIANO (250 kg) [HEAVY]\npiano is too heavy for the van!\nTrips needed: 1\nTrip 1: stool\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A van with no space",
+      "group": "invalid",
+      "input": {
+        "run": "planner.py",
+        "set": {
+          "boxes": [
+            [
+              "mug",
+              1
+            ]
+          ],
+          "van_capacity": 0
+        }
+      },
+      "expected": {
+        "stdout": "LABELS\nBox 1: MUG (1 kg)\nTotal: 1 kg\nHeaviest: mug (1 kg)\nFront door: Box 1: MUG (1 kg)\nmug is too heavy for the van!\nTrips needed: 0\n",
+        "exit": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Order, list, serve",
+      "group": "normal",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "order green tea\norder mint\nlist\nserve\nlist\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Ordered green tea.\n> Ordered mint.\n> 1. green tea\n2. mint\n> Serving green tea.\n> 1. mint\n> Warning: 1 order was never served.\nDesk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Undo the newest order",
+      "group": "normal",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "order mint\nundo\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Ordered mint.\n> Cancelled mint.\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Count the queue",
+      "group": "normal",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "count\norder chai\ncount\norder oolong\ncount\nserve\nserve\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> 0 orders waiting\n> Ordered chai.\n> 1 order waiting\n> Ordered oolong.\n> 2 orders waiting\n> Serving chai.\n> Serving oolong.\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Boil for 3 seconds",
+      "group": "normal",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "boil 3\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> 3...\n2...\n1...\nWhistle!\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A busy morning",
+      "group": "normal",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "order earl grey\norder rooibos\norder matcha\nundo\nserve\nboil 2\nserve\ncount\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Ordered earl grey.\n> Ordered rooibos.\n> Ordered matcha.\n> Cancelled matcha.\n> Serving earl grey.\n> 2...\n1...\nWhistle!\n> Serving rooibos.\n> 0 orders waiting\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Undo with nothing ordered",
+      "group": "edge",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "undo\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Nothing to undo.\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Boil for 0 seconds",
+      "group": "edge",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "boil 0\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Whistle!\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Blank lines are ignored",
+      "group": "edge",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "\n\norder mint\n\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> > > Ordered mint.\n> > Warning: 1 order was never served.\nDesk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Closing with orders left",
+      "group": "edge",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "order mint\norder chai\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Ordered mint.\n> Ordered chai.\n> Warning: 2 orders were never served.\nDesk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Boil for a word",
+      "group": "invalid",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "boil abc\nboil\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Boil for how many seconds?\n> Boil for how many seconds?\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Boil for too long",
+      "group": "invalid",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "boil 99\nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> That's too long! Max 10.\n> Desk closed.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Unknown commands and empty orders",
+      "group": "invalid",
+      "input": {
+        "run": "kettle.py",
+        "stdin": "dance\norder\norder   \nquit\n"
+      },
+      "expected": {
+        "stdout": "Tea desk open. Commands: order NAME, list, serve, quit\n> Unknown command: dance\n> Order what?\n> Order what?\n> Desk closed.\n",
+        "exit": 0
+      }
+    }
+  ]
+}
