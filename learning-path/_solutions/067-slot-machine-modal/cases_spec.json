@@ -1,0 +1,18 @@
+{
+  "title": "067 Slot Machine Modal",
+  "lang": "vue",
+  "intro": "Each case mounts `SlotMachine.vue`, with `spins` (the results, in order) and sometimes `coins`. The checks look for the popup anywhere in the page, so they pass before AND after it's teleported.",
+  "cases": [
+    {"name": "Before the first spin", "group": "normal", "input": {"mount": "src/components/SlotMachine.vue", "steps": [["texts", ".reel"], ["text", ".coins"], ["count", ".modal"]]}},
+    {"name": "The rules", "group": "normal", "input": {"mount": "src/components/SlotMachine.vue", "steps": [["click", ".rules"], ["text", ".modal h2"], ["attr", ".modal", "role"], ["attr", ".modal", "aria-label"], ["texts", ".modal_footer button"], ["click", ".modal_footer .ok"], ["count", ".modal"]]}},
+    {"name": "Two of a kind", "group": "normal", "input": {"mount": "src/components/SlotMachine.vue", "props": {"spins": [["cherry", "cherry", "bell"]]}, "steps": [["click", ".spin"], ["texts", ".reel"], ["text", ".modal h2"], ["text", ".prize"], ["text", ".coins"]]}},
+    {"name": "Jackpot", "group": "normal", "input": {"mount": "src/components/SlotMachine.vue", "props": {"spins": [["seven", "seven", "seven"]]}, "steps": [["click", ".spin"], ["text", ".modal h2"], ["text", ".prize"], ["text", ".coins"], ["texts", ".modal_footer button"]]}},
+    {"name": "No luck", "group": "normal", "input": {"mount": "src/components/SlotMachine.vue", "props": {"spins": [["cherry", "bell", "seven"]]}, "steps": [["click", ".spin"], ["count", ".modal"], ["text", ".coins"]]}},
+    {"name": "Spin again from the popup", "group": "edge", "input": {"mount": "src/components/SlotMachine.vue", "props": {"spins": [["cherry", "cherry", "bell"], ["bell", "seven", "cherry"]]}, "steps": [["click", ".spin"], ["click", ".modal_footer .again"], ["count", ".modal"], ["texts", ".reel"], ["text", ".coins"]]}},
+    {"name": "Escape closes it", "group": "edge", "input": {"mount": "src/components/SlotMachine.vue", "props": {"spins": [["cherry", "cherry", "bell"]]}, "steps": [["click", ".spin"], ["press", "body", "Escape"], ["count", ".modal"], ["press", "body", "Escape"], ["text", ".coins"]]}},
+    {"name": "The x button and the backdrop", "group": "edge", "input": {"mount": "src/components/SlotMachine.vue", "steps": [["click", ".rules"], ["click", ".modal .close"], ["count", ".modal"], ["click", ".rules"], ["click", ".modal_backdrop"], ["count", ".modal"]]}},
+    {"name": "Out of coins", "group": "edge", "input": {"mount": "src/components/SlotMachine.vue", "props": {"spins": [["cherry", "bell", "seven"]], "coins": 1}, "steps": [["click", ".spin"], ["text", ".coins"], ["attr", ".spin", "disabled"], ["click", ".spin"], ["text", ".coins"]]}},
+    {"name": "Clicking inside the window", "group": "invalid", "note": "only a click on the dark background closes it", "input": {"mount": "src/components/SlotMachine.vue", "steps": [["click", ".rules"], ["click", ".modal_body"], ["click", ".modal h2"], ["count", ".modal"]]}},
+    {"name": "Other keys", "group": "invalid", "input": {"mount": "src/components/SlotMachine.vue", "steps": [["click", ".rules"], ["press", "body", "Enter"], ["press", "body", "x"], ["count", ".modal"]]}}
+  ]
+}

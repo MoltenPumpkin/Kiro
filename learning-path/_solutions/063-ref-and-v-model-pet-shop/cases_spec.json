@@ -1,0 +1,18 @@
+{
+  "title": "063 Ref and v-model Pet Shop",
+  "lang": "vue",
+  "intro": "Each case mounts your `PetForm.vue` and types into it. `fill` types into a box (replacing what was there), `select` picks an option, `check` ticks a checkbox, and `value` reads what a box holds now.",
+  "cases": [
+    {"name": "The empty form", "group": "normal", "input": {"mount": "src/components/PetForm.vue", "steps": [["text", ".preview-name"], ["text", ".preview-species"], ["text", ".preview-age"], ["count", ".badge"], ["attr", "#adopt", "disabled"], ["text", ".total"]]}},
+    {"name": "A live preview", "group": "normal", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "Rex"], ["text", ".preview-name"], ["select", "#species", "cat"], ["text", ".preview-species"], ["fill", "#age", "3"], ["text", ".preview-age"], ["check", "#vaccinated", true], ["text", ".badge"], ["attr", "#adopt", "disabled"]]}},
+    {"name": "One year old", "group": "normal", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#age", "1"], ["text", ".preview-age"]]}},
+    {"name": "Adopting a pet", "group": "normal", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "Rex"], ["fill", "#age", "1"], ["click", "#adopt"], ["texts", ".adopted li"], ["text", ".total"], ["value", "#name"], ["value", "#species"], ["value", "#age"], ["text", ".preview-name"]]}},
+    {"name": "Two adoptions", "group": "normal", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "Rex"], ["click", "#adopt"], ["fill", "#name", "Mittens"], ["select", "#species", "cat"], ["check", "#vaccinated", true], ["click", "#adopt"], ["texts", ".adopted li"], ["text", ".total"], ["value", "#vaccinated"]]}},
+    {"name": "Spaces around the name", "group": "edge", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "  Bun  "], ["select", "#species", "rabbit"], ["click", "#adopt"], ["texts", ".adopted li"]]}},
+    {"name": "Age zero", "group": "edge", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#age", "0"], ["text", ".preview-age"], ["count", ".error"]]}},
+    {"name": "Clearing the age again", "group": "edge", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#age", "4"], ["fill", "#age", ""], ["text", ".preview-age"]]}},
+    {"name": "A name of only spaces", "group": "invalid", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "   "], ["text", ".preview-name"], ["attr", "#adopt", "disabled"], ["click", "#adopt"], ["text", ".total"]]}},
+    {"name": "A negative age", "group": "invalid", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "Rex"], ["fill", "#age", "-2"], ["text", ".error"], ["attr", "#adopt", "disabled"]]}},
+    {"name": "Fixing the age", "group": "invalid", "input": {"mount": "src/components/PetForm.vue", "steps": [["fill", "#name", "Rex"], ["fill", "#age", "-2"], ["fill", "#age", "2"], ["count", ".error"], ["attr", "#adopt", "disabled"]]}}
+  ]
+}

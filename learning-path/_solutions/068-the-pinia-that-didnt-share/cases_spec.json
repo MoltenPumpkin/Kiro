@@ -1,0 +1,18 @@
+{
+  "title": "068 The Pinia That Didn't Share",
+  "lang": "vue",
+  "intro": "Each case mounts `App.vue` (all three widgets) with a fresh Pinia. `store FILE useX.name` reads a value from a store; `call FILE useX.action ARGS` runs one of its actions, as any other part of the app could. `errors` lists errors Vue reported.",
+  "cases": [
+    {"name": "The page opens", "group": "normal", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["text", ".badge"], ["text", ".counter"], ["text", ".meter-text"], ["text", ".remaining"], ["errors"]]}},
+    {"name": "Adding steps", "group": "normal", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["click", ".add-1000"], ["text", ".badge"], ["text", ".counter"], ["text", ".meter-text"], ["style", ".meter-bar", "width"], ["store", "src/stores/steps.js", "useStepsStore.steps"]]}},
+    {"name": "Reaching the goal", "group": "normal", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["click", ".add-5000"], ["click", ".add-5000"], ["text", ".meter-text"], ["text", ".remaining"], ["text", ".badge"]]}},
+    {"name": "Reset", "group": "normal", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["click", ".add-5000"], ["click", ".reset"], ["text", ".badge"], ["text", ".counter"], ["text", ".meter-text"]]}},
+    {"name": "A new goal", "group": "normal", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["fill", "#goal", "5000"], ["click", ".set-goal"], ["click", ".add-1000"], ["text", ".meter-text"], ["text", ".badge"], ["text", ".remaining"], ["store", "src/stores/steps.js", "useStepsStore.goal"]]}},
+    {"name": "Changing the store directly", "group": "edge", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["call", "src/stores/steps.js", "useStepsStore.add", [2500]], ["text", ".badge"], ["text", ".counter"], ["text", ".meter-text"]]}},
+    {"name": "Going past the goal", "group": "edge", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["click", ".add-5000"], ["click", ".add-5000"], ["click", ".add-5000"], ["text", ".badge"], ["text", ".meter-text"], ["text", ".counter"]]}},
+    {"name": "The lowest goal", "group": "edge", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["fill", "#goal", "1000"], ["click", ".set-goal"], ["click", ".add-1000"], ["text", ".badge"], ["count", ".goal-error"]]}},
+    {"name": "A goal that's too small", "group": "invalid", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["fill", "#goal", "500"], ["click", ".set-goal"], ["text", ".goal-error"], ["text", ".meter-text"]]}},
+    {"name": "A goal with a fraction", "group": "invalid", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["fill", "#goal", "2500.5"], ["click", ".set-goal"], ["text", ".goal-error"], ["store", "src/stores/steps.js", "useStepsStore.goal"]]}},
+    {"name": "Taking steps away", "group": "invalid", "input": {"mount": "src/App.vue", "pinia": true, "steps": [["call", "src/stores/steps.js", "useStepsStore.add", [1000]], ["call", "src/stores/steps.js", "useStepsStore.add", [-500]], ["call", "src/stores/steps.js", "useStepsStore.add", ["300"]], ["text", ".badge"]]}}
+  ]
+}

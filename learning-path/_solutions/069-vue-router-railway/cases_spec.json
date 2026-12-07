@@ -1,0 +1,19 @@
+{
+  "title": "069 Vue Router Railway",
+  "lang": "vue",
+  "intro": "Each case mounts `App.vue` with your router (from `src/router.js`, with a pretend history) starting at some address. `route` reads the current address; `go` moves to one, as typing it in the address bar would.",
+  "cases": [
+    {"name": "The home station", "group": "normal", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/", "steps": [["text", "main h2"], ["texts", "nav a"], ["texts", ".lines a"]]}},
+    {"name": "Taking a link", "group": "normal", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/", "steps": [["click", "nav a[href='/north']"], ["route"], ["text", "main h2"], ["text", "nav a.router-link-active"]]}},
+    {"name": "Next platform", "group": "normal", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/south/2", "steps": [["text", ".platform"], ["click", ".next-platform"], ["route"], ["text", ".platform"]]}},
+    {"name": "The East line", "group": "normal", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/east", "steps": [["text", "main h2"], ["texts", ".stop-link"], ["attr", ".stop-link", "href"], ["click", ".stops li:nth-child(3) .stop-link"], ["route"], ["text", "main h2"]]}},
+    {"name": "Back up the line", "group": "normal", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/east/Market", "steps": [["text", "main h2"], ["click", ".back"], ["route"], ["text", "nav a.router-link-active"]]}},
+    {"name": "Round to platform 1", "group": "edge", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/south/4", "steps": [["click", ".next-platform"], ["route"], ["text", ".platform"]]}},
+    {"name": "Typing an address", "group": "edge", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/", "steps": [["go", "/east/Harbour"], ["text", "main h2"], ["go", "/north"], ["text", "main h2"]]}},
+    {"name": "A stop that isn't on the line", "group": "edge", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/east/Nowhere", "steps": [["text", ".lost"], ["count", "main h2"]]}},
+    {"name": "Lost property", "group": "invalid", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/moon", "steps": [["text", "main h2"], ["text", ".lost"], ["click", ".home"], ["route"]]}},
+    {"name": "A deep wrong address", "group": "invalid", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/north/pole/igloo", "steps": [["text", ".lost"]]}},
+    {"name": "Platform 9", "group": "invalid", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/south/9", "steps": [["route"], ["text", ".platform"]]}},
+    {"name": "Platform abc", "group": "invalid", "input": {"mount": "src/App.vue", "router": "src/router.js", "at": "/", "steps": [["go", "/south/abc"], ["route"], ["go", "/south/0"], ["route"]]}}
+  ]
+}

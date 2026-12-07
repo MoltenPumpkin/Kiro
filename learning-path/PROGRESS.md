@@ -19,7 +19,7 @@
 | 4 Storing data with SQLite | 31–40 | yes | yes | yes |
 | 5 The web backend | 41–50 | yes | yes | yes |
 | 6 Browser foundations | 51–60 | yes | yes | yes |
-| 7 Vue 3 with the full toolchain | 61–70 | – | – | – |
+| 7 Vue 3 with the full toolchain | 61–70 | yes | yes | yes |
 | 8 Visualization and UX | 71–80 | – | – | – |
 | 9 Imports, integrations, ops | 81–90 | – | – | – |
 | 10 Rebuild mini-Kiro, level up | 91–100 | – | – | – |
@@ -128,3 +128,33 @@
 - **059's invalid case.** `dayKey("sometime")` throws a `RangeError` in
   both versions (the starter's `toISOString` throws too); the handout says
   so, so the fix keeps that promise.
+- **Vue projects (unit 7 on).** Every Vue starter and solution is a real
+  npm project (`package.json` with exact versions: Vue 3.5.47, Vite 8.4.1,
+  @vitejs/plugin-vue 6.1.1, Vitest 5.1.2, @vue/test-utils 2.6.0, jsdom
+  31.0.1, Pinia 4.1.0, Vue Router 5.6.1, vite-plugin-vue-devtools 8.2.1).
+  The learner runs `npm install` once per assignment; `node_modules/` and
+  `dist/` are git-ignored. Packages appear when they're taught: DevTools
+  from 64, `test:mine` (the learner's own Vitest tests) from 65, Pinia from
+  68, Vue Router from 69.
+- **Vue checks.** `npm test` runs `vitest run --config ../tests/vitest.config.mjs`.
+  That config links `tests/node_modules` to the project's own
+  `node_modules` (so the checks and the components share one copy of Vue)
+  and runs `tests/cases.test.mjs` in jsdom. `tests/vue-harness.mjs` mounts a
+  component with Vue Test Utils (props, slots, a fresh Pinia, the app's
+  router on a memory history, a fake `fetch`, fake timers or a fixed clock)
+  and follows steps like the browser cases, plus `emitted`, `warnings`,
+  `store`, `route` and `props`. make_examples records results by running
+  the same Vitest file in the solution folder (`KIRO_LP_RECORD`).
+- **Routers take a history.** Each router file exports
+  `createAppRouter(history = createWebHistory())`, so the checks can pass a
+  memory history; the handouts explain why.
+- **Builds are checked.** verify.py also runs `vite build` (into a
+  temporary folder) on every npm starter and solution. 070 was also run end
+  to end once: production build served by `server.py`, real metrics,
+  Chromium clicking a card, refresh on `/day/...`.
+- **069's guard.** The handout first used `beforeEnter`; the cases showed it
+  doesn't run on param-only changes (`/south/1` to `/south/0`), so the task
+  is a global `router.beforeEach`, and the handout explains the difference.
+- **Verification setup.** While building, every starter and solution's
+  `node_modules` is a symlink to one shared install outside the repo; the
+  learner's own `npm install` gives the same packages.

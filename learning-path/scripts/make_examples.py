@@ -8,7 +8,8 @@ Generate an assignment's examples by running its solution.
 
 Reads   _solutions/NNN-name/cases_spec.json   (the inputs, written by hand)
 Runs    each input against the solution, using the assignment's own test
-        helpers (tests/harness.py or tests/harness.mjs)
+        helpers (tests/harness.py, tests/harness.mjs, or for Vue
+        projects tests/vue-harness.mjs inside Vitest)
 Writes  NNN-name/examples/cases.json          (inputs + expected outputs)
         NNN-name/examples/EXAMPLES.md         (the same cases, for reading)
 
@@ -20,6 +21,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GROUPS = [("normal", "Normal cases"), ("edge", "Edge cases"), ("invalid", "Invalid input")]
@@ -40,6 +42,8 @@ def folders(selection):
 def expected_outputs(folder, solution, spec):
     """Run every case against the solution; returns a list of results."""
     env = dict(os.environ, KIRO_LP_TARGET=str(solution))
+    if spec.get("lang") == "vue":
+        return vue_outputs(folder, solution, spec, env)
     inputs = json.dumps([case["input"] for case in spec["cases"]])
     if spec.get("lang", "python") == "python":
         code = (
@@ -63,6 +67,24 @@ def expected_outputs(folder, solution, spec):
     return json.loads(proc.stdout.strip().splitlines()[-1])
 
 
+def vue_outputs(folder, solution, spec, env):
+    """Vue cases run inside Vitest, in the solution's project folder."""
+    with tempfile.TemporaryDirectory() as tmp:
+        cases = pathlib.Path(tmp) / "cases.json"
+        record = pathlib.Path(tmp) / "record.jsonl"
+        cases.write_text(json.dumps({"cases": [{"name": c["name"], "input": c["input"]} for c in spec["cases"]]}))
+        env = dict(env, KIRO_LP_CASES=str(cases), KIRO_LP_RECORD=str(record))
+        cmd = ["npx", "vitest", "run", "--config", str(folder / "tests" / "vitest.config.mjs")]
+        proc = subprocess.run(cmd, cwd=solution, env=env, capture_output=True, text=True)
+        if proc.returncode != 0 or not record.exists():
+            raise SystemExit(f"{folder.name}: running the solution failed:\n{proc.stdout}\n{proc.stderr}")
+        found = {}
+        for line in record.read_text().splitlines():
+            entry = json.loads(line)
+            found[entry["name"]] = entry["result"]
+    return [found[c["name"]] for c in spec["cases"]]
+
+
 def literal(value, lang):
     """A value written the way the assignment's language writes it."""
     if lang == "python":
@@ -73,7 +95,8 @@ def literal(value, lang):
 def call_text(spec, lang):
     args = [literal(a, lang) for a in spec.get("args", [])]
     args += [f"{k}={literal(v, lang)}" for k, v in spec.get("kwargs", {}).items()]
-    return f"{spec['call'].rsplit('.', 1)[-1]}({', '.join(args)})"
+    name = spec["call"].split(":")[-1] if ":" in spec["call"] else spec["call"].rsplit(".", 1)[-1]
+    return f"{name}({', '.join(args)})"
 
 
 def result_text(result, lang):
@@ -176,6 +199,50 @@ def describe_browser(case):
     return "\n".join(parts)
 
 
+def describe_mount(case):
+    spec, result = case["input"], case["expected"]
+    parts = [f"### {case['name']}\n"]
+    if case.get("note"):
+        parts.append(f"{case['note']}\n")
+    setup = []
+    if spec.get("router"):
+        setup.append(f"with the router from `{spec['router']}`, starting at `{spec.get('at', '/')}`")
+    if spec.get("pinia"):
+        setup.append("with a fresh Pinia")
+    if spec.get("now"):
+        setup.append(f"with the clock at {spec['now']}")
+    if spec.get("timers"):
+        setup.append("with a fake clock (`tick` moves it on, in milliseconds)")
+    for key, value in spec.get("storage", {}).items():
+        setup.append(f"with localStorage `{key}` = `{value}`")
+    if setup:
+        parts.append("Mounted " + "; ".join(setup) + ".\n")
+    if spec.get("api"):
+        answers = "\n".join(f"{key} -> {value.get('status', 200)} "
+                            f"{json.dumps(value['json'], ensure_ascii=False) if 'json' in value else value.get('body', '')}"
+                            for key, value in spec["api"].items())
+        parts.append("The fake server answers (anything else gets a 404):\n\n" + block(answers, "text"))
+    lines = [f"mount {spec['mount']}"]
+    if spec.get("props"):
+        lines[0] += " with props " + json.dumps(spec["props"], ensure_ascii=False)
+    for name, html in spec.get("slots", {}).items():
+        lines.append(f"  slot {name}: {html}")
+    if "error" in result:
+        parts.append("Steps:\n\n" + block("\n".join(lines), "text"))
+        parts.append(f"It couldn't be tested: `{result['error']}`\n")
+        return "\n".join(parts)
+    found = iter(result["found"])
+    recording = {"text", "texts", "count", "exists", "attr", "value", "classes", "style", "emitted",
+                 "store", "route", "requests", "warnings", "errors", "storage"}
+    for step in spec.get("steps", []):
+        text = " ".join(part if isinstance(part, str) else json.dumps(part, ensure_ascii=False) for part in step)
+        if step[0] in recording:
+            text += "   ->   " + json.dumps(next(found, None), ensure_ascii=False)
+        lines.append(text)
+    parts.append("Steps, and what each check found:\n\n" + block("\n".join(lines), "text"))
+    return "\n".join(parts)
+
+
 def quote(arg):
     safe = all(c.isalnum() or c in "-_./=:,+@%" for c in arg) and arg
     return arg if safe else "'" + arg.replace("'", "'\\''") + "'"
@@ -210,6 +277,8 @@ def markdown(folder, spec, cases):
                 lines.append(describe_http(c))
             elif "browser" in c["input"]:
                 lines.append(describe_browser(c))
+            elif "mount" in c["input"]:
+                lines.append(describe_mount(c))
             elif "call" not in c["input"]:
                 lines.append(describe_run(c, lang))
     return "\n".join(lines).replace("\n\n\n", "\n\n").strip() + "\n"

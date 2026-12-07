@@ -1,0 +1,18 @@
+{
+  "title": "065 Component Lego Set",
+  "lang": "vue",
+  "intro": "Each case mounts one of your components with some props. `warnings` lists the warnings Vue printed (an empty list means none).",
+  "cases": [
+    {"name": "A four-stud badge", "group": "normal", "input": {"mount": "src/components/BrickBadge.vue", "props": {"color": "#d62828", "studs": 4}, "steps": [["count", ".badge .stud"], ["style", ".badge", "background"], ["warnings"]]}},
+    {"name": "Studs by default", "group": "normal", "input": {"mount": "src/components/BrickBadge.vue", "props": {"color": "#277da1"}, "steps": [["count", ".stud"]]}},
+    {"name": "A card", "group": "normal", "input": {"mount": "src/components/BrickCard.vue", "props": {"brick": {"name": "Red 2x4", "color": "#d62828", "studs": 8, "count": 12}}, "steps": [["text", ".card .name"], ["text", ".card .count"], ["count", ".card .badge .stud"], ["style", ".card .badge", "background"], ["classes", ".card"], ["warnings"]]}},
+    {"name": "Out of stock", "group": "normal", "input": {"mount": "src/components/BrickCard.vue", "props": {"brick": {"name": "Yellow 1x1", "color": "#f9c74f", "studs": 1, "count": 0}}, "steps": [["text", ".count"], ["classes", ".card"]]}},
+    {"name": "A compact card", "group": "normal", "input": {"mount": "src/components/BrickCard.vue", "props": {"brick": {"name": "Blue 1x2", "color": "#277da1", "studs": 2, "count": 3}, "compact": true}, "steps": [["count", ".name"], ["text", ".count"]]}},
+    {"name": "New props", "group": "edge", "input": {"mount": "src/components/BrickCard.vue", "props": {"brick": {"name": "Blue 1x2", "color": "#277da1", "studs": 2, "count": 3}}, "steps": [["props", {"brick": {"name": "Blue 1x2", "color": "#277da1", "studs": 2, "count": 0}}], ["text", ".count"], ["props", {"compact": true}], ["count", ".name"]]}},
+    {"name": "A brick without studs given", "group": "edge", "input": {"mount": "src/components/BrickCard.vue", "props": {"brick": {"name": "Mystery", "color": "#555555", "count": 1}}, "steps": [["count", ".stud"], ["warnings"]]}},
+    {"name": "One and eight studs", "group": "edge", "input": {"mount": "src/components/BrickBadge.vue", "props": {"color": "#000000", "studs": 1}, "steps": [["count", ".stud"], ["props", {"studs": 8}], ["count", ".stud"], ["warnings"]]}},
+    {"name": "Too many studs", "group": "invalid", "input": {"mount": "src/components/BrickBadge.vue", "props": {"color": "#d62828", "studs": 9}, "steps": [["warnings"]]}},
+    {"name": "No colour", "group": "invalid", "input": {"mount": "src/components/BrickBadge.vue", "props": {"studs": 2}, "steps": [["warnings"]]}},
+    {"name": "Studs as text", "group": "invalid", "input": {"mount": "src/components/BrickBadge.vue", "props": {"color": "#d62828", "studs": "4"}, "steps": [["warnings"]]}}
+  ]
+}

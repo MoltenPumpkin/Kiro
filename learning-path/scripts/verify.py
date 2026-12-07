@@ -47,10 +47,10 @@ def run_checks(folder, target):
     else:
         env.pop("KIRO_LP_TARGET", None)
     tests = folder / "tests"
-    if (tests / "vitest.config.js").exists():
+    if (tests / "vitest.config.mjs").exists():
         # Vue assignments: tests run with Vitest from the code folder.
         code = target or folder / "starter"
-        cmd = ["npx", "vitest", "run", "--config", str(tests / "vitest.config.js")]
+        cmd = ["npx", "vitest", "run", "--config", str(tests / "vitest.config.mjs")]
         proc = subprocess.run(cmd, cwd=code, env=env, capture_output=True, text=True, timeout=600)
     elif list(tests.glob("*.test.mjs")):
         cmd = ["node", "--test", *sorted(str(p) for p in tests.glob("*.test.mjs"))]
@@ -87,6 +87,11 @@ def verify(number, name, kind):
                 problems.append(f"starter file {source.name} doesn't compile:\n{tail(proc.stderr)}")
     if not solution.is_dir():
         problems.append("no solution folder")
+    # npm projects (unit 7 on) must also build for production as they are.
+    for code in (folder / "starter", solution):
+        package = code / "package.json"
+        if package.exists() and "build" in json.loads(package.read_text()).get("scripts", {}):
+            problems += build(code)
     cases = folder / "examples" / "cases.json"
     if cases.exists():
         n = len(json.loads(cases.read_text(encoding="utf-8"))["cases"])
@@ -109,6 +114,17 @@ def verify(number, name, kind):
             if not ok:
                 problems.append("checks FAIL on the solution:\n" + tail(out))
     return problems
+
+
+def build(code):
+    """Run `vite build` into a temporary folder; returns problems."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as out:
+        proc = subprocess.run(["npx", "vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"],
+                              cwd=code, capture_output=True, text=True, timeout=600)
+    if proc.returncode != 0:
+        return [f"{code.parent.name}/{code.name} doesn't build:\n" + tail(proc.stdout + proc.stderr)]
+    return []
 
 
 def tail(text, lines=25):

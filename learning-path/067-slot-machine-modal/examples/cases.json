@@ -1,0 +1,470 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "Before the first spin",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "steps": [
+          [
+            "texts",
+            ".reel"
+          ],
+          [
+            "text",
+            ".coins"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "?",
+            "?",
+            "?"
+          ],
+          "10 coins",
+          0
+        ]
+      }
+    },
+    {
+      "name": "The rules",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "steps": [
+          [
+            "click",
+            ".rules"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ],
+          [
+            "attr",
+            ".modal",
+            "role"
+          ],
+          [
+            "attr",
+            ".modal",
+            "aria-label"
+          ],
+          [
+            "texts",
+            ".modal_footer button"
+          ],
+          [
+            "click",
+            ".modal_footer .ok"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "How to play",
+          "dialog",
+          "How to play",
+          [
+            "Got it"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "Two of a kind",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "props": {
+          "spins": [
+            [
+              "cherry",
+              "cherry",
+              "bell"
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "texts",
+            ".reel"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ],
+          [
+            "text",
+            ".prize"
+          ],
+          [
+            "text",
+            ".coins"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "cherry",
+            "cherry",
+            "bell"
+          ],
+          "You won!",
+          "Two of a kind: +5 coins.",
+          "14 coins"
+        ]
+      }
+    },
+    {
+      "name": "Jackpot",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "props": {
+          "spins": [
+            [
+              "seven",
+              "seven",
+              "seven"
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ],
+          [
+            "text",
+            ".prize"
+          ],
+          [
+            "text",
+            ".coins"
+          ],
+          [
+            "texts",
+            ".modal_footer button"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "JACKPOT!",
+          "Three of a kind: +50 coins.",
+          "59 coins",
+          [
+            "Collect"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "No luck",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "props": {
+          "spins": [
+            [
+              "cherry",
+              "bell",
+              "seven"
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "count",
+            ".modal"
+          ],
+          [
+            "text",
+            ".coins"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "9 coins"
+        ]
+      }
+    },
+    {
+      "name": "Spin again from the popup",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "props": {
+          "spins": [
+            [
+              "cherry",
+              "cherry",
+              "bell"
+            ],
+            [
+              "bell",
+              "seven",
+              "cherry"
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "click",
+            ".modal_footer .again"
+          ],
+          [
+            "count",
+            ".modal"
+          ],
+          [
+            "texts",
+            ".reel"
+          ],
+          [
+            "text",
+            ".coins"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          [
+            "bell",
+            "seven",
+            "cherry"
+          ],
+          "13 coins"
+        ]
+      }
+    },
+    {
+      "name": "Escape closes it",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "props": {
+          "spins": [
+            [
+              "cherry",
+              "cherry",
+              "bell"
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "press",
+            "body",
+            "Escape"
+          ],
+          [
+            "count",
+            ".modal"
+          ],
+          [
+            "press",
+            "body",
+            "Escape"
+          ],
+          [
+            "text",
+            ".coins"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "14 coins"
+        ]
+      }
+    },
+    {
+      "name": "The x button and the backdrop",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "steps": [
+          [
+            "click",
+            ".rules"
+          ],
+          [
+            "click",
+            ".modal .close"
+          ],
+          [
+            "count",
+            ".modal"
+          ],
+          [
+            "click",
+            ".rules"
+          ],
+          [
+            "click",
+            ".modal_backdrop"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Out of coins",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "props": {
+          "spins": [
+            [
+              "cherry",
+              "bell",
+              "seven"
+            ]
+          ],
+          "coins": 1
+        },
+        "steps": [
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "text",
+            ".coins"
+          ],
+          [
+            "attr",
+            ".spin",
+            "disabled"
+          ],
+          [
+            "click",
+            ".spin"
+          ],
+          [
+            "text",
+            ".coins"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0 coins",
+          "",
+          "0 coins"
+        ]
+      }
+    },
+    {
+      "name": "Clicking inside the window",
+      "group": "invalid",
+      "note": "only a click on the dark background closes it",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "steps": [
+          [
+            "click",
+            ".rules"
+          ],
+          [
+            "click",
+            ".modal_body"
+          ],
+          [
+            "click",
+            ".modal h2"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "Other keys",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/SlotMachine.vue",
+        "steps": [
+          [
+            "click",
+            ".rules"
+          ],
+          [
+            "press",
+            "body",
+            "Enter"
+          ],
+          [
+            "press",
+            "body",
+            "x"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          1
+        ]
+      }
+    }
+  ]
+}

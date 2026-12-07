@@ -1,0 +1,450 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "The empty form",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "text",
+            ".preview-name"
+          ],
+          [
+            "text",
+            ".preview-species"
+          ],
+          [
+            "text",
+            ".preview-age"
+          ],
+          [
+            "count",
+            ".badge"
+          ],
+          [
+            "attr",
+            "#adopt",
+            "disabled"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Your pet",
+          "dog",
+          "Age unknown",
+          0,
+          "",
+          "No pets adopted yet."
+        ]
+      }
+    },
+    {
+      "name": "A live preview",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "Rex"
+          ],
+          [
+            "text",
+            ".preview-name"
+          ],
+          [
+            "select",
+            "#species",
+            "cat"
+          ],
+          [
+            "text",
+            ".preview-species"
+          ],
+          [
+            "fill",
+            "#age",
+            "3"
+          ],
+          [
+            "text",
+            ".preview-age"
+          ],
+          [
+            "check",
+            "#vaccinated",
+            true
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "attr",
+            "#adopt",
+            "disabled"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Rex",
+          "cat",
+          "3 years old",
+          "Vaccinated",
+          null
+        ]
+      }
+    },
+    {
+      "name": "One year old",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#age",
+            "1"
+          ],
+          [
+            "text",
+            ".preview-age"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1 year old"
+        ]
+      }
+    },
+    {
+      "name": "Adopting a pet",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "Rex"
+          ],
+          [
+            "fill",
+            "#age",
+            "1"
+          ],
+          [
+            "click",
+            "#adopt"
+          ],
+          [
+            "texts",
+            ".adopted li"
+          ],
+          [
+            "text",
+            ".total"
+          ],
+          [
+            "value",
+            "#name"
+          ],
+          [
+            "value",
+            "#species"
+          ],
+          [
+            "value",
+            "#age"
+          ],
+          [
+            "text",
+            ".preview-name"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Rex the dog"
+          ],
+          "1 pet adopted",
+          "",
+          "dog",
+          "",
+          "Your pet"
+        ]
+      }
+    },
+    {
+      "name": "Two adoptions",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "Rex"
+          ],
+          [
+            "click",
+            "#adopt"
+          ],
+          [
+            "fill",
+            "#name",
+            "Mittens"
+          ],
+          [
+            "select",
+            "#species",
+            "cat"
+          ],
+          [
+            "check",
+            "#vaccinated",
+            true
+          ],
+          [
+            "click",
+            "#adopt"
+          ],
+          [
+            "texts",
+            ".adopted li"
+          ],
+          [
+            "text",
+            ".total"
+          ],
+          [
+            "value",
+            "#vaccinated"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Rex the dog",
+            "Mittens the cat"
+          ],
+          "2 pets adopted",
+          false
+        ]
+      }
+    },
+    {
+      "name": "Spaces around the name",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "  Bun  "
+          ],
+          [
+            "select",
+            "#species",
+            "rabbit"
+          ],
+          [
+            "click",
+            "#adopt"
+          ],
+          [
+            "texts",
+            ".adopted li"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Bun the rabbit"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Age zero",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#age",
+            "0"
+          ],
+          [
+            "text",
+            ".preview-age"
+          ],
+          [
+            "count",
+            ".error"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0 years old",
+          0
+        ]
+      }
+    },
+    {
+      "name": "Clearing the age again",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#age",
+            "4"
+          ],
+          [
+            "fill",
+            "#age",
+            ""
+          ],
+          [
+            "text",
+            ".preview-age"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Age unknown"
+        ]
+      }
+    },
+    {
+      "name": "A name of only spaces",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "   "
+          ],
+          [
+            "text",
+            ".preview-name"
+          ],
+          [
+            "attr",
+            "#adopt",
+            "disabled"
+          ],
+          [
+            "click",
+            "#adopt"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Your pet",
+          "",
+          "No pets adopted yet."
+        ]
+      }
+    },
+    {
+      "name": "A negative age",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "Rex"
+          ],
+          [
+            "fill",
+            "#age",
+            "-2"
+          ],
+          [
+            "text",
+            ".error"
+          ],
+          [
+            "attr",
+            "#adopt",
+            "disabled"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Age can't be negative.",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "Fixing the age",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/PetForm.vue",
+        "steps": [
+          [
+            "fill",
+            "#name",
+            "Rex"
+          ],
+          [
+            "fill",
+            "#age",
+            "-2"
+          ],
+          [
+            "fill",
+            "#age",
+            "2"
+          ],
+          [
+            "count",
+            ".error"
+          ],
+          [
+            "attr",
+            "#adopt",
+            "disabled"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          null
+        ]
+      }
+    }
+  ]
+}

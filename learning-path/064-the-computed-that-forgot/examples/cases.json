@@ -1,0 +1,441 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "The cart at the start",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Crisps",
+              "price": 1.5,
+              "qty": 2
+            },
+            {
+              "name": "Lemonade",
+              "price": 2.25,
+              "qty": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "texts",
+            ".item .name"
+          ],
+          [
+            "text",
+            ".count"
+          ],
+          [
+            "text",
+            ".total"
+          ],
+          [
+            "count",
+            ".gift"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Crisps",
+            "Lemonade"
+          ],
+          "3 items",
+          "Total: $5.25",
+          0,
+          []
+        ]
+      }
+    },
+    {
+      "name": "Adding one more",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Crisps",
+              "price": 1.5,
+              "qty": 2
+            },
+            {
+              "name": "Lemonade",
+              "price": 2.25,
+              "qty": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".more"
+          ],
+          [
+            "text",
+            ".count"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "4 items",
+          "Total: $6.75"
+        ]
+      }
+    },
+    {
+      "name": "Removing an item",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Crisps",
+              "price": 1.5,
+              "qty": 2
+            },
+            {
+              "name": "Lemonade",
+              "price": 2.25,
+              "qty": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".remove"
+          ],
+          [
+            "texts",
+            ".item .name"
+          ],
+          [
+            "text",
+            ".count"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Lemonade"
+          ],
+          "1 item",
+          "Total: $2.25"
+        ]
+      }
+    },
+    {
+      "name": "Over $20 at the start",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Cake",
+              "price": 12,
+              "qty": 1
+            },
+            {
+              "name": "Juice",
+              "price": 9,
+              "qty": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "count",
+            ".gift"
+          ],
+          [
+            "texts",
+            ".item .name"
+          ],
+          [
+            "text",
+            ".total"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          1,
+          [
+            "Cake",
+            "Juice",
+            "Free sticker"
+          ],
+          "Total: $21.00",
+          []
+        ]
+      }
+    },
+    {
+      "name": "Going over $20",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Cake",
+              "price": 12,
+              "qty": 1
+            },
+            {
+              "name": "Juice",
+              "price": 4,
+              "qty": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "count",
+            ".gift"
+          ],
+          [
+            "click",
+            ".item:nth-child(2) .more"
+          ],
+          [
+            "count",
+            ".gift"
+          ],
+          [
+            "text",
+            ".total"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          1,
+          "Total: $20.00",
+          []
+        ]
+      }
+    },
+    {
+      "name": "Exactly $20",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Pizza",
+              "price": 10,
+              "qty": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "count",
+            ".gift"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          1,
+          "Total: $20.00"
+        ]
+      }
+    },
+    {
+      "name": "Dropping back under $20",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Cake",
+              "price": 12,
+              "qty": 1
+            },
+            {
+              "name": "Juice",
+              "price": 9,
+              "qty": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".item:nth-child(2) .remove"
+          ],
+          [
+            "count",
+            ".gift"
+          ],
+          [
+            "texts",
+            ".item .name"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          [
+            "Cake"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "name": "An empty cart",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": []
+        },
+        "steps": [
+          [
+            "text",
+            ".empty"
+          ],
+          [
+            "text",
+            ".count"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Your cart is empty.",
+          "0 items",
+          "Total: $0.00"
+        ]
+      }
+    },
+    {
+      "name": "Typing a quantity",
+      "group": "invalid",
+      "note": "the box gives text; the cart must keep numbers",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Crisps",
+              "price": 1.5,
+              "qty": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "fill",
+            ".qty",
+            "3"
+          ],
+          [
+            "click",
+            ".more"
+          ],
+          [
+            "value",
+            ".qty"
+          ],
+          [
+            "text",
+            ".count"
+          ],
+          [
+            "text",
+            ".total"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "4",
+          "4 items",
+          "Total: $6.00"
+        ]
+      }
+    },
+    {
+      "name": "Emptying the cart",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/ShoppingCart.vue",
+        "props": {
+          "start": [
+            {
+              "name": "Crisps",
+              "price": 1.5,
+              "qty": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".remove"
+          ],
+          [
+            "text",
+            ".empty"
+          ],
+          [
+            "text",
+            ".count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Your cart is empty.",
+          "0 items"
+        ]
+      }
+    }
+  ]
+}

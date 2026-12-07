@@ -1,0 +1,18 @@
+{
+  "title": "066 Emit the Signal Flare",
+  "lang": "vue",
+  "intro": "Each case mounts one of your components. `emitted NAME` lists every `NAME` event the mounted component sent, each as a list of what came with it (`[]` means it sent nothing).",
+  "cases": [
+    {"name": "A scout fires", "group": "normal", "input": {"mount": "src/components/ScoutCard.vue", "props": {"scout": {"name": "Ana", "sector": 3}}, "steps": [["click", ".fire"], ["emitted", "flare"], ["count", ".cancel"]]}},
+    {"name": "A scout cancels", "group": "normal", "input": {"mount": "src/components/ScoutCard.vue", "props": {"scout": {"name": "Ana", "sector": 3}, "active": true}, "steps": [["attr", ".fire", "disabled"], ["text", ".cancel"], ["click", ".cancel"], ["emitted", "cancel"]]}},
+    {"name": "The base sees a flare", "group": "normal", "input": {"mount": "src/components/RescueBase.vue", "steps": [["click", ".scout:nth-child(1) .fire"], ["text", ".alert"], ["texts", ".log li"], ["texts", ".scout.active .name"], ["count", ".cancel"]]}},
+    {"name": "Two flares, one cancelled", "group": "normal", "input": {"mount": "src/components/RescueBase.vue", "steps": [["click", ".scout:nth-child(1) .fire"], ["click", ".scout:nth-child(3) .fire"], ["text", ".alert"], ["click", ".scout:nth-child(1) .cancel"], ["text", ".alert"], ["texts", ".log li"], ["emitted", "all-clear"]]}},
+    {"name": "All clear", "group": "normal", "input": {"mount": "src/components/RescueBase.vue", "steps": [["click", ".scout:nth-child(2) .fire"], ["click", ".scout:nth-child(2) .cancel"], ["text", ".alert"], ["texts", ".log li"], ["emitted", "all-clear"]]}},
+    {"name": "Steering the search", "group": "normal", "input": {"mount": "src/components/RescueBase.vue", "steps": [["text", ".sector-now"], ["click", ".next"], ["click", ".next"], ["text", ".sector-now"], ["text", ".sector"]]}},
+    {"name": "The picker on its own", "group": "edge", "input": {"mount": "src/components/SectorPicker.vue", "props": {"modelValue": 3}, "steps": [["text", ".sector"], ["click", ".next"], ["emitted", "update:modelValue"]]}},
+    {"name": "A flare goes up again", "group": "edge", "input": {"mount": "src/components/RescueBase.vue", "steps": [["click", ".scout:nth-child(1) .fire"], ["click", ".scout:nth-child(1) .cancel"], ["click", ".scout:nth-child(1) .fire"], ["text", ".alert"], ["emitted", "all-clear"]]}},
+    {"name": "Past the last sector", "group": "invalid", "input": {"mount": "src/components/SectorPicker.vue", "props": {"modelValue": 9}, "steps": [["click", ".next"], ["emitted", "update:modelValue"]]}},
+    {"name": "Before the first sector", "group": "invalid", "input": {"mount": "src/components/RescueBase.vue", "steps": [["click", ".prev"], ["text", ".sector-now"]]}},
+    {"name": "Firing twice", "group": "invalid", "note": "the Fire button is disabled while the flare is up", "input": {"mount": "src/components/RescueBase.vue", "steps": [["click", ".scout:nth-child(1) .fire"], ["click", ".scout:nth-child(1) .fire"], ["text", ".alert"], ["count", ".log li"]]}}
+  ]
+}

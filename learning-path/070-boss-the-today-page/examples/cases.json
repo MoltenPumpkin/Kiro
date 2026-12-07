@@ -1,0 +1,878 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "Today's cards",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              },
+              {
+                "name": "Stretch",
+                "kind": "boolean",
+                "aggregate": "last"
+              },
+              {
+                "name": "Weight",
+                "kind": "number",
+                "aggregate": "last"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": 2,
+              "entries": 2
+            }
+          },
+          "GET /api/day?metric=Stretch&date=2026-12-07": {
+            "json": {
+              "value": null,
+              "entries": 0
+            }
+          },
+          "GET /api/day?metric=Weight&date=2026-12-07": {
+            "json": {
+              "value": 80.5,
+              "entries": 1
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "text",
+            ".date-title"
+          ],
+          [
+            "texts",
+            ".card .name"
+          ],
+          [
+            "text",
+            ".card.count .value"
+          ],
+          [
+            "text",
+            ".card.boolean .mark"
+          ],
+          [
+            "value",
+            ".card.number .number-input"
+          ],
+          [
+            "attr",
+            ".next-day",
+            "disabled"
+          ],
+          [
+            "count",
+            ".today-link"
+          ],
+          [
+            "count",
+            ".message"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Water&date=2026-12-07",
+            "GET /api/day?metric=Stretch&date=2026-12-07",
+            "GET /api/day?metric=Weight&date=2026-12-07"
+          ],
+          "Monday 7 December 2026",
+          [
+            "Water",
+            "Stretch",
+            "Weight"
+          ],
+          "2",
+          "Mark done",
+          "80.5",
+          "",
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "One more glass",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": 2,
+              "entries": 2
+            }
+          },
+          "POST /api/log": {
+            "json": {
+              "value": 3,
+              "entries": 3
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "click",
+            ".plus"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "text",
+            ".value"
+          ],
+          [
+            "click",
+            ".minus"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Water&date=2026-12-07"
+          ],
+          [
+            "POST /api/log {\"metric\":\"Water\",\"date\":\"2026-12-07\",\"mode\":\"add\",\"value\":1}"
+          ],
+          "3",
+          [
+            "POST /api/log {\"metric\":\"Water\",\"date\":\"2026-12-07\",\"mode\":\"add\",\"value\":-1}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Mark done",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Stretch",
+                "kind": "boolean",
+                "aggregate": "last"
+              }
+            ]
+          },
+          "GET /api/day?metric=Stretch&date=2026-12-07": {
+            "json": {
+              "value": null,
+              "entries": 0
+            }
+          },
+          "POST /api/log": {
+            "json": {
+              "value": 1,
+              "entries": 1
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "click",
+            ".mark"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "text",
+            ".mark"
+          ],
+          [
+            "classes",
+            ".card"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Stretch&date=2026-12-07"
+          ],
+          [
+            "POST /api/log {\"metric\":\"Stretch\",\"date\":\"2026-12-07\",\"mode\":\"set\",\"value\":1}"
+          ],
+          "Done",
+          [
+            "boolean",
+            "card",
+            "done"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Typing a number",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Weight",
+                "kind": "number",
+                "aggregate": "last"
+              }
+            ]
+          },
+          "GET /api/day?metric=Weight&date=2026-12-07": {
+            "json": {
+              "value": null,
+              "entries": 0
+            }
+          },
+          "POST /api/log": {
+            "json": {
+              "value": 79.9,
+              "entries": 1
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "fill",
+            ".number-input",
+            "79.9"
+          ],
+          [
+            "press",
+            ".number-input",
+            "Enter"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "value",
+            ".number-input"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Weight&date=2026-12-07"
+          ],
+          [
+            "POST /api/log {\"metric\":\"Weight\",\"date\":\"2026-12-07\",\"mode\":\"set\",\"value\":79.9}"
+          ],
+          "79.9"
+        ]
+      }
+    },
+    {
+      "name": "The day before",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": 2,
+              "entries": 2
+            }
+          },
+          "GET /api/day?metric=Water&date=2026-12-06": {
+            "json": {
+              "value": 7,
+              "entries": 5
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "click",
+            ".prev-day"
+          ],
+          [
+            "route"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "text",
+            ".date-title"
+          ],
+          [
+            "text",
+            ".value"
+          ],
+          [
+            "attr",
+            ".next-day",
+            "disabled"
+          ],
+          [
+            "text",
+            ".today-link"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Water&date=2026-12-07"
+          ],
+          "/day/2026-12-06",
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Water&date=2026-12-06"
+          ],
+          "Sunday 6 December 2026",
+          "7",
+          null,
+          "Back to today"
+        ]
+      }
+    },
+    {
+      "name": "The day popup",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              },
+              {
+                "name": "Stretch",
+                "kind": "boolean",
+                "aggregate": "last"
+              },
+              {
+                "name": "Weight",
+                "kind": "number",
+                "aggregate": "last"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": 2,
+              "entries": 2
+            }
+          },
+          "GET /api/day?metric=Stretch&date=2026-12-07": {
+            "json": {
+              "value": 1,
+              "entries": 1
+            }
+          },
+          "GET /api/day?metric=Weight&date=2026-12-07": {
+            "json": {
+              "value": null,
+              "entries": 0
+            }
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".date-title"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ],
+          [
+            "texts",
+            ".summary li"
+          ],
+          [
+            "press",
+            "body",
+            "Escape"
+          ],
+          [
+            "count",
+            ".modal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Monday 7 December 2026",
+          [
+            "Water: 2 (2 entries)",
+            "Stretch: Yes (1 entries)",
+            "Weight: – (0 entries)"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "Back to today",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/day/2026-12-01",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-01": {
+            "json": {
+              "value": null,
+              "entries": 0
+            }
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": 2,
+              "entries": 2
+            }
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".date-title"
+          ],
+          [
+            "text",
+            ".value"
+          ],
+          [
+            "attr",
+            ".minus",
+            "disabled"
+          ],
+          [
+            "click",
+            ".today-link"
+          ],
+          [
+            "route"
+          ],
+          [
+            "text",
+            ".date-title"
+          ],
+          [
+            "text",
+            ".value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Tuesday 1 December 2026",
+          "0",
+          "",
+          "/",
+          "Monday 7 December 2026",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "Across a month",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/day/2026-12-01",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": []
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".prev-day"
+          ],
+          [
+            "route"
+          ],
+          [
+            "text",
+            ".date-title"
+          ],
+          [
+            "click",
+            ".next-day"
+          ],
+          [
+            "click",
+            ".next-day"
+          ],
+          [
+            "route"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "/day/2026-11-30",
+          "Monday 30 November 2026",
+          "/day/2026-12-02"
+        ]
+      }
+    },
+    {
+      "name": "A name that needs encoding",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Tea & Coffee",
+                "kind": "count",
+                "aggregate": "sum"
+              }
+            ]
+          },
+          "GET /api/day?metric=Tea%20%26%20Coffee&date=2026-12-07": {
+            "json": {
+              "value": 4,
+              "entries": 4
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "text",
+            ".value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Tea%20%26%20Coffee&date=2026-12-07"
+          ],
+          "4"
+        ]
+      }
+    },
+    {
+      "name": "No metrics yet",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": []
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".message"
+          ],
+          [
+            "count",
+            ".card"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "No metrics yet.",
+          0
+        ]
+      }
+    },
+    {
+      "name": "Not a real day",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/day/2026-02-30",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {},
+        "steps": [
+          [
+            "text",
+            ".message"
+          ],
+          [
+            "count",
+            ".card"
+          ],
+          [
+            "count",
+            ".prev-day"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "That's not a day you can log: 2026-02-30",
+          0,
+          0,
+          []
+        ]
+      }
+    },
+    {
+      "name": "A day in the future",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/day/2026-12-25",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {},
+        "steps": [
+          [
+            "text",
+            ".message"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "go",
+            "/somewhere/else"
+          ],
+          [
+            "route"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "That's not a day you can log: 2026-12-25",
+          [],
+          "/"
+        ]
+      }
+    },
+    {
+      "name": "Words in a number box",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Weight",
+                "kind": "number",
+                "aggregate": "last"
+              }
+            ]
+          },
+          "GET /api/day?metric=Weight&date=2026-12-07": {
+            "json": {
+              "value": 80.5,
+              "entries": 1
+            }
+          }
+        },
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "fill",
+            ".number-input",
+            "lots"
+          ],
+          [
+            "press",
+            ".number-input",
+            "Enter"
+          ],
+          [
+            "text",
+            ".card-error"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Weight&date=2026-12-07"
+          ],
+          "Type a number.",
+          []
+        ]
+      }
+    },
+    {
+      "name": "When the server says no",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": 2,
+              "entries": 2
+            }
+          },
+          "POST /api/log": {
+            "status": 500,
+            "json": {
+              "error": "database is locked"
+            }
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".plus"
+          ],
+          [
+            "text",
+            ".message"
+          ],
+          [
+            "text",
+            ".value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "database is locked",
+          "2"
+        ]
+      }
+    }
+  ]
+}

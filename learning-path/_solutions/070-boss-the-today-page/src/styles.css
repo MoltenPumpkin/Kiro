@@ -1,0 +1,35 @@
+:root {
+  --bg: #15171c;
+  --panel: #20232b;
+  --text: #e8e9ee;
+  --muted: #9aa0ad;
+  --accent: #338ced;
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a { color: var(--accent); }
+
+button, input {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid #3a3f4b;
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+}
+
+button:disabled { opacity: 0.4; }
+
+.top { display: flex; justify-content: space-between; align-items: baseline; }
+
+.message { color: var(--muted); }

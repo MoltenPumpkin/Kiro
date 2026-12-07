@@ -1,0 +1,486 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "A clear winner",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 7,
+              "energy": 3
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 9,
+              "energy": 2
+            },
+            {
+              "name": "Cy",
+              "color": "#00b894",
+              "score": 4,
+              "energy": 5
+            }
+          ]
+        },
+        "steps": [
+          [
+            "texts",
+            ".tile .name"
+          ],
+          [
+            "texts",
+            ".spotlight .name"
+          ],
+          [
+            "count",
+            ".star"
+          ],
+          [
+            "text",
+            ".leader"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Ana",
+            "Bo",
+            "Cy"
+          ],
+          [
+            "Bo"
+          ],
+          1,
+          "Top dancer: Bo (9)"
+        ]
+      }
+    },
+    {
+      "name": "Tile colours",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 7,
+              "energy": 3
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 9,
+              "energy": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "style",
+            ".tile",
+            "background"
+          ],
+          [
+            "texts",
+            ".tile .score"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "rgb(232, 67, 147)",
+          [
+            "7",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Resting dancers",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 7,
+              "energy": 0
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 2,
+              "energy": 2
+            },
+            {
+              "name": "Cy",
+              "color": "#00b894",
+              "score": 4,
+              "energy": 0
+            }
+          ]
+        },
+        "steps": [
+          [
+            "texts",
+            ".resting .name"
+          ],
+          [
+            "classes",
+            ".tile"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Ana",
+            "Cy"
+          ],
+          [
+            "resting",
+            "spotlight",
+            "tile"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The star sits in the spotlight",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 7,
+              "energy": 3
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 2,
+              "energy": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "text",
+            ".spotlight .star"
+          ],
+          [
+            "text",
+            ".spotlight"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "★",
+          "★Ana7"
+        ]
+      }
+    },
+    {
+      "name": "The spotlight moves",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 7,
+              "energy": 3
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 2,
+              "energy": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "texts",
+            ".spotlight .name"
+          ],
+          [
+            "props",
+            {
+              "dancers": [
+                {
+                  "name": "Ana",
+                  "color": "#e84393",
+                  "score": 7,
+                  "energy": 3
+                },
+                {
+                  "name": "Bo",
+                  "color": "#0984e3",
+                  "score": 12,
+                  "energy": 2
+                }
+              ]
+            }
+          ],
+          [
+            "texts",
+            ".spotlight .name"
+          ],
+          [
+            "text",
+            ".leader"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Ana"
+          ],
+          [
+            "Bo"
+          ],
+          "Top dancer: Bo (12)"
+        ]
+      }
+    },
+    {
+      "name": "A tie",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 9,
+              "energy": 3
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 9,
+              "energy": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "texts",
+            ".spotlight .name"
+          ],
+          [
+            "count",
+            ".star"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Ana"
+          ],
+          1
+        ]
+      }
+    },
+    {
+      "name": "Everyone on zero",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 0,
+              "energy": 3
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": 0,
+              "energy": 2
+            }
+          ]
+        },
+        "steps": [
+          [
+            "count",
+            ".spotlight"
+          ],
+          [
+            "count",
+            ".star"
+          ],
+          [
+            "text",
+            ".leader"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          0,
+          "Nobody's dancing yet."
+        ]
+      }
+    },
+    {
+      "name": "An empty floor",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": []
+        },
+        "steps": [
+          [
+            "count",
+            ".tile"
+          ],
+          [
+            "text",
+            ".empty"
+          ],
+          [
+            "count",
+            ".leader"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "The floor is empty.",
+          0
+        ]
+      }
+    },
+    {
+      "name": "A tired winner",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": 8,
+              "energy": 0
+            }
+          ]
+        },
+        "steps": [
+          [
+            "classes",
+            ".tile"
+          ],
+          [
+            "text",
+            ".leader"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "resting",
+            "spotlight",
+            "tile"
+          ],
+          "Top dancer: Ana (8)"
+        ]
+      }
+    },
+    {
+      "name": "Negative scores",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "props": {
+          "dancers": [
+            {
+              "name": "Ana",
+              "color": "#e84393",
+              "score": -3,
+              "energy": 1
+            },
+            {
+              "name": "Bo",
+              "color": "#0984e3",
+              "score": -1,
+              "energy": 1
+            }
+          ]
+        },
+        "steps": [
+          [
+            "count",
+            ".spotlight"
+          ],
+          [
+            "text",
+            ".leader"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "Nobody's dancing yet."
+        ]
+      }
+    },
+    {
+      "name": "No list at all",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/DanceFloor.vue",
+        "steps": [
+          [
+            "text",
+            ".empty"
+          ],
+          [
+            "count",
+            ".leader"
+          ],
+          [
+            "warnings"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "The floor is empty.",
+          0,
+          []
+        ]
+      }
+    }
+  ]
+}

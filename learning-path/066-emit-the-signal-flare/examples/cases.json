@@ -1,0 +1,406 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "A scout fires",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ScoutCard.vue",
+        "props": {
+          "scout": {
+            "name": "Ana",
+            "sector": 3
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".fire"
+          ],
+          [
+            "emitted",
+            "flare"
+          ],
+          [
+            "count",
+            ".cancel"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            [
+              {
+                "name": "Ana",
+                "sector": 3
+              }
+            ]
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "A scout cancels",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ScoutCard.vue",
+        "props": {
+          "scout": {
+            "name": "Ana",
+            "sector": 3
+          },
+          "active": true
+        },
+        "steps": [
+          [
+            "attr",
+            ".fire",
+            "disabled"
+          ],
+          [
+            "text",
+            ".cancel"
+          ],
+          [
+            "click",
+            ".cancel"
+          ],
+          [
+            "emitted",
+            "cancel"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "",
+          "Cancel flare",
+          [
+            [
+              "Ana"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The base sees a flare",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "click",
+            ".scout:nth-child(1) .fire"
+          ],
+          [
+            "text",
+            ".alert"
+          ],
+          [
+            "texts",
+            ".log li"
+          ],
+          [
+            "texts",
+            ".scout.active .name"
+          ],
+          [
+            "count",
+            ".cancel"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1 flare up",
+          [
+            "Ana fired a flare in sector 3"
+          ],
+          [
+            "Ana"
+          ],
+          1
+        ]
+      }
+    },
+    {
+      "name": "Two flares, one cancelled",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "click",
+            ".scout:nth-child(1) .fire"
+          ],
+          [
+            "click",
+            ".scout:nth-child(3) .fire"
+          ],
+          [
+            "text",
+            ".alert"
+          ],
+          [
+            "click",
+            ".scout:nth-child(1) .cancel"
+          ],
+          [
+            "text",
+            ".alert"
+          ],
+          [
+            "texts",
+            ".log li"
+          ],
+          [
+            "emitted",
+            "all-clear"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "2 flares up",
+          "1 flare up",
+          [
+            "Ana fired a flare in sector 3",
+            "Cy fired a flare in sector 8",
+            "Ana cancelled the flare"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "name": "All clear",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "click",
+            ".scout:nth-child(2) .fire"
+          ],
+          [
+            "click",
+            ".scout:nth-child(2) .cancel"
+          ],
+          [
+            "text",
+            ".alert"
+          ],
+          [
+            "texts",
+            ".log li"
+          ],
+          [
+            "emitted",
+            "all-clear"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "No flares up",
+          [
+            "Bo fired a flare in sector 5",
+            "Bo cancelled the flare"
+          ],
+          [
+            []
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Steering the search",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "text",
+            ".sector-now"
+          ],
+          [
+            "click",
+            ".next"
+          ],
+          [
+            "click",
+            ".next"
+          ],
+          [
+            "text",
+            ".sector-now"
+          ],
+          [
+            "text",
+            ".sector"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Searching sector 1",
+          "Searching sector 3",
+          "3"
+        ]
+      }
+    },
+    {
+      "name": "The picker on its own",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/SectorPicker.vue",
+        "props": {
+          "modelValue": 3
+        },
+        "steps": [
+          [
+            "text",
+            ".sector"
+          ],
+          [
+            "click",
+            ".next"
+          ],
+          [
+            "emitted",
+            "update:modelValue"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "3",
+          [
+            [
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A flare goes up again",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "click",
+            ".scout:nth-child(1) .fire"
+          ],
+          [
+            "click",
+            ".scout:nth-child(1) .cancel"
+          ],
+          [
+            "click",
+            ".scout:nth-child(1) .fire"
+          ],
+          [
+            "text",
+            ".alert"
+          ],
+          [
+            "emitted",
+            "all-clear"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1 flare up",
+          [
+            []
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Past the last sector",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/SectorPicker.vue",
+        "props": {
+          "modelValue": 9
+        },
+        "steps": [
+          [
+            "click",
+            ".next"
+          ],
+          [
+            "emitted",
+            "update:modelValue"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          []
+        ]
+      }
+    },
+    {
+      "name": "Before the first sector",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "click",
+            ".prev"
+          ],
+          [
+            "text",
+            ".sector-now"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Searching sector 1"
+        ]
+      }
+    },
+    {
+      "name": "Firing twice",
+      "group": "invalid",
+      "note": "the Fire button is disabled while the flare is up",
+      "input": {
+        "mount": "src/components/RescueBase.vue",
+        "steps": [
+          [
+            "click",
+            ".scout:nth-child(1) .fire"
+          ],
+          [
+            "click",
+            ".scout:nth-child(1) .fire"
+          ],
+          [
+            "text",
+            ".alert"
+          ],
+          [
+            "count",
+            ".log li"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1 flare up",
+          1
+        ]
+      }
+    }
+  ]
+}

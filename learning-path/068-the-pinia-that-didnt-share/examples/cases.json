@@ -1,0 +1,435 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "The page opens",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "text",
+            ".counter"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ],
+          [
+            "text",
+            ".remaining"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0 steps · 0%",
+          "0 steps today",
+          "0% of 10000",
+          "10000 to go",
+          []
+        ]
+      }
+    },
+    {
+      "name": "Adding steps",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "click",
+            ".add-1000"
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "text",
+            ".counter"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ],
+          [
+            "style",
+            ".meter-bar",
+            "width"
+          ],
+          [
+            "store",
+            "src/stores/steps.js",
+            "useStepsStore.steps"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1000 steps · 10%",
+          "1000 steps today",
+          "10% of 10000",
+          "10%",
+          1000
+        ]
+      }
+    },
+    {
+      "name": "Reaching the goal",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "click",
+            ".add-5000"
+          ],
+          [
+            "click",
+            ".add-5000"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ],
+          [
+            "text",
+            ".remaining"
+          ],
+          [
+            "text",
+            ".badge"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "100% of 10000",
+          "Goal reached!",
+          "10000 steps · 100%"
+        ]
+      }
+    },
+    {
+      "name": "Reset",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "click",
+            ".add-5000"
+          ],
+          [
+            "click",
+            ".reset"
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "text",
+            ".counter"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0 steps · 0%",
+          "0 steps today",
+          "0% of 10000"
+        ]
+      }
+    },
+    {
+      "name": "A new goal",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "fill",
+            "#goal",
+            "5000"
+          ],
+          [
+            "click",
+            ".set-goal"
+          ],
+          [
+            "click",
+            ".add-1000"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "text",
+            ".remaining"
+          ],
+          [
+            "store",
+            "src/stores/steps.js",
+            "useStepsStore.goal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "20% of 5000",
+          "1000 steps · 20%",
+          "4000 to go",
+          5000
+        ]
+      }
+    },
+    {
+      "name": "Changing the store directly",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "call",
+            "src/stores/steps.js",
+            "useStepsStore.add",
+            [
+              2500
+            ]
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "text",
+            ".counter"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "2500 steps · 25%",
+          "2500 steps today",
+          "25% of 10000"
+        ]
+      }
+    },
+    {
+      "name": "Going past the goal",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "click",
+            ".add-5000"
+          ],
+          [
+            "click",
+            ".add-5000"
+          ],
+          [
+            "click",
+            ".add-5000"
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ],
+          [
+            "text",
+            ".counter"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "15000 steps · 100%",
+          "100% of 10000",
+          "15000 steps today"
+        ]
+      }
+    },
+    {
+      "name": "The lowest goal",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "fill",
+            "#goal",
+            "1000"
+          ],
+          [
+            "click",
+            ".set-goal"
+          ],
+          [
+            "click",
+            ".add-1000"
+          ],
+          [
+            "text",
+            ".badge"
+          ],
+          [
+            "count",
+            ".goal-error"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1000 steps · 100%",
+          0
+        ]
+      }
+    },
+    {
+      "name": "A goal that's too small",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "fill",
+            "#goal",
+            "500"
+          ],
+          [
+            "click",
+            ".set-goal"
+          ],
+          [
+            "text",
+            ".goal-error"
+          ],
+          [
+            "text",
+            ".meter-text"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "A goal is a whole number of at least 1000 steps.",
+          "0% of 10000"
+        ]
+      }
+    },
+    {
+      "name": "A goal with a fraction",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "fill",
+            "#goal",
+            "2500.5"
+          ],
+          [
+            "click",
+            ".set-goal"
+          ],
+          [
+            "text",
+            ".goal-error"
+          ],
+          [
+            "store",
+            "src/stores/steps.js",
+            "useStepsStore.goal"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "A goal is a whole number of at least 1000 steps.",
+          10000
+        ]
+      }
+    },
+    {
+      "name": "Taking steps away",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "pinia": true,
+        "steps": [
+          [
+            "call",
+            "src/stores/steps.js",
+            "useStepsStore.add",
+            [
+              1000
+            ]
+          ],
+          [
+            "call",
+            "src/stores/steps.js",
+            "useStepsStore.add",
+            [
+              -500
+            ]
+          ],
+          [
+            "call",
+            "src/stores/steps.js",
+            "useStepsStore.add",
+            [
+              "300"
+            ]
+          ],
+          [
+            "text",
+            ".badge"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1000 steps · 10%"
+        ]
+      }
+    }
+  ]
+}

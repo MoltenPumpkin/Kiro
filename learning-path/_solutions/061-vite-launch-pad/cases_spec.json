@@ -1,0 +1,17 @@
+{
+  "title": "061 Vite Launch Pad",
+  "lang": "vue",
+  "intro": "Each case mounts your `src/App.vue` in a pretend browser with a fake clock: `tick 1000` moves time on by one second.",
+  "cases": [
+    {"name": "Ready on the pad", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["text", "h1"], ["text", ".count"], ["text", ".status"], ["attr", ".launch", "disabled"]]}},
+    {"name": "One second after launch", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".launch"], ["text", ".status"], ["attr", ".launch", "disabled"], ["tick", 1000], ["text", ".count"]]}},
+    {"name": "Three seconds after launch", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".launch"], ["tick", 3000], ["text", ".count"]]}},
+    {"name": "Liftoff", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".launch"], ["tick", 10000], ["text", ".count"], ["text", ".status"], ["attr", ".launch", "disabled"]]}},
+    {"name": "Abort", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".launch"], ["tick", 4000], ["click", ".abort"], ["text", ".count"], ["text", ".status"], ["tick", 5000], ["text", ".count"]]}},
+    {"name": "One countdown on the page", "group": "edge", "input": {"mount": "src/App.vue", "timers": true, "steps": [["count", ".count"], ["count", ".launch"], ["count", ".abort"]]}},
+    {"name": "Launching again after liftoff", "group": "edge", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".launch"], ["tick", 10000], ["click", ".launch"], ["text", ".count"], ["tick", 1000], ["text", ".count"]]}},
+    {"name": "Time stands still before launch", "group": "edge", "input": {"mount": "src/App.vue", "timers": true, "steps": [["tick", 5000], ["text", ".count"]]}},
+    {"name": "Abort before launch", "group": "invalid", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".abort"], ["text", ".count"], ["text", ".status"]]}},
+    {"name": "Clicking Launch twice", "group": "invalid", "note": "a disabled button ignores clicks, so the count doesn't speed up", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".launch"], ["click", ".launch"], ["tick", 2000], ["text", ".count"], ["warnings"]]}}
+  ]
+}
