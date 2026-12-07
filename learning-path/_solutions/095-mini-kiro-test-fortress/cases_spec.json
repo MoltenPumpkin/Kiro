@@ -1,0 +1,174 @@
+{
+ "title": "095 mini-Kiro Test Fortress",
+ "lang": "python",
+ "intro": "These checks don't test mini-Kiro: they test **your tests**. Each one works on a copy of `starter/`. The *edge* cases plant one bug in the copy and run your suites again: `{\"caught\": true}` means one of your tests failed, which is what you want. The *invalid* cases add a file with one mistake and lint it.",
+ "cases": [
+  {
+   "name": "Your Python tests",
+   "group": "normal",
+   "input": {
+    "call": "probe.suite",
+    "args": [
+     "python"
+    ]
+   },
+   "note": "`python3 -m unittest discover -s tests`: they pass, and there are at least 10."
+  },
+  {
+   "name": "Your Vitest tests",
+   "group": "normal",
+   "input": {
+    "call": "probe.suite",
+    "args": [
+     "vitest"
+    ]
+   },
+   "note": "`npm run test:mine`: they pass, and there are at least 12."
+  },
+  {
+   "name": "Your end-to-end tests",
+   "group": "normal",
+   "input": {
+    "call": "probe.suite",
+    "args": [
+     "e2e"
+    ]
+   },
+   "note": "`npm run build`, then `python3 -m unittest discover -s e2e`: they pass, and at least 2 really ran (skipped ones don't count)."
+  },
+  {
+   "name": "Lint is clean",
+   "group": "normal",
+   "input": {
+    "call": "probe.lint",
+    "args": []
+   }
+  },
+  {
+   "name": "The CI workflow",
+   "group": "normal",
+   "input": {
+    "call": "probe.workflow",
+    "args": []
+   }
+  },
+  {
+   "name": "Count sums become maximums",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "count sums become maximums"
+    ]
+   },
+   "note": "`day_value()` uses `MAX(value)` instead of `SUM(value)`. Your tests from 92 already catch this one."
+  },
+  {
+   "name": "The X-Kiro check is gone",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "the X-Kiro check is gone"
+    ]
+   },
+   "note": "The server stops asking changes for `X-Kiro: 1`."
+  },
+  {
+   "name": "Unknown metrics answer 400",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "unknown metrics answer 400"
+    ]
+   },
+   "note": "A metric that isn't there answers 400 instead of 404."
+  },
+  {
+   "name": "An empty count shows a dash",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "an empty count shows a dash"
+    ]
+   },
+   "note": "`shownValue(\"count\", null)` gives `–` instead of `0`."
+  },
+  {
+   "name": "Streaks need every other day",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "streaks need every other day"
+    ]
+   },
+   "note": "`yearStats()` only joins days two apart into a streak."
+  },
+  {
+   "name": "No rollback",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "no rollback"
+    ]
+   },
+   "note": "The day store keeps its guess when the server says no."
+  },
+  {
+   "name": "+1 adds 2",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "+1 adds 2"
+    ]
+   },
+   "note": "MetricCard's +1 button emits `log(\"add\", 2)`."
+  },
+  {
+   "name": "The page never loads",
+   "group": "edge",
+   "input": {
+    "call": "probe.mutant",
+    "args": [
+     "the page never loads"
+    ]
+   },
+   "note": "The server looks for `dist/index.htm`, so every page address is a 404. Only a test that loads the page in a browser notices."
+  },
+  {
+   "name": "Lint: an unused variable",
+   "group": "invalid",
+   "input": {
+    "call": "probe.lint_catches",
+    "args": [
+     "an unused variable"
+    ]
+   }
+  },
+  {
+   "name": "Lint: a typo in a name",
+   "group": "invalid",
+   "input": {
+    "call": "probe.lint_catches",
+    "args": [
+     "a typo in a name"
+    ]
+   }
+  },
+  {
+   "name": "Lint: a v-for without a key",
+   "group": "invalid",
+   "input": {
+    "call": "probe.lint_catches",
+    "args": [
+     "a v-for without a key"
+    ]
+   }
+  }
+ ]
+}

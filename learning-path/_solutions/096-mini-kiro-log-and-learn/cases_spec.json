@@ -1,0 +1,560 @@
+{
+ "title": "096 mini-Kiro Log and Learn",
+ "lang": "python",
+ "intro": "This is a refactor: these cases pass before you start, and must still pass when you finish. The API cases start `server.py` in an empty folder (changes carry `X-Kiro: 1`); the others open databases with your `db.connect()` (see `tests/probe.py`).",
+ "cases": [
+  {
+   "name": "Metrics and logging",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 7.5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Renaming and reordering",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Steps",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "PATCH",
+      "path": "/api/metrics/Water",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Glasses",
+       "color": "#123abc"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics/order",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "names": [
+        "Steps",
+        "Glasses"
+       ]
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A year",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-01-01",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-31",
+       "mode": "add",
+       "value": 3
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/year?metric=Water&year=2026",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A database from before migrations",
+   "group": "normal",
+   "input": {
+    "call": "probe.old_database",
+    "args": [
+     [
+      [
+       "day",
+       "2026-12-07"
+      ],
+      [
+       "list_metrics"
+      ]
+     ]
+    ]
+   },
+   "note": "Made the way 91's `set_up()` made it, with no `user_version`."
+  },
+  {
+   "name": "Changing a database from before",
+   "group": "edge",
+   "input": {
+    "call": "probe.old_database",
+    "args": [
+     [
+      [
+       "log",
+       "Water",
+       "2026-12-07",
+       "add",
+       1
+      ],
+      [
+       "create_metric",
+       "Reading",
+       "number"
+      ],
+      [
+       "update_metric",
+       "Sleep",
+       {
+        "name": "Rest"
+       }
+      ],
+      [
+       "day",
+       "2026-12-07"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Opening a database again and again",
+   "group": "edge",
+   "input": {
+    "call": "probe.new_database",
+    "args": [
+     [
+      [
+       "create_metric",
+       "Water"
+      ],
+      [
+       "log",
+       "Water",
+       "2026-12-07",
+       "add",
+       1
+      ],
+      [
+       "log",
+       "Water",
+       "2026-12-07",
+       "add",
+       1
+      ],
+      [
+       "list_metrics"
+      ],
+      [
+       "day",
+       "2026-12-07"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Deleting and clearing",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 6
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": null
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "DELETE",
+      "path": "/api/metrics/Water",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Bad input",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Mood",
+       "kind": "colour"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-02-30",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/year?metric=Water&year=nineteen",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Not allowed",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "DELETE",
+      "path": "/api/day",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Things that aren't there",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "path": "/api/nothing",
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/year?metric=Nope&year=2026",
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "PATCH",
+      "path": "/api/metrics/Nope",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "color": "#000000"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # 094 · mini-Kiro Insights Bug Hunt
 
-**Unit 10: Rebuild mini-Kiro, then level it up** · Assignment 94 of 100 · Type: **Debug** · Time: about 90 minutes
+**Unit 10: Rebuild mini-Kiro, then level it up** · Assignment 94 of 100 · Type: **Debug** · Time: about 110 minutes
 
 ## Mission
 

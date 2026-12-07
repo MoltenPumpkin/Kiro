@@ -1,6 +1,6 @@
 # 093 · mini-Kiro Today
 
-**Unit 10: Rebuild mini-Kiro, then level it up** · Assignment 93 of 100 · Type: **Extend** · Time: about 110 minutes
+**Unit 10: Rebuild mini-Kiro, then level it up** · Assignment 93 of 100 · Type: **Extend** · Time: about 120 minutes
 
 ## Mission
 
