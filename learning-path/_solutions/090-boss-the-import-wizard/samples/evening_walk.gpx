@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Kiro learning path" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>Evening walk</name>
+    <type>Walk</type>
+    <trkseg>
+      <trkpt lat="51.5000" lon="-0.1200"><ele>10.0</ele><time>2026-12-05T17:30:00Z</time></trkpt>
+      <trkpt lat="51.5045" lon="-0.1200"><ele>14.0</ele><time>2026-12-05T17:36:30Z</time></trkpt>
+      <trkpt lat="51.5090" lon="-0.1200"><ele>12.0</ele><time>2026-12-05T17:43:10Z</time></trkpt>
+      <trkpt lat="51.5090" lon="-0.1128"><ele>15.0</ele><time>2026-12-05T17:50:45Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

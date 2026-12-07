@@ -21,7 +21,7 @@
 | 6 Browser foundations | 51–60 | yes | yes | yes |
 | 7 Vue 3 with the full toolchain | 61–70 | yes | yes | yes |
 | 8 Visualization and UX | 71–80 | yes | yes | yes |
-| 9 Imports, integrations, ops | 81–90 | – | – | – |
+| 9 Imports, integrations, ops | 81–90 | yes | yes | yes |
 | 10 Rebuild mini-Kiro, level up | 91–100 | – | – | – |
 
 ## Decisions
@@ -176,4 +176,20 @@
   production build served by `server.py`, a year of real entries logged
   through the API, Chromium toggling the numbers, opening a day and
   checking the setting survived a reload.
+- **Fakes instead of the outside world (unit 9).** Nothing in the checks
+  touches the internet, the real `/proc` or your own programs: 083 builds
+  zip files in memory, 085 starts its fake API on a free port, 086 uses a
+  fake Lockbox token service, 087 builds a scripted git repository (with
+  your global git settings switched off, so they can't change the
+  results), and 088 builds a fake `/proc` and passes a fake `kill`. Each
+  lives in `tests/probe.py`, and the handouts explain why the code takes
+  things like `proc_root` and `kill` as arguments.
+- **Binary uploads in HTTP cases.** The Python harness's `http` requests
+  can send `{"zip": {name: text}}`, a ZIP built on the fly (090).
+- **090's page is given.** The import wizard page is plain HTML and
+  JavaScript (no build) so the boss stays about the server; it was run
+  once in Chromium: preview, map, import, re-import (0 added, 4 updated),
+  remembered choices, and a GPX file.
+- **087's branches.** `git branch --format` doesn't understand `%x1f`, so
+  the solution and a hint use `%(HEAD) %(refname:short)`.
 

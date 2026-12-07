@@ -1,0 +1,354 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The whole history",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "commits"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            {
+              "subject": "Fix the streak count",
+              "author": "Sam",
+              "date": "2026-12-04"
+            },
+            {
+              "subject": "Add a water metric",
+              "author": "Sam",
+              "date": "2026-12-02"
+            },
+            {
+              "subject": "Start the tracker",
+              "author": "Sam",
+              "date": "2026-12-01"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The two newest",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "commits",
+              2
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            {
+              "subject": "Fix the streak count",
+              "author": "Sam",
+              "date": "2026-12-04"
+            },
+            {
+              "subject": "Add a water metric",
+              "author": "Sam",
+              "date": "2026-12-02"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "What the last commit changed",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "changed_files"
+            ],
+            [
+              "changed_files",
+              "HEAD~1"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            [
+              "D",
+              "README.md"
+            ],
+            [
+              "M",
+              "tracker.py"
+            ]
+          ],
+          [
+            [
+              "A",
+              "metrics.json"
+            ],
+            [
+              "M",
+              "tracker.py"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Back in time",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "file_at",
+              "HEAD~2",
+              "tracker.py"
+            ],
+            [
+              "file_at",
+              "HEAD",
+              "tracker.py"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "def streak(days):\n    return 0\n",
+          "def streak(days):\n    return longest_run(days)\n"
+        ]
+      }
+    },
+    {
+      "name": "Branches",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "branches"
+            ],
+            [
+              "commits",
+              1
+            ],
+            [
+              "file_at",
+              "dark-mode",
+              "style.css"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            {
+              "name": "dark-mode",
+              "current": false
+            },
+            {
+              "name": "main",
+              "current": true
+            }
+          ],
+          [
+            {
+              "subject": "Fix the streak count",
+              "author": "Sam",
+              "date": "2026-12-04"
+            }
+          ],
+          "body { background: black; }\n"
+        ]
+      }
+    },
+    {
+      "name": "Your .gitignore",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "ignored",
+              [
+                "kiro.db",
+                "data/my_data.db",
+                "__pycache__/store.cpython-312.pyc",
+                ".env",
+                "node_modules/vue/index.js",
+                "dist/index.html",
+                "server.py",
+                "notes.md"
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "kiro.db",
+            "data/my_data.db",
+            "__pycache__/store.cpython-312.pyc",
+            ".env",
+            "node_modules/vue/index.js",
+            "dist/index.html"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The very first commit",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "changed_files",
+              "HEAD~2"
+            ],
+            [
+              "commits",
+              0
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            [
+              "A",
+              ".gitignore"
+            ],
+            [
+              "A",
+              "README.md"
+            ],
+            [
+              "A",
+              "tracker.py"
+            ]
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "name": "Nothing ignored",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "ignored",
+              [
+                "server.py",
+                "web/app.js"
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          []
+        ]
+      }
+    },
+    {
+      "name": "A file that was deleted",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "file_at",
+              "HEAD~1",
+              "README.md"
+            ],
+            [
+              "file_at",
+              "HEAD",
+              "README.md"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "# Tracker\n",
+          {
+            "error": "GitError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Before the beginning",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "file_at",
+              "HEAD~9",
+              "tracker.py"
+            ],
+            [
+              "changed_files",
+              "no-such-branch"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "GitError"
+          },
+          {
+            "error": "GitError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Not a repository",
+      "group": "invalid",
+      "input": {
+        "call": "timemachine.commits",
+        "args": [
+          "/"
+        ]
+      },
+      "expected": {
+        "raises": "GitError"
+      }
+    }
+  ]
+}

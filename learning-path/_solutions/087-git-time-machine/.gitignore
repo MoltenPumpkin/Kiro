@@ -1,0 +1,6 @@
+# A mini-Kiro's .gitignore: what git should never pick up.
+*.db
+__pycache__/
+.env
+node_modules/
+dist/

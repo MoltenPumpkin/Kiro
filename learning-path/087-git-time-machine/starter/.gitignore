@@ -1,0 +1,2 @@
+# A mini-Kiro's .gitignore: what git should never pick up.
+# One pattern per line. TODO: databases, __pycache__/, .env, node_modules/, dist/

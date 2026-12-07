@@ -1,0 +1,519 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The approval link",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "authorize_url",
+              "http://localhost:8086/callback",
+              "s7Hq"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "address": "https://lockbox.example/oauth/authorize",
+            "parameters": {
+              "client_id": "kiro-123",
+              "redirect_uri": "http://localhost:8086/callback",
+              "response_type": "code",
+              "scope": "activity:read",
+              "state": "s7Hq"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Connecting",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "tokens"
+            ],
+            [
+              "calls"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          {
+            "access_token": "A1",
+            "refresh_token": "R1",
+            "expires_in": 21600
+          },
+          [
+            [
+              "authorization_code",
+              [
+                "client_id",
+                "client_secret",
+                "code"
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A fresh token is used as it is",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "calls"
+            ],
+            [
+              "access_token",
+              3600
+            ],
+            [
+              "calls"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          [
+            [
+              "authorization_code",
+              [
+                "client_id",
+                "client_secret",
+                "code"
+              ]
+            ]
+          ],
+          "A1",
+          []
+        ]
+      }
+    },
+    {
+      "name": "Hours later",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "access_token",
+              30000
+            ],
+            [
+              "tokens"
+            ],
+            [
+              "calls"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          "A2",
+          {
+            "access_token": "A2",
+            "refresh_token": "R2",
+            "expires_in": 51600
+          },
+          [
+            [
+              "authorization_code",
+              [
+                "client_id",
+                "client_secret",
+                "code"
+              ]
+            ],
+            [
+              "refresh_token",
+              [
+                "client_id",
+                "client_secret",
+                "refresh_token"
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The settings page",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "status"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          {
+            "configured": true,
+            "connected": true,
+            "client_id": "kiro-123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A return address with a query",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "authorize_url",
+              "http://localhost:8086/callback?from=import",
+              "a b&c"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "address": "https://lockbox.example/oauth/authorize",
+            "parameters": {
+              "client_id": "kiro-123",
+              "redirect_uri": "http://localhost:8086/callback?from=import",
+              "response_type": "code",
+              "scope": "activity:read",
+              "state": "a b&c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Just before it expires",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "access_token",
+              21570
+            ],
+            [
+              "tokens"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          "A2",
+          {
+            "access_token": "A2",
+            "refresh_token": "R2",
+            "expires_in": 43170
+          }
+        ]
+      }
+    },
+    {
+      "name": "Just after it expired",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "access_token",
+              21630
+            ],
+            [
+              "tokens"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          "A2",
+          {
+            "access_token": "A2",
+            "refresh_token": "R2",
+            "expires_in": 43230
+          }
+        ]
+      }
+    },
+    {
+      "name": "Connected, then refreshed twice",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "access_token",
+              30000
+            ],
+            [
+              "access_token",
+              60000
+            ],
+            [
+              "tokens"
+            ],
+            [
+              "status"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "connected",
+          "A2",
+          "A3",
+          {
+            "access_token": "A3",
+            "refresh_token": "R3",
+            "expires_in": 81600
+          },
+          {
+            "configured": true,
+            "connected": true,
+            "client_id": "kiro-123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Someone else's login",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "attackers-code",
+              "evil",
+              "s7Hq"
+            ],
+            [
+              "status"
+            ],
+            [
+              "calls"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OAuthError",
+            "message": "This login didn't start here (the state doesn't match)."
+          },
+          {
+            "configured": true,
+            "connected": false,
+            "client_id": "kiro-123"
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "No state at all",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "good-code",
+              null,
+              "s7Hq"
+            ],
+            [
+              "calls"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OAuthError",
+            "message": "This login didn't start here (the state doesn't match)."
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "A code that doesn't work",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "finish_connect",
+              "bad-code",
+              "s7Hq",
+              "s7Hq"
+            ],
+            [
+              "status"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OAuthError",
+            "message": "Lockbox said 400: that code isn't valid"
+          },
+          {
+            "configured": true,
+            "connected": false,
+            "client_id": "kiro-123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Before connecting",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "access_token",
+              0
+            ],
+            [
+              "status"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OAuthError",
+            "message": "Not connected to Lockbox."
+          },
+          {
+            "configured": true,
+            "connected": false,
+            "client_id": "kiro-123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "No Client ID yet",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "authorize_url",
+              "http://localhost:8086/callback",
+              "s7Hq"
+            ],
+            [
+              "status"
+            ]
+          ],
+          {}
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OAuthError",
+            "message": "Add the Client ID and Secret first."
+          },
+          {
+            "configured": false,
+            "connected": false,
+            "client_id": ""
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -153,6 +153,8 @@ def describe_http(case):
             lines += ["", json.dumps(request["json"], ensure_ascii=False)]
         elif "body" in request:
             lines += ["", request["body"]]
+        elif "zip" in request:
+            lines += ["", "(a ZIP file holding: " + ", ".join(request["zip"]) + ")"]
         parts.append(f"Request {number}:\n\n{block(chr(10).join(lines), 'http')}")
         if "error" in answer:
             parts.append(f"Answer {number}: {answer['error']}\n")

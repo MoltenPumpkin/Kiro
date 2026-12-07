@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mini-Kiro import wizard</title>
+  <style>
+    body { margin: 2rem auto; max-width: 46rem; padding: 0 1rem; font-family: system-ui, sans-serif; background: #f6f1e7; color: #2b2620; }
+    section { background: #fff; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eee; }
+    button { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 8px; border: none; background: #338ced; color: #fff; cursor: pointer; }
+    input, select { font: inherit; }
+    .error { color: #b00020; }
+    .saved { color: #2e7d32; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Import</h1>
+
+  <section>
+    <h2>1. Choose a file</h2>
+    <p>A Strava export (activities.csv, or the whole ZIP) or a GPX file.</p>
+    <input id="file" type="file" accept=".csv,.gpx,.zip">
+    <button id="preview">Preview</button>
+    <p id="preview-message" role="status"></p>
+  </section>
+
+  <section id="mapping-step" hidden>
+    <h2>2. Choose where each kind goes</h2>
+    <p id="summary"></p>
+    <table>
+      <thead><tr><th>Type</th><th>Workouts</th><th>Dates</th><th>Metric (blank: skip)</th><th>Value</th></tr></thead>
+      <tbody id="types"></tbody>
+    </table>
+    <p><label><input id="remember" type="checkbox" checked> Remember these choices</label></p>
+    <button id="commit">Import</button>
+    <p id="commit-message" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Imported so far</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Metric</th><th>Value</th><th>From</th></tr></thead>
+      <tbody id="entries"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const FIELDS = { count: "1 per workout", distance_km: "distance (km)", minutes: "time (minutes)" };
+    let preview = null;
+
+    async function call(url, options) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+      return data;
+    }
+
+    function cell(text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      return td;
+    }
+
+    async function showEntries() {
+      const rows = await call("/api/entries");
+      $("entries").replaceChildren(...rows.map((row) => {
+        const tr = document.createElement("tr");
+        tr.append(cell(row.date), cell(row.metric), cell(row.value), cell(row.source));
+        return tr;
+      }));
+    }
+
+    $("preview").addEventListener("click", async () => {
+      const file = $("file").files[0];
+      $("preview-message").textContent = "";
+      $("preview-message").className = "";
+      if (!file) {
+        $("preview-message").textContent = "Choose a file first.";
+        return;
+      }
+      try {
+        preview = await call("/api/import/preview", {
+          method: "POST", body: file, headers: { "X-Filename": file.name },
+        });
+      } catch (error) {
+        $("preview-message").textContent = error.message;
+        $("preview-message").className = "error";
+        $("mapping-step").hidden = true;
+        return;
+      }
+      $("summary").textContent = `${preview.count} workout${preview.count === 1 ? "" : "s"} from ${preview.source} in ${preview.filename}.`;
+      $("types").replaceChildren(...preview.types.map((type) => {
+        const tr = document.createElement("tr");
+        const metric = document.createElement("input");
+        metric.value = type.mapping?.metric ?? "";
+        metric.dataset.type = type.type;
+        metric.className = "metric";
+        metric.setAttribute("aria-label", `Metric for ${type.type}`);
+        const field = document.createElement("select");
+        field.className = "field";
+        field.setAttribute("aria-label", `Value for ${type.type}`);
+        for (const [value, label] of Object.entries(FIELDS)) field.add(new Option(label, value));
+        field.value = type.mapping?.field ?? "count";
+        const metricCell = document.createElement("td");
+        metricCell.append(metric);
+        if (type.saved) metricCell.append(Object.assign(document.createElement("span"), { className: "saved", textContent: " (remembered)" }));
+        const fieldCell = document.createElement("td");
+        fieldCell.append(field);
+        tr.append(cell(type.type), cell(type.count), cell(`${type.first} to ${type.last}`), metricCell, fieldCell);
+        return tr;
+      }));
+      $("mapping-step").hidden = false;
+      $("commit-message").textContent = "";
+    });
+
+    $("commit").addEventListener("click", async () => {
+      const mapping = {};
+      for (const row of $("types").rows) {
+        const metric = row.querySelector(".metric");
+        const name = metric.value.trim();
+        mapping[metric.dataset.type] = name ? { metric: name, field: row.querySelector(".field").value } : { metric: null };
+      }
+      try {
+        const counts = await call("/api/import/commit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: preview.source, activities: preview.activities, mapping, remember: $("remember").checked }),
+        });
+        $("commit-message").textContent = `Added ${counts.added}, updated ${counts.updated}, skipped ${counts.skipped}.`;
+        $("commit-message").className = "";
+        await showEntries();
+      } catch (error) {
+        $("commit-message").textContent = error.message;
+        $("commit-message").className = "error";
+      }
+    });
+
+    showEntries();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "title": "089 The Space in the Path",
+  "intro": "Most cases call `exec_words(folder)` from `service.py`: it builds the unit with `unit_text()` and splits its `ExecStart=` line the way systemd would (with the given `split_exec()`), so you see the exact words systemd would run. Python is `/usr/bin/python3` and the port 8089 unless a case says otherwise.",
+  "cases": [
+    {"name": "A plain folder", "group": "normal", "input": {"call": "service.exec_words", "args": ["/home/sam/minikiro"]}},
+    {"name": "A folder with spaces", "group": "normal", "input": {"call": "service.exec_words", "args": ["/home/sam/my projects/minikiro", 8090]}},
+    {"name": "Kiro's own folder", "group": "normal", "input": {"call": "service.exec_words", "args": ["/home/sam/kiro + claude/Kiro"]}},
+    {"name": "Quoting a quote", "group": "normal", "input": {"call": "service.unit_quote", "args": ["say \"hi\""]}},
+    {"name": "The unit file", "group": "normal", "input": {"run": "service.py", "args": ["/home/sam/kiro + claude/Kiro", "8089"]}},
+    {"name": "Quotes in the folder name", "group": "edge", "input": {"call": "service.exec_words", "args": ["/home/sam/Sam's \"best\" projects"]}},
+    {"name": "A percent sign", "group": "edge", "input": {"call": "service.exec_words", "args": ["/home/sam/100% done"]}},
+    {"name": "A dollar sign", "group": "edge", "input": {"call": "service.exec_words", "args": ["/home/sam/$HOME/kiro"]}},
+    {"name": "A backslash", "group": "edge", "input": {"call": "service.exec_words", "args": ["/home/sam/back\\slash", 8089, "/opt/python 3/bin/python3"]}},
+    {"name": "The working directory", "group": "edge", "input": {"call": "service.working_directory", "args": ["/home/sam/100% done"]}},
+    {"name": "Quoting a percent", "group": "invalid", "input": {"call": "service.split_exec", "args": ["\"/home/sam/50% off\""]}},
+    {"name": "A quote never closed", "group": "invalid", "input": {"call": "service.split_exec", "args": ["\"/home/sam/oops"]}}
+  ]
+}

@@ -1,0 +1,512 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Who's on 8080",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234"
+              ]
+            }
+          },
+          [
+            "report"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": [
+            {
+              "address": "127.0.0.1",
+              "port": 8080,
+              "inode": "51234",
+              "pid": 4242,
+              "name": "python3"
+            }
+          ],
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "Socket owners",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ],
+            [
+              "0.0.0.0",
+              5173,
+              "0A",
+              "60001"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234"
+              ]
+            },
+            "777": {
+              "name": "node",
+              "sockets": [
+                "60001",
+                "60002"
+              ]
+            }
+          },
+          [
+            "owners"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": {
+            "51234": 4242,
+            "60001": 777,
+            "60002": 777
+          },
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "A program's name",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [],
+          {
+            "777": {
+              "name": "node"
+            }
+          },
+          [
+            "program_name",
+            777
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "node",
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "Stopping it",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234"
+              ]
+            }
+          },
+          [
+            "stop",
+            8080
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "Asked python3 (pid 4242) to stop.",
+          "kill": [
+            [
+              4242,
+              "SIGTERM"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "A few servers",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "0.0.0.0",
+              5173,
+              "0A",
+              "60001"
+            ],
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ],
+            [
+              "127.0.0.1",
+              8080,
+              "01",
+              "51300"
+            ],
+            [
+              "127.0.0.1",
+              22,
+              "0A",
+              "1"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234",
+                "51300"
+              ]
+            },
+            "777": {
+              "name": "node",
+              "sockets": [
+                "60001"
+              ]
+            }
+          },
+          [
+            "report"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": [
+            {
+              "address": "127.0.0.1",
+              "port": 22,
+              "inode": "1",
+              "pid": null,
+              "name": "?"
+            },
+            {
+              "address": "0.0.0.0",
+              "port": 5173,
+              "inode": "60001",
+              "pid": 777,
+              "name": "node"
+            },
+            {
+              "address": "127.0.0.1",
+              "port": 8080,
+              "inode": "51234",
+              "pid": 4242,
+              "name": "python3"
+            }
+          ],
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "Another user's program",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "0.0.0.0",
+              5432,
+              "0A",
+              "999"
+            ]
+          ],
+          {
+            "88": {
+              "name": "postgres",
+              "sockets": [
+                "999"
+              ],
+              "hidden": true
+            }
+          },
+          [
+            "report"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": [
+            {
+              "address": "0.0.0.0",
+              "port": 5432,
+              "inode": "999",
+              "pid": null,
+              "name": "?"
+            }
+          ],
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "One program, two addresses",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8088,
+              "0A",
+              "11"
+            ],
+            [
+              "192.168.1.5",
+              8088,
+              "0A",
+              "12"
+            ]
+          ],
+          {
+            "500": {
+              "name": "python3",
+              "sockets": [
+                "11",
+                "12"
+              ]
+            }
+          },
+          [
+            "stop",
+            8088
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "Asked python3 (pid 500) to stop.",
+          "kill": [
+            [
+              500,
+              "SIGTERM"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "It had already stopped",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234"
+              ]
+            }
+          },
+          [
+            "stop",
+            8080
+          ],
+          {
+            "4242": "gone"
+          }
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "python3 (pid 4242) had already stopped.",
+          "kill": [
+            [
+              4242,
+              "SIGTERM"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Nothing there",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234"
+              ]
+            }
+          },
+          [
+            "stop",
+            9999
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "Nothing is listening on port 9999. It's free.",
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "Can't see the owner",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "0.0.0.0",
+              5432,
+              "0A",
+              "999"
+            ]
+          ],
+          {
+            "88": {
+              "name": "postgres",
+              "sockets": [
+                "999"
+              ],
+              "hidden": true
+            }
+          },
+          [
+            "stop",
+            5432
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "Port 5432 belongs to a program you can't see. Try with sudo.",
+          "kill": []
+        }
+      }
+    },
+    {
+      "name": "Not allowed",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "127.0.0.1",
+              8080,
+              "0A",
+              "51234"
+            ]
+          ],
+          {
+            "4242": {
+              "name": "python3",
+              "sockets": [
+                "51234"
+              ]
+            }
+          },
+          [
+            "stop",
+            8080
+          ],
+          {
+            "4242": "denied"
+          }
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "Not allowed to stop python3 (pid 4242). Try with sudo.",
+          "kill": [
+            [
+              4242,
+              "SIGTERM"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "A process that's gone",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [],
+          {},
+          [
+            "program_name",
+            31337
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "result": "?",
+          "kill": []
+        }
+      }
+    }
+  ]
+}

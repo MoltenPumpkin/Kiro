@@ -1,0 +1,17 @@
+{
+  "title": "087 Git Time Machine",
+  "intro": "Each case calls `probe.play(steps)` from `tests/probe.py`. It builds a fresh repository with your `.gitignore` and four commits: Start the tracker (1 December), Add a water metric (2nd), Try a dark theme (3rd, on the `dark-mode` branch) and Fix the streak count (4th, on `main`), and ends on `main`. A step `[name, arg, ...]` calls `timemachine.name(repo, arg, ...)`.",
+  "cases": [
+    {"name": "The whole history", "group": "normal", "input": {"call": "probe.play", "args": [[["commits"]]]}},
+    {"name": "The two newest", "group": "normal", "input": {"call": "probe.play", "args": [[["commits", 2]]]}},
+    {"name": "What the last commit changed", "group": "normal", "input": {"call": "probe.play", "args": [[["changed_files"], ["changed_files", "HEAD~1"]]]}},
+    {"name": "Back in time", "group": "normal", "input": {"call": "probe.play", "args": [[["file_at", "HEAD~2", "tracker.py"], ["file_at", "HEAD", "tracker.py"]]]}},
+    {"name": "Branches", "group": "normal", "input": {"call": "probe.play", "args": [[["branches"], ["commits", 1], ["file_at", "dark-mode", "style.css"]]]}},
+    {"name": "Your .gitignore", "group": "normal", "input": {"call": "probe.play", "args": [[["ignored", ["kiro.db", "data/my_data.db", "__pycache__/store.cpython-312.pyc", ".env", "node_modules/vue/index.js", "dist/index.html", "server.py", "notes.md"]]]]}},
+    {"name": "The very first commit", "group": "edge", "input": {"call": "probe.play", "args": [[["changed_files", "HEAD~2"], ["commits", 0]]]}},
+    {"name": "Nothing ignored", "group": "edge", "input": {"call": "probe.play", "args": [[["ignored", ["server.py", "web/app.js"]]]]}},
+    {"name": "A file that was deleted", "group": "edge", "input": {"call": "probe.play", "args": [[["file_at", "HEAD~1", "README.md"], ["file_at", "HEAD", "README.md"]]]}},
+    {"name": "Before the beginning", "group": "invalid", "input": {"call": "probe.play", "args": [[["file_at", "HEAD~9", "tracker.py"], ["changed_files", "no-such-branch"]]]}},
+    {"name": "Not a repository", "group": "invalid", "input": {"call": "timemachine.commits", "args": ["/"]}}
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A plain folder",
+      "group": "normal",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/minikiro"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/usr/bin/python3",
+          "/home/sam/minikiro/server.py",
+          "--port",
+          "8089"
+        ]
+      }
+    },
+    {
+      "name": "A folder with spaces",
+      "group": "normal",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/my projects/minikiro",
+          8090
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/usr/bin/python3",
+          "/home/sam/my projects/minikiro/server.py",
+          "--port",
+          "8090"
+        ]
+      }
+    },
+    {
+      "name": "Kiro's own folder",
+      "group": "normal",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/kiro + claude/Kiro"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/usr/bin/python3",
+          "/home/sam/kiro + claude/Kiro/server.py",
+          "--port",
+          "8089"
+        ]
+      }
+    },
+    {
+      "name": "Quoting a quote",
+      "group": "normal",
+      "input": {
+        "call": "service.unit_quote",
+        "args": [
+          "say \"hi\""
+        ]
+      },
+      "expected": {
+        "returns": "\"say \\\"hi\\\"\""
+      }
+    },
+    {
+      "name": "The unit file",
+      "group": "normal",
+      "input": {
+        "run": "service.py",
+        "args": [
+          "/home/sam/kiro + claude/Kiro",
+          "8089"
+        ]
+      },
+      "expected": {
+        "stdout": "[Unit]\nDescription=mini-Kiro (http://localhost:8089)\nAfter=network.target\n\n[Service]\nType=simple\nWorkingDirectory=/home/sam/kiro + claude/Kiro\nExecStart=\"/usr/bin/python3\" \"/home/sam/kiro + claude/Kiro/server.py\" --port 8089\nEnvironment=PYTHONUNBUFFERED=1\nRestart=on-failure\nRestartSec=3\n\n[Install]\nWantedBy=default.target\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Quotes in the folder name",
+      "group": "edge",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/Sam's \"best\" projects"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/usr/bin/python3",
+          "/home/sam/Sam's \"best\" projects/server.py",
+          "--port",
+          "8089"
+        ]
+      }
+    },
+    {
+      "name": "A percent sign",
+      "group": "edge",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/100% done"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/usr/bin/python3",
+          "/home/sam/100% done/server.py",
+          "--port",
+          "8089"
+        ]
+      }
+    },
+    {
+      "name": "A dollar sign",
+      "group": "edge",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/$HOME/kiro"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/usr/bin/python3",
+          "/home/sam/$HOME/kiro/server.py",
+          "--port",
+          "8089"
+        ]
+      }
+    },
+    {
+      "name": "A backslash",
+      "group": "edge",
+      "input": {
+        "call": "service.exec_words",
+        "args": [
+          "/home/sam/back\\slash",
+          8089,
+          "/opt/python 3/bin/python3"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "/opt/python 3/bin/python3",
+          "/home/sam/back\\slash/server.py",
+          "--port",
+          "8089"
+        ]
+      }
+    },
+    {
+      "name": "The working directory",
+      "group": "edge",
+      "input": {
+        "call": "service.working_directory",
+        "args": [
+          "/home/sam/100% done"
+        ]
+      },
+      "expected": {
+        "returns": "/home/sam/100% done"
+      }
+    },
+    {
+      "name": "Quoting a percent",
+      "group": "invalid",
+      "input": {
+        "call": "service.split_exec",
+        "args": [
+          "\"/home/sam/50% off\""
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "A quote never closed",
+      "group": "invalid",
+      "input": {
+        "call": "service.split_exec",
+        "args": [
+          "\"/home/sam/oops"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    }
+  ]
+}

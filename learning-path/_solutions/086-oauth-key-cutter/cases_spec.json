@@ -1,0 +1,20 @@
+{
+  "title": "086 OAuth Key Cutter",
+  "intro": "Each case calls `probe.play(steps)` from `tests/probe.py`, which uses a fake Lockbox. It starts with the Client ID `kiro-123` and Secret `s3cret`, not yet connected. `authorize_url` shows the URL taken apart the way Lockbox reads it; `access_token N` asks for a token N seconds after connecting; tokens last 6 hours (21600 seconds); `calls` lists what Lockbox was asked: the grant type and the names of the fields sent.",
+  "cases": [
+    {"name": "The approval link", "group": "normal", "input": {"call": "probe.play", "args": [[["authorize_url", "http://localhost:8086/callback", "s7Hq"]]]}},
+    {"name": "Connecting", "group": "normal", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["tokens"], ["calls"]]]}},
+    {"name": "A fresh token is used as it is", "group": "normal", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["calls"], ["access_token", 3600], ["calls"]]]}},
+    {"name": "Hours later", "group": "normal", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["access_token", 30000], ["tokens"], ["calls"]]]}},
+    {"name": "The settings page", "group": "normal", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["status"]]]}},
+    {"name": "A return address with a query", "group": "edge", "input": {"call": "probe.play", "args": [[["authorize_url", "http://localhost:8086/callback?from=import", "a b&c"]]]}},
+    {"name": "Just before it expires", "group": "edge", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["access_token", 21570], ["tokens"]]]}},
+    {"name": "Just after it expired", "group": "edge", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["access_token", 21630], ["tokens"]]]}},
+    {"name": "Connected, then refreshed twice", "group": "edge", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", "s7Hq", "s7Hq"], ["access_token", 30000], ["access_token", 60000], ["tokens"], ["status"]]]}},
+    {"name": "Someone else's login", "group": "invalid", "input": {"call": "probe.play", "args": [[["finish_connect", "attackers-code", "evil", "s7Hq"], ["status"], ["calls"]]]}},
+    {"name": "No state at all", "group": "invalid", "input": {"call": "probe.play", "args": [[["finish_connect", "good-code", null, "s7Hq"], ["calls"]]]}},
+    {"name": "A code that doesn't work", "group": "invalid", "input": {"call": "probe.play", "args": [[["finish_connect", "bad-code", "s7Hq", "s7Hq"], ["status"]]]}},
+    {"name": "Before connecting", "group": "invalid", "input": {"call": "probe.play", "args": [[["access_token", 0], ["status"]]]}},
+    {"name": "No Client ID yet", "group": "invalid", "input": {"call": "probe.play", "args": [[["authorize_url", "http://localhost:8086/callback", "s7Hq"], ["status"]], {}]}}
+  ]
+}

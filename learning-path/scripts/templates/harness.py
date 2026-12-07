@@ -132,6 +132,14 @@ for request in spec["requests"]:
         headers.setdefault("Content-Type", "application/json")
     elif "body" in request:
         body = request["body"].encode()
+    elif "zip" in request:
+        # {"zip": {name: text}}: a ZIP file holding those files.
+        import io, zipfile
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, text in request["zip"].items():
+                archive.writestr(name, text)
+        body = buffer.getvalue()
     try:
         con.request(request.get("method", "GET"), request["path"], body=body, headers=headers)
         response = con.getresponse()
@@ -168,7 +176,8 @@ def http(spec):
       files     {name: text} written into the folder first
       requests  a list of requests, each with:
                   method ("GET" if missing), path, headers,
-                  json (a body sent as JSON) or body (a text body),
+                  json (a body sent as JSON), body (a text body) or
+                  zip ({name: text}: a ZIP file holding those files),
                   show (only keep these keys of the answer),
                   show_headers (also report these answer headers)
 

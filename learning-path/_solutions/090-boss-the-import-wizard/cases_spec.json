@@ -1,0 +1,651 @@
+{
+ "title": "090 Boss: The Import Wizard",
+ "intro": "Some cases call a function from `wizard.py`. The rest start `server.py` in an empty folder (a fresh `wizard.db`) and send it requests; a preview sends the file as the body with its name in `X-Filename`. The Strava file is `samples/strava_export.csv`: 3 runs (1, 4 and 6 December) and a ride (2 December). The usual mapping is runs to `running` in km and rides to `cycling` in minutes.",
+ "cases": [
+  {
+   "name": "Strava's date format",
+   "group": "normal",
+   "input": {
+    "call": "wizard.parse_date",
+    "args": [
+     "Dec 1, 2026, 7:02:11 AM"
+    ]
+   }
+  },
+  {
+   "name": "Rows from a Strava export",
+   "group": "normal",
+   "input": {
+    "call": "wizard.strava_activities",
+    "args": [
+     [
+      "Activity ID",
+      "Activity Date",
+      "Activity Name",
+      "Activity Type",
+      "Elapsed Time",
+      "Distance"
+     ],
+     [
+      [
+       "11804411",
+       "Dec 1, 2026, 7:02:11 AM",
+       "Morning Run",
+       "Run",
+       "1834",
+       "5.21"
+      ],
+      [
+       "11806730",
+       "2026-12-02 17:45:00",
+       "Commute home",
+       "Ride",
+       "2950",
+       "18.40"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A walk from a GPX file",
+   "group": "normal",
+   "input": {
+    "call": "wizard.gpx_activity",
+    "args": [
+     "evening_walk.gpx",
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Kiro learning path\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk>\n    <name>Evening walk</name>\n    <type>Walk</type>\n    <trkseg>\n      <trkpt lat=\"51.5000\" lon=\"-0.1200\"><ele>10.0</ele><time>2026-12-05T17:30:00Z</time></trkpt>\n      <trkpt lat=\"51.5045\" lon=\"-0.1200\"><ele>14.0</ele><time>2026-12-05T17:36:30Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1200\"><ele>12.0</ele><time>2026-12-05T17:43:10Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1128\"><ele>15.0</ele><time>2026-12-05T17:50:45Z</time></trkpt>\n    </trkseg>\n  </trk>\n</gpx>\n"
+    ]
+   }
+  },
+  {
+   "name": "Previewing a Strava export",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "activities.csv"
+      },
+      "body": "Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance\n11804411,\"Dec 1, 2026, 7:02:11 AM\",Morning Run,Run,1834,5.21\n11806730,\"Dec 2, 2026, 5:45:00 PM\",Commute home,Ride,2950,18.40\n11809112,\"Dec 4, 2026, 6:58:40 AM\",Hill repeats,Run,2702,7.93\n11812005,\"Dec 6, 2026, 9:15:03 AM\",Parkrun,Run,1342,5.00\n",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Importing twice",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "json": {
+       "source": "strava",
+       "activities": [
+        {
+         "external_id": "11804411",
+         "type": "Run",
+         "name": "Morning Run",
+         "date": "2026-12-01",
+         "distance_m": 5210,
+         "duration_s": 1834
+        },
+        {
+         "external_id": "11806730",
+         "type": "Ride",
+         "name": "Commute home",
+         "date": "2026-12-02",
+         "distance_m": 18400,
+         "duration_s": 2950
+        },
+        {
+         "external_id": "11809112",
+         "type": "Run",
+         "name": "Hill repeats",
+         "date": "2026-12-04",
+         "distance_m": 7930,
+         "duration_s": 2702
+        },
+        {
+         "external_id": "11812005",
+         "type": "Run",
+         "name": "Parkrun",
+         "date": "2026-12-06",
+         "distance_m": 5000,
+         "duration_s": 1342
+        }
+       ],
+       "mapping": {
+        "Run": {
+         "metric": "running",
+         "field": "distance_km"
+        },
+        "Ride": {
+         "metric": "cycling",
+         "field": "minutes"
+        }
+       },
+       "remember": false
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "json": {
+       "source": "strava",
+       "activities": [
+        {
+         "external_id": "11804411",
+         "type": "Run",
+         "name": "Morning Run",
+         "date": "2026-12-01",
+         "distance_m": 5210,
+         "duration_s": 1834
+        },
+        {
+         "external_id": "11806730",
+         "type": "Ride",
+         "name": "Commute home",
+         "date": "2026-12-02",
+         "distance_m": 18400,
+         "duration_s": 2950
+        },
+        {
+         "external_id": "11809112",
+         "type": "Run",
+         "name": "Hill repeats",
+         "date": "2026-12-04",
+         "distance_m": 7930,
+         "duration_s": 2702
+        },
+        {
+         "external_id": "11812005",
+         "type": "Run",
+         "name": "Parkrun",
+         "date": "2026-12-06",
+         "distance_m": 5000,
+         "duration_s": 1342
+        }
+       ],
+       "mapping": {
+        "Run": {
+         "metric": "running",
+         "field": "distance_km"
+        },
+        "Ride": {
+         "metric": "cycling",
+         "field": "minutes"
+        }
+       },
+       "remember": false
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/entries",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "Both commits send the 4 activities that the preview of `samples/strava_export.csv` returns."
+  },
+  {
+   "name": "A whole Strava ZIP",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "export_9001.zip"
+      },
+      "zip": {
+       "export_9001/activities.csv": "Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance\n11804411,\"Dec 1, 2026, 7:02:11 AM\",Morning Run,Run,1834,5.21\n11806730,\"Dec 2, 2026, 5:45:00 PM\",Commute home,Ride,2950,18.40\n11809112,\"Dec 4, 2026, 6:58:40 AM\",Hill repeats,Run,2702,7.93\n11812005,\"Dec 6, 2026, 9:15:03 AM\",Parkrun,Run,1342,5.00\n",
+       "export_9001/media/readme.txt": "photos go here"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "The ZIP holds `export_9001/activities.csv` (the sample Strava export) and `export_9001/media/readme.txt`."
+  },
+  {
+   "name": "Remembered choices",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "json": {
+       "source": "strava",
+       "activities": [
+        {
+         "external_id": "11804411",
+         "type": "Run",
+         "name": "Morning Run",
+         "date": "2026-12-01",
+         "distance_m": 5210,
+         "duration_s": 1834
+        },
+        {
+         "external_id": "11806730",
+         "type": "Ride",
+         "name": "Commute home",
+         "date": "2026-12-02",
+         "distance_m": 18400,
+         "duration_s": 2950
+        },
+        {
+         "external_id": "11809112",
+         "type": "Run",
+         "name": "Hill repeats",
+         "date": "2026-12-04",
+         "distance_m": 7930,
+         "duration_s": 2702
+        },
+        {
+         "external_id": "11812005",
+         "type": "Run",
+         "name": "Parkrun",
+         "date": "2026-12-06",
+         "distance_m": 5000,
+         "duration_s": 1342
+        }
+       ],
+       "mapping": {
+        "Run": {
+         "metric": "running",
+         "field": "distance_km"
+        },
+        "Ride": {
+         "metric": "cycling",
+         "field": "minutes"
+        }
+       },
+       "remember": true
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "activities.csv"
+      },
+      "body": "Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance\n11804411,\"Dec 1, 2026, 7:02:11 AM\",Morning Run,Run,1834,5.21\n11806730,\"Dec 2, 2026, 5:45:00 PM\",Commute home,Ride,2950,18.40\n11809112,\"Dec 4, 2026, 6:58:40 AM\",Hill repeats,Run,2702,7.93\n11812005,\"Dec 6, 2026, 9:15:03 AM\",Parkrun,Run,1342,5.00\n11815550,\"Dec 7, 2026, 7:30:00 AM\",Easy spin,Ride,1800,10.5\n",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "The commit sends the 4 sample activities with remember on; the preview is a later export with one more ride."
+  },
+  {
+   "name": "Numbers with commas",
+   "group": "edge",
+   "input": {
+    "call": "wizard.number",
+    "args": [
+     "1,234.5"
+    ]
+   }
+  },
+  {
+   "name": "A ZIP of GPX files, one broken",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "watch.zip"
+      },
+      "zip": {
+       "walks/evening.gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Kiro learning path\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk>\n    <name>Evening walk</name>\n    <type>Walk</type>\n    <trkseg>\n      <trkpt lat=\"51.5000\" lon=\"-0.1200\"><ele>10.0</ele><time>2026-12-05T17:30:00Z</time></trkpt>\n      <trkpt lat=\"51.5045\" lon=\"-0.1200\"><ele>14.0</ele><time>2026-12-05T17:36:30Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1200\"><ele>12.0</ele><time>2026-12-05T17:43:10Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1128\"><ele>15.0</ele><time>2026-12-05T17:50:45Z</time></trkpt>\n    </trkseg>\n  </trk>\n</gpx>\n",
+       "walks/lunch.gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Kiro learning path\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk>\n    <name>Lunch walk</name>\n    <type>Walk</type>\n    <trkseg>\n      <trkpt lat=\"51.5000\" lon=\"-0.1200\"><ele>10.0</ele><time>2026-12-06T12:30:00Z</time></trkpt>\n      <trkpt lat=\"51.5045\" lon=\"-0.1200\"><ele>14.0</ele><time>2026-12-06T12:36:30Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1200\"><ele>12.0</ele><time>2026-12-06T12:43:10Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1128\"><ele>15.0</ele><time>2026-12-06T12:50:45Z</time></trkpt>\n    </trkseg>\n  </trk>\n</gpx>\n",
+       "walks/broken.gpx": "<gpx><trk>",
+       "notes.txt": "hi"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "The ZIP holds two good GPX walks, a broken one and a text file."
+  },
+  {
+   "name": "A later export adds only what's new",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "json": {
+       "source": "strava",
+       "activities": [
+        {
+         "external_id": "11804411",
+         "type": "Run",
+         "name": "Morning Run",
+         "date": "2026-12-01",
+         "distance_m": 5210,
+         "duration_s": 1834
+        },
+        {
+         "external_id": "11806730",
+         "type": "Ride",
+         "name": "Commute home",
+         "date": "2026-12-02",
+         "distance_m": 18400,
+         "duration_s": 2950
+        },
+        {
+         "external_id": "11809112",
+         "type": "Run",
+         "name": "Hill repeats",
+         "date": "2026-12-04",
+         "distance_m": 7930,
+         "duration_s": 2702
+        },
+        {
+         "external_id": "11812005",
+         "type": "Run",
+         "name": "Parkrun",
+         "date": "2026-12-06",
+         "distance_m": 5000,
+         "duration_s": 1342
+        }
+       ],
+       "mapping": {
+        "Run": {
+         "metric": "running",
+         "field": "distance_km"
+        },
+        "Ride": {
+         "metric": "cycling",
+         "field": "minutes"
+        }
+       }
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "json": {
+       "source": "strava",
+       "activities": [
+        {
+         "external_id": "11804411",
+         "type": "Run",
+         "name": "Morning Run",
+         "date": "2026-12-01",
+         "distance_m": 5210,
+         "duration_s": 1834
+        },
+        {
+         "external_id": "11806730",
+         "type": "Ride",
+         "name": "Commute home",
+         "date": "2026-12-02",
+         "distance_m": 18400,
+         "duration_s": 2950
+        },
+        {
+         "external_id": "11809112",
+         "type": "Run",
+         "name": "Hill repeats",
+         "date": "2026-12-04",
+         "distance_m": 7930,
+         "duration_s": 2702
+        },
+        {
+         "external_id": "11812005",
+         "type": "Run",
+         "name": "Parkrun",
+         "date": "2026-12-06",
+         "distance_m": 5000,
+         "duration_s": 1342
+        },
+        {
+         "external_id": "11815550",
+         "type": "Ride",
+         "name": "Easy spin",
+         "date": "2026-12-07",
+         "distance_m": 10500,
+         "duration_s": 1800
+        }
+       ],
+       "mapping": {
+        "Run": {
+         "metric": "running",
+         "field": "distance_km"
+        },
+        "Ride": {
+         "metric": "cycling",
+         "field": "minutes"
+        }
+       }
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/entries",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "The second commit sends a later export: the same 4 workouts and a new ride on 7 December."
+  },
+  {
+   "name": "A row without a date",
+   "group": "edge",
+   "input": {
+    "call": "wizard.strava_activities",
+    "args": [
+     [
+      "Activity ID",
+      "Activity Date",
+      "Activity Type"
+     ],
+     [
+      [
+       "1",
+       "someday",
+       "Run"
+      ],
+      [
+       "",
+       "2026-12-01",
+       "Run"
+      ],
+      [
+       "3",
+       "2026-12-03",
+       "",
+       "x"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "No file name",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "body": "Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance\n11804411,\"Dec 1, 2026, 7:02:11 AM\",Morning Run,Run,1834,5.21\n11806730,\"Dec 2, 2026, 5:45:00 PM\",Commute home,Ride,2950,18.40\n11809112,\"Dec 4, 2026, 6:58:40 AM\",Hill repeats,Run,2702,7.93\n11812005,\"Dec 6, 2026, 9:15:03 AM\",Parkrun,Run,1342,5.00\n",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Not a file it knows",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "photo.pdf"
+      },
+      "body": "%PDF-1.7 ...",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Too big",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "huge.csv",
+       "Content-Length": "5000000"
+      },
+      "body": "Activity ID",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "The request says its body is 5,000,000 bytes long."
+  },
+  {
+   "name": "A CSV that isn't from Strava",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "water.csv"
+      },
+      "body": "Day,Glasses\n2026-12-01,3\n",
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/import/preview",
+      "headers": {
+       "X-Filename": "empty.csv"
+      },
+      "body": "Activity ID,Activity Date,Activity Type\n",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A commit that makes no sense",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "body": "{not json",
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/import/commit",
+      "json": {
+       "source": "strava",
+       "activities": "all of them"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "path": "/api/entries",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

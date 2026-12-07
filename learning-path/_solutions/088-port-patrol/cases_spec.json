@@ -1,0 +1,18 @@
+{
+  "title": "088 Port Patrol",
+  "intro": "Each case calls `probe.play(sockets, processes, call, kill_says)` from `tests/probe.py`. It builds a fake `/proc` with those sockets (`[address, port, state, inode]`, state `0A` = listening) and processes (`{pid: {\"name\", \"sockets\": [inodes]}}`, `\"hidden\": true` for one you can't look into), then makes the call with a fake `kill`. The answer has the call's `result` and what `kill` was asked.",
+  "cases": [
+    {"name": "Who's on 8080", "group": "normal", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8080, "0A", "51234"]], {"4242": {"name": "python3", "sockets": ["51234"]}}, ["report"]]}},
+    {"name": "Socket owners", "group": "normal", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8080, "0A", "51234"], ["0.0.0.0", 5173, "0A", "60001"]], {"4242": {"name": "python3", "sockets": ["51234"]}, "777": {"name": "node", "sockets": ["60001", "60002"]}}, ["owners"]]}},
+    {"name": "A program's name", "group": "normal", "input": {"call": "probe.play", "args": [[], {"777": {"name": "node"}}, ["program_name", 777]]}},
+    {"name": "Stopping it", "group": "normal", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8080, "0A", "51234"]], {"4242": {"name": "python3", "sockets": ["51234"]}}, ["stop", 8080]]}},
+    {"name": "A few servers", "group": "normal", "input": {"call": "probe.play", "args": [[["0.0.0.0", 5173, "0A", "60001"], ["127.0.0.1", 8080, "0A", "51234"], ["127.0.0.1", 8080, "01", "51300"], ["127.0.0.1", 22, "0A", "1"]], {"4242": {"name": "python3", "sockets": ["51234", "51300"]}, "777": {"name": "node", "sockets": ["60001"]}}, ["report"]]}},
+    {"name": "Another user's program", "group": "edge", "input": {"call": "probe.play", "args": [[["0.0.0.0", 5432, "0A", "999"]], {"88": {"name": "postgres", "sockets": ["999"], "hidden": true}}, ["report"]]}},
+    {"name": "One program, two addresses", "group": "edge", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8088, "0A", "11"], ["192.168.1.5", 8088, "0A", "12"]], {"500": {"name": "python3", "sockets": ["11", "12"]}}, ["stop", 8088]]}},
+    {"name": "It had already stopped", "group": "edge", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8080, "0A", "51234"]], {"4242": {"name": "python3", "sockets": ["51234"]}}, ["stop", 8080], {"4242": "gone"}]}},
+    {"name": "Nothing there", "group": "invalid", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8080, "0A", "51234"]], {"4242": {"name": "python3", "sockets": ["51234"]}}, ["stop", 9999]]}},
+    {"name": "Can't see the owner", "group": "invalid", "input": {"call": "probe.play", "args": [[["0.0.0.0", 5432, "0A", "999"]], {"88": {"name": "postgres", "sockets": ["999"], "hidden": true}}, ["stop", 5432]]}},
+    {"name": "Not allowed", "group": "invalid", "input": {"call": "probe.play", "args": [[["127.0.0.1", 8080, "0A", "51234"]], {"4242": {"name": "python3", "sockets": ["51234"]}}, ["stop", 8080], {"4242": "denied"}]}},
+    {"name": "A process that's gone", "group": "invalid", "input": {"call": "probe.play", "args": [[], {}, ["program_name", 31337]]}}
+  ]
+}
