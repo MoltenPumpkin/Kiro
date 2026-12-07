@@ -248,6 +248,8 @@ def describe_mount(case):
         setup.append(f"with the router from `{spec['router']}`, starting at `{spec.get('at', '/')}`")
     if spec.get("pinia"):
         setup.append("with a fresh Pinia")
+    if spec.get("tz"):
+        setup.append(f"in the time zone `{spec['tz']}`")
     if spec.get("now"):
         setup.append(f"with the clock at {spec['now']}")
     if spec.get("timers"):

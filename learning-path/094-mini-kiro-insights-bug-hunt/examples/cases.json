@@ -1,0 +1,1298 @@
+{
+  "lang": "fullstack",
+  "cases": [
+    {
+      "name": "A count's year",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Steps",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-03-01",
+              "mode": "add",
+              "value": 2
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-03-01",
+              "mode": "add",
+              "value": 3
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Steps",
+              "date": "2026-03-01",
+              "mode": "add",
+              "value": 4000
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-07-14",
+              "mode": "add",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Water&year=2026",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 201,
+            "body": {
+              "name": "Steps",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-03-01",
+              "value": 2.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-03-01",
+              "value": 5.0,
+              "before": 2.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Steps",
+              "date": "2026-03-01",
+              "value": 4000.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-07-14",
+              "value": 1.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-03-01": 5.0,
+                "2026-07-14": 1.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "A number's year",
+      "group": "normal",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Sleep",
+              "kind": "number"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Sleep",
+              "date": "2026-02-02",
+              "mode": "set",
+              "value": 7
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Sleep",
+              "date": "2026-02-02",
+              "mode": "set",
+              "value": 8.5
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Sleep",
+              "date": "2026-02-03",
+              "mode": "set",
+              "value": 6
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Sleep&year=2026",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Sleep",
+              "kind": "number",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Sleep",
+              "date": "2026-02-02",
+              "value": 7.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Sleep",
+              "date": "2026-02-02",
+              "value": 8.5,
+              "before": 7.0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Sleep",
+              "date": "2026-02-03",
+              "value": 6.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Sleep",
+              "year": 2026,
+              "days": {
+                "2026-02-02": 8.5,
+                "2026-02-03": 6.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "The edges of the year",
+      "group": "edge",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2025-12-31",
+              "mode": "add",
+              "value": 9
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-01-01",
+              "mode": "add",
+              "value": 1
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-31",
+              "mode": "add",
+              "value": 2
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "metric": "Water",
+              "date": "2027-01-01",
+              "mode": "add",
+              "value": 9
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Water&year=2026",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2025-12-31",
+              "value": 9.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-01-01",
+              "value": 1.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2026-12-31",
+              "value": 2.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "date": "2027-01-01",
+              "value": 9.0,
+              "before": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1.0,
+                "2026-12-31": 2.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "A year with nothing",
+      "group": "edge",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Water&year=1999",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "metric": "Water",
+              "year": 1999,
+              "days": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bad questions",
+      "group": "invalid",
+      "input": {
+        "http": "server",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "headers": {
+              "X-Kiro": "1"
+            },
+            "json": {
+              "name": "Water",
+              "kind": "count"
+            },
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Water&year=twenty",
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Water&year=99999",
+            "show": [
+              "status",
+              "body"
+            ]
+          },
+          {
+            "path": "/api/year?metric=Nope&year=2026",
+            "show": [
+              "status",
+              "body"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "answers": [
+          {
+            "status": 201,
+            "body": {
+              "name": "Water",
+              "kind": "count",
+              "color": "#338ced",
+              "position": 0
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "year must be a whole number"
+            }
+          },
+          {
+            "status": 400,
+            "body": {
+              "error": "year must be from 1000 to 9999"
+            }
+          },
+          {
+            "status": 404,
+            "body": {
+              "error": "no metric called 'Nope'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "The Insights page",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10,
+                "2026-03-01": 5,
+                "2026-12-31": 4
+              }
+            }
+          }
+        },
+        "steps": [
+          [
+            "texts",
+            "nav a"
+          ],
+          [
+            "texts",
+            ".tile-value"
+          ],
+          [
+            "count",
+            ".day:not(.blank)"
+          ],
+          [
+            "attr",
+            ".day:not(.blank)",
+            "data-date"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Today",
+            "Insights",
+            "Metrics"
+          ],
+          [
+            "64",
+            "12",
+            "10 days",
+            "5.3"
+          ],
+          365,
+          "2026-01-01",
+          [
+            "GET /api/metrics",
+            "GET /api/year?metric=Water&year=2026"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Heat levels",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10
+              }
+            }
+          }
+        },
+        "steps": [
+          [
+            "classes",
+            ".day[data-date=\"2026-01-01\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-01-02\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-01-03\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-01-05\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-01-09\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-01-10\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-01-11\"]"
+          ]
+        ],
+        "note": "Values 1 to 10 on 1-10 January, so the top of the scale is 9."
+      },
+      "expected": {
+        "found": [
+          [
+            "day",
+            "l1"
+          ],
+          [
+            "day",
+            "l1"
+          ],
+          [
+            "day",
+            "l2"
+          ],
+          [
+            "day",
+            "l3"
+          ],
+          [
+            "day",
+            "l4"
+          ],
+          [
+            "day",
+            "l4"
+          ],
+          [
+            "day",
+            "l0"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Picking a day",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10,
+                "2026-03-01": 5,
+                "2026-12-31": 4
+              }
+            }
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".day[data-date=\"2026-03-01\"]"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ],
+          [
+            "text",
+            ".picked-value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Sunday 1 March 2026",
+          "Water: 5"
+        ]
+      }
+    },
+    {
+      "name": "The year before",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10,
+                "2026-03-01": 5,
+                "2026-12-31": 4
+              }
+            }
+          },
+          "GET /api/year?metric=Water&year=2025": {
+            "json": {
+              "metric": "Water",
+              "year": 2025,
+              "days": {}
+            }
+          }
+        },
+        "steps": [
+          [
+            "click",
+            ".prev-year"
+          ],
+          [
+            "text",
+            ".year"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "texts",
+            ".tile-value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "2025",
+          [
+            "GET /api/metrics",
+            "GET /api/year?metric=Water&year=2026",
+            "GET /api/year?metric=Water&year=2025"
+          ],
+          [
+            "0",
+            "0",
+            "0 days",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "New Year's Eve",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10,
+                "2026-03-01": 5,
+                "2026-12-31": 4
+              }
+            }
+          }
+        },
+        "steps": [
+          [
+            "classes",
+            ".day[data-date=\"2026-12-31\"]"
+          ],
+          [
+            "attr",
+            ".day:not(.blank)",
+            "data-date"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "day",
+            "l2"
+          ],
+          "2026-01-01"
+        ]
+      }
+    },
+    {
+      "name": "Seen from New Zealand",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10,
+                "2026-03-01": 5,
+                "2026-12-31": 4
+              }
+            }
+          }
+        },
+        "steps": [
+          [
+            "attr",
+            ".day:not(.blank)",
+            "data-date"
+          ],
+          [
+            "count",
+            ".day[data-date=\"2026-12-31\"]"
+          ],
+          [
+            "classes",
+            ".day[data-date=\"2026-03-01\"]"
+          ],
+          [
+            "click",
+            ".day[data-date=\"2026-03-01\"]"
+          ],
+          [
+            "text",
+            ".modal h2"
+          ]
+        ],
+        "tz": "Pacific/Auckland",
+        "note": "New Zealand is 13 hours ahead of London in summer."
+      },
+      "expected": {
+        "found": [
+          "2026-01-01",
+          1,
+          [
+            "day",
+            "l3"
+          ],
+          "Sunday 1 March 2026"
+        ]
+      }
+    },
+    {
+      "name": "Another metric",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "json": {
+              "metric": "Water",
+              "year": 2026,
+              "days": {
+                "2026-01-01": 1,
+                "2026-01-02": 2,
+                "2026-01-03": 3,
+                "2026-01-04": 4,
+                "2026-01-05": 5,
+                "2026-01-06": 6,
+                "2026-01-07": 7,
+                "2026-01-08": 8,
+                "2026-01-09": 9,
+                "2026-01-10": 10,
+                "2026-03-01": 5,
+                "2026-12-31": 4
+              }
+            }
+          },
+          "GET /api/year?metric=Sleep&year=2026": {
+            "json": {
+              "metric": "Sleep",
+              "year": 2026,
+              "days": {
+                "2026-02-02": 8.5,
+                "2026-02-03": 6
+              }
+            }
+          }
+        },
+        "steps": [
+          [
+            "select",
+            "#metric",
+            "Sleep"
+          ],
+          [
+            "requests"
+          ],
+          [
+            "texts",
+            ".tile-value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/year?metric=Water&year=2026",
+            "GET /api/year?metric=Sleep&year=2026"
+          ],
+          [
+            "14.5",
+            "2",
+            "2 days",
+            "7.3"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "No such metric any more",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "color": "#338ced",
+                "position": 0
+              },
+              {
+                "name": "Sleep",
+                "kind": "number",
+                "color": "#9b6dff",
+                "position": 1
+              }
+            ]
+          },
+          "GET /api/year?metric=Water&year=2026": {
+            "status": 404,
+            "json": {
+              "error": "no metric called 'Water'"
+            }
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".error"
+          ],
+          [
+            "texts",
+            ".tile-value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "no metric called 'Water'",
+          [
+            "0",
+            "0",
+            "0 days",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "No metrics yet",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "router": "src/router.js",
+        "at": "/insights",
+        "pinia": true,
+        "now": "2026-12-07T09:00:00",
+        "api": {
+          "GET /api/metrics": {
+            "json": []
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".message"
+          ],
+          [
+            "count",
+            ".day"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "No metrics yet.",
+          0
+        ]
+      }
+    }
+  ]
+}

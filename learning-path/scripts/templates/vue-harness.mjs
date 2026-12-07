@@ -101,7 +101,7 @@ function fakeFetch(api, requests, held) {
  * Mount a component and follow steps:
  *   {"mount": "src/components/Card.vue", "props": {...}, "slots": {...},
  *    "pinia": true, "router": "src/router.js", "at": "/north",
- *    "api": {...}, "now": "2026-12-07T09:00:00", "timers": true,
+ *    "api": {...}, "now": "2026-12-07T09:00:00", "timers": true, "tz": "Pacific/Auckland",
  *    "storage": {"key": "value"}, "steps": [["click", "button"], ["text", "h1"]]}
  */
 export async function mountCase(spec) {
@@ -112,6 +112,8 @@ export async function mountCase(spec) {
     const errors = [];
     const held = [];
     const realFetch = globalThis.fetch;
+    const realZone = process.env.TZ;
+    if (spec.tz) process.env.TZ = spec.tz;     // Node notices the change at once
     document.body.innerHTML = "";
     localStorage.clear();
     for (const [key, value] of Object.entries(spec.storage || {})) {
@@ -169,6 +171,8 @@ export async function mountCase(spec) {
         wrapper?.unmount();
         vi.useRealTimers();
         globalThis.fetch = realFetch;
+        if (realZone === undefined) delete process.env.TZ;
+        else process.env.TZ = realZone;
     }
     return { found };
 }
