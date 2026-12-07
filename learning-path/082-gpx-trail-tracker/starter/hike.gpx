@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Kiro learning path" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>Morning hike</name>
+    <type>Hiking</type>
+    <trkseg>
+      <trkpt lat="51.5000" lon="-0.1200"><ele>10.0</ele><time>2026-12-06T09:00:00Z</time></trkpt>
+      <trkpt lat="51.5045" lon="-0.1200"><ele>30.0</ele><time>2026-12-06T09:06:30Z</time></trkpt>
+      <trkpt lat="51.5090" lon="-0.1200"><ele>20.0</ele><time>2026-12-06T09:13:10Z</time></trkpt>
+      <trkpt lat="51.5090" lon="-0.1128"><ele>25.0</ele><time>2026-12-06T09:20:45Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

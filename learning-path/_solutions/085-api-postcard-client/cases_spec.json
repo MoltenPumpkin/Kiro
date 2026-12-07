@@ -1,0 +1,17 @@
+{
+  "title": "085 API Postcard Client",
+  "intro": "Each case calls `probe.play(steps, postcards_count, limited)` from `tests/probe.py`: it starts `fake_api.py` with that many postcards (ids from 1) and the pages in `limited` answering 429 (once for each time a page is listed), then runs the steps. Postcards come back as their ids; `requests` lists what the service was asked since the last time.",
+  "cases": [
+    {"name": "Every page", "group": "normal", "input": {"call": "probe.play", "args": [[["fetch_all", "letmein"], ["requests"]]]}},
+    {"name": "A polite wait", "group": "normal", "input": {"call": "probe.play", "args": [[["fetch_all", "letmein"], ["requests"]], 7, [2]]}},
+    {"name": "A first sync", "group": "normal", "input": {"call": "probe.play", "args": [[["sync", "letmein"], ["state"]]]}},
+    {"name": "Only the new ones", "group": "normal", "input": {"call": "probe.play", "args": [[["sync", "letmein"], ["add", 2], ["requests"], ["sync", "letmein"], ["requests"], ["state"]]]}},
+    {"name": "Asking after an id", "group": "normal", "input": {"call": "probe.play", "args": [[["fetch_page", "letmein", 1, 5], ["requests"]]]}},
+    {"name": "Exactly one full page", "group": "edge", "input": {"call": "probe.play", "args": [[["fetch_all", "letmein"], ["requests"]], 3]}},
+    {"name": "Nothing new", "group": "edge", "input": {"call": "probe.play", "args": [[["sync", "letmein"], ["sync", "letmein"], ["state"]], 2]}},
+    {"name": "A broken state file", "group": "edge", "input": {"call": "probe.play", "args": [[["write_state", "{oops"], ["sync", "letmein"], ["state"]], 4]}},
+    {"name": "The wrong token", "group": "invalid", "input": {"call": "probe.play", "args": [[["fetch_all", "guess"]]]}},
+    {"name": "Rate limited every time", "group": "invalid", "input": {"call": "probe.play", "args": [[["fetch_all", "letmein"], ["requests"]], 7, [1, 1, 1]]}},
+    {"name": "No sync on failure", "group": "invalid", "input": {"call": "probe.play", "args": [[["write_state", "{\"last_id\": 2}"], ["sync", "nope"], ["state"]]]}}
+  ]
+}

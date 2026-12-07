@@ -1,0 +1,22 @@
+{
+  "title": "081 CSV Column Detective",
+  "intro": "Most cases call one function from `detective.py`. The `run` cases run `python3 detective.py FILE` on a file written just for the case.",
+  "cases": [
+    {"name": "Semicolons", "group": "normal", "input": {"call": "detective.pick_delimiter", "args": ["Day;Glasses;Comment"]}},
+    {"name": "Reading a table", "group": "normal", "input": {"call": "detective.read_table", "args": ["Day;Glasses\n2026-12-01;3\n\n2026-12-02;5\n"]}},
+    {"name": "A US-style date", "group": "normal", "input": {"call": "detective.looks_like_date", "args": ["12/7/2026"]}},
+    {"name": "A date and time", "group": "normal", "input": {"call": "detective.looks_like_date", "args": ["2026-12-07 08:30"]}},
+    {"name": "Thousands and decimals", "group": "normal", "input": {"call": "detective.looks_like_number", "args": ["1,234.5"]}},
+    {"name": "A Strava export", "group": "normal", "input": {"call": "detective.guess_source", "args": [["Activity ID", "Activity Date", "Activity Name", "Activity Type", "Distance"]]}},
+    {"name": "Guessing from the cells", "group": "normal", "input": {"call": "detective.guess_columns", "args": [["A", "B", "C"], [["2026-12-01", "walk", "3"], ["2026-12-02", "run", "5.5"], ["2026-12-03", "walk", "4"]]]}},
+    {"name": "The water file", "group": "normal", "input": {"run": "detective.py", "args": ["water.csv"], "files": {"water.csv": "Day;Glasses;Comment\n2026-12-01;3;\n2026-12-02;5;hot day\n2026-12-03;4;\n"}}},
+    {"name": "Tabs and a byte-order mark", "group": "edge", "input": {"run": "detective.py", "args": ["sleep.csv"], "files": {"sleep.csv": "﻿When\tHours\tMemo\n2026-12-05\t7.5\tlate film\n2026-12-06\t8\t\n"}}},
+    {"name": "A tie goes to commas", "group": "edge", "input": {"call": "detective.pick_delimiter", "args": ["a;b,c"]}},
+    {"name": "One blank cell in five", "group": "edge", "input": {"call": "detective.guess_columns", "args": [["Day", "Mood", "Steps"], [["2026-12-01", "ok", "5,200"], ["2026-12-02", "good", ""], ["2026-12-03", "meh", "3,100"], ["2026-12-04", "good", "8,000"], ["2026-12-05", "ok", "4,500"]]]}},
+    {"name": "A Garmin header with the value word taken", "group": "edge", "input": {"call": "detective.guess_columns", "args": [["Activity Type", "Date", "Title", "Total Time", "Calories"], [["Running", "2026-12-01 07:00:00", "Morning run", "00:31:10", "320"]]]}},
+    {"name": "Not a real date", "group": "invalid", "input": {"call": "detective.looks_like_date", "args": ["2026-02-30"]}},
+    {"name": "A number with a unit", "group": "invalid", "input": {"call": "detective.looks_like_number", "args": ["12 km"]}},
+    {"name": "Only a header", "group": "invalid", "input": {"run": "detective.py", "args": ["empty.csv"], "files": {"empty.csv": "Date,Value\n\n,\n"}}},
+    {"name": "No file", "group": "invalid", "input": {"run": "detective.py", "args": ["missing.csv"]}}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "083 The Zip File Zombies",
+  "intro": "Each case calls `probe.call(function, files)` from `tests/probe.py`: it builds a zip in memory from `files` (name: text, `{\"zeros\": n}` for n zero bytes, or `null` for a folder entry) and calls that function from `unzipper.py` with it.",
+  "cases": [
+    {"name": "A plain zip", "group": "normal", "input": {"call": "probe.call", "args": ["summary", {"walk.gpx": "<gpx/>", "ride.tcx": "<TrainingCenterDatabase/>", "notes.txt": "hello"}]}},
+    {"name": "Reading the workouts", "group": "normal", "input": {"call": "probe.call", "args": ["read_workouts", {"walk.gpx": "<gpx>walk</gpx>", "notes.txt": "hello"}]}},
+    {"name": "A Strava-style export", "group": "normal", "input": {"call": "probe.call", "args": ["workout_names", {"Strava/activities.csv": "Activity ID", "Strava/activities/run.gpx": "<gpx/>"}]}},
+    {"name": "Workouts in two folders", "group": "normal", "input": {"call": "probe.call", "args": ["read_workouts", {"2025/a.gpx": "<gpx>a</gpx>", "2026/december/b.tcx": "<tcx>b</tcx>", "top.gpx": "<gpx>top</gpx>"}]}},
+    {"name": "Capital letters", "group": "edge", "input": {"call": "probe.call", "args": ["workout_names", {"RIDE.GPX": "<gpx/>", "swim.Tcx": "<tcx/>", "readme.md": "hi"}]}},
+    {"name": "Folder entries don't count", "group": "edge", "input": {"call": "probe.call", "args": ["summary", {"export/": null, "export/activities/": null, "export/activities/run.gpx": "<gpx/>"}]}},
+    {"name": "Exactly the limit", "group": "edge", "input": {"call": "probe.call", "args": ["summary", {"padding.bin": {"zeros": 1000000}}]}},
+    {"name": "A zip bomb", "group": "invalid", "input": {"call": "probe.call", "args": ["read_workouts", {"walk.gpx": "<gpx/>", "bomb.bin": {"zeros": 5000000}}]}},
+    {"name": "A zip bomb in the summary", "group": "invalid", "input": {"call": "probe.call", "args": ["summary", {"one.bin": {"zeros": 600000}, "two.bin": {"zeros": 600000}}]}},
+    {"name": "Not a zip at all", "group": "invalid", "input": {"call": "probe.call", "args": ["read_workouts", "not a zip"]}},
+    {"name": "No workouts", "group": "invalid", "input": {"call": "probe.call", "args": ["read_workouts", {"photo.jpg": "not really", "activities.txt": "nope"}]}}
+  ]
+}

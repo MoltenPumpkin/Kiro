@@ -1,0 +1,18 @@
+{
+  "title": "084 Import Without Duplicates",
+  "intro": "Each case calls `probe.play(steps)` from `tests/probe.py` on a fresh database. A step `[name, arg, ...]` calls `importer.name(con, arg, ...)`; `[\"rows\"]` lists every entry as `[metric, date, value, source, external_id]`. `SAMPLE` is 5 activities (3 runs on 1, 4 and 6 December, a ride on the 2nd, a swim on the 5th), `LATER` a later export of the same account (run 9003 is now 8.4 km, and a new ride 9006), and `MAP` maps runs to `running` (km) and rides to `cycling` (minutes), skipping swims.",
+  "cases": [
+    {"name": "A first import", "group": "normal", "input": {"call": "probe.play", "args": [[["save", "strava", "SAMPLE", "MAP"], ["rows"]]]}},
+    {"name": "The same file twice", "group": "normal", "input": {"call": "probe.play", "args": [[["save", "strava", "SAMPLE", "MAP"], ["save", "strava", "SAMPLE", "MAP"], ["rows"]]]}},
+    {"name": "A later export", "group": "normal", "input": {"call": "probe.play", "args": [[["save", "strava", "SAMPLE", "MAP"], ["save", "strava", "LATER", "MAP"], ["rows"]]]}},
+    {"name": "The preview", "group": "normal", "input": {"call": "probe.play", "args": [[["preview", "strava", "SAMPLE"]]]}},
+    {"name": "Remembered rules", "group": "normal", "input": {"call": "probe.play", "args": [[["save_rules", "strava", "MAP"], ["get_rules", "strava"], ["preview", "strava", "LATER"]]]}},
+    {"name": "Same IDs, different source", "group": "edge", "input": {"call": "probe.play", "args": [[["save", "strava", "SAMPLE", "MAP"], ["save", "garmin", "SAMPLE", "MAP"], ["rows"]]]}},
+    {"name": "Changing the mapping moves the rows", "group": "edge", "input": {"call": "probe.play", "args": [[["save", "strava", "SAMPLE", "MAP"], ["save", "strava", "SAMPLE", {"Run": {"metric": "workouts", "field": "count"}}], ["rows"]]]}},
+    {"name": "A newer rule replaces the old one", "group": "edge", "input": {"call": "probe.play", "args": [[["save_rules", "strava", "MAP"], ["save_rules", "strava", {"Run": {"metric": "workouts", "field": "count"}}], ["get_rules", "strava"], ["get_rules", "garmin"]]]}},
+    {"name": "An empty export", "group": "edge", "input": {"call": "probe.play", "args": [[["preview", "strava", []], ["save", "strava", [], "MAP"]]]}},
+    {"name": "Nothing mapped", "group": "invalid", "input": {"call": "probe.play", "args": [[["save", "strava", "SAMPLE", {}], ["rows"]]]}},
+    {"name": "No distance for a distance metric", "group": "invalid", "input": {"call": "probe.play", "args": [[["save", "strava", [{"external_id": "7", "type": "Yoga", "date": "2026-12-03", "duration_s": 3600}], {"Yoga": {"metric": "yoga", "field": "distance_km"}}], ["rows"]]]}},
+    {"name": "Skipped types aren't remembered", "group": "invalid", "input": {"call": "probe.play", "args": [[["save_rules", "strava", {"Swim": {"metric": null}, "Walk": null}], ["get_rules", "strava"]]]}}
+  ]
+}

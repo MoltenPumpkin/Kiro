@@ -1,0 +1,196 @@
+{
+ "title": "082 GPX Trail Tracker",
+ "intro": "Most cases call one function from `trail.py`, with a GPX file's text or a list of points (`{\"lat\", \"lon\", \"ele\", \"time\"}`). One runs `python3 trail.py hike.gpx`.",
+ "cases": [
+  {
+   "name": "A namespaced tag",
+   "group": "normal",
+   "input": {
+    "call": "trail.local_name",
+    "args": [
+     "{http://www.topografix.com/GPX/1/0}ele"
+    ]
+   }
+  },
+  {
+   "name": "The morning hike",
+   "group": "normal",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Kiro learning path\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk>\n    <name>Morning hike</name>\n    <type>Hiking</type>\n    <trkseg>\n      <trkpt lat=\"51.5000\" lon=\"-0.1200\"><ele>10.0</ele><time>2026-12-06T09:00:00Z</time></trkpt>\n      <trkpt lat=\"51.5045\" lon=\"-0.1200\"><ele>30.0</ele><time>2026-12-06T09:06:30Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1200\"><ele>20.0</ele><time>2026-12-06T09:13:10Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1128\"><ele>25.0</ele><time>2026-12-06T09:20:45Z</time></trkpt>\n    </trkseg>\n  </trk>\n</gpx>\n"
+    ]
+   }
+  },
+  {
+   "name": "Ups and downs",
+   "group": "normal",
+   "input": {
+    "call": "trail.total_climb",
+    "args": [
+     [
+      {
+       "lat": 51.5,
+       "lon": -0.12,
+       "ele": 10,
+       "time": null
+      },
+      {
+       "lat": 51.501,
+       "lon": -0.12,
+       "ele": 30,
+       "time": null
+      },
+      {
+       "lat": 51.502,
+       "lon": -0.12,
+       "ele": 20,
+       "time": null
+      },
+      {
+       "lat": 51.503,
+       "lon": -0.12,
+       "ele": 25,
+       "time": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A short stroll north",
+   "group": "normal",
+   "input": {
+    "call": "trail.total_distance",
+    "args": [
+     [
+      {
+       "lat": 51.5,
+       "lon": -0.12,
+       "ele": null,
+       "time": null
+      },
+      {
+       "lat": 51.501,
+       "lon": -0.12,
+       "ele": null,
+       "time": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Seconds on the move",
+   "group": "normal",
+   "input": {
+    "call": "trail.duration",
+    "args": [
+     [
+      {
+       "lat": 0,
+       "lon": 0,
+       "ele": null,
+       "time": "2026-12-06T09:00:00Z"
+      },
+      {
+       "lat": 0,
+       "lon": 0,
+       "ele": null,
+       "time": null
+      },
+      {
+       "lat": 0,
+       "lon": 0,
+       "ele": null,
+       "time": "2026-12-06T10:02:05Z"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Running the program",
+   "group": "normal",
+   "input": {
+    "run": "trail.py",
+    "args": [
+     "hike.gpx"
+    ],
+    "files": {
+     "hike.gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Kiro learning path\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk>\n    <name>Morning hike</name>\n    <type>Hiking</type>\n    <trkseg>\n      <trkpt lat=\"51.5000\" lon=\"-0.1200\"><ele>10.0</ele><time>2026-12-06T09:00:00Z</time></trkpt>\n      <trkpt lat=\"51.5045\" lon=\"-0.1200\"><ele>30.0</ele><time>2026-12-06T09:06:30Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1200\"><ele>20.0</ele><time>2026-12-06T09:13:10Z</time></trkpt>\n      <trkpt lat=\"51.5090\" lon=\"-0.1128\"><ele>25.0</ele><time>2026-12-06T09:20:45Z</time></trkpt>\n    </trkseg>\n  </trk>\n</gpx>\n"
+    }
+   }
+  },
+  {
+   "name": "GPX 1.0",
+   "group": "edge",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "<?xml version=\"1.0\"?>\n<gpx version=\"1.0\" creator=\"Old watch\" xmlns=\"http://www.topografix.com/GPX/1/0\"><trk><name>Lunch loop</name><trkseg><trkpt lat=\"52.0\" lon=\"4.0\"><ele>1.5</ele><time>2026-12-05T12:00:00Z</time></trkpt><trkpt lat=\"52.002\" lon=\"4.0\"><ele>3.0</ele><time>2026-12-05T12:02:00Z</time></trkpt><trkpt lat=\"52.002\" lon=\"4.003\"><ele>0.5</ele><time>2026-12-05T12:05:30Z</time></trkpt></trkseg></trk></gpx>\n"
+    ]
+   }
+  },
+  {
+   "name": "No namespace at all",
+   "group": "edge",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "<?xml version=\"1.0\"?>\n<gpx version=\"1.0\" creator=\"Old watch\"><trk><name>Bare</name><trkseg><trkpt lat=\"52.0\" lon=\"4.0\"><ele>1.5</ele><time>2026-12-05T12:00:00Z</time></trkpt><trkpt lat=\"52.002\" lon=\"4.0\"><ele>3.0</ele><time>2026-12-05T12:02:00Z</time></trkpt><trkpt lat=\"52.002\" lon=\"4.003\"><ele>0.5</ele><time>2026-12-05T12:05:30Z</time></trkpt></trkseg></trk></gpx>\n"
+    ]
+   }
+  },
+  {
+   "name": "No heights, one time",
+   "group": "edge",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "<?xml version=\"1.0\"?>\n<gpx version=\"1.0\" creator=\"Old watch\"><trk><name>Phone</name><trkseg><trkpt lat=\"52.0\" lon=\"4.0\"><time>2026-12-05T12:00:00Z</time></trkpt><trkpt lat=\"52.001\" lon=\"4.0\"></trkpt></trkseg></trk></gpx>\n"
+    ]
+   }
+  },
+  {
+   "name": "A tag without a namespace",
+   "group": "edge",
+   "input": {
+    "call": "trail.local_name",
+    "args": [
+     "trkpt"
+    ]
+   }
+  },
+  {
+   "name": "A track with no points",
+   "group": "invalid",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "<?xml version=\"1.0\"?>\n<gpx version=\"1.0\" creator=\"Old watch\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>Empty</name><trkseg></trkseg></trk></gpx>\n"
+    ]
+   }
+  },
+  {
+   "name": "Not XML",
+   "group": "invalid",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "Morning hike, 5 km, lovely"
+    ]
+   }
+  },
+  {
+   "name": "Some other XML",
+   "group": "invalid",
+   "input": {
+    "call": "trail.summary",
+    "args": [
+     "<kml xmlns=\"http://www.opengis.net/kml/2.2\"><Document/></kml>"
+    ]
+   }
+  }
+ ]
+}

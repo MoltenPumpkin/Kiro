@@ -1,0 +1,688 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A first import",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 4,
+            "updated": 0,
+            "skipped": 1
+          },
+          [
+            [
+              "running",
+              "2026-12-01",
+              5.2,
+              "strava",
+              "9001"
+            ],
+            [
+              "cycling",
+              "2026-12-02",
+              50.0,
+              "strava",
+              "9002"
+            ],
+            [
+              "running",
+              "2026-12-04",
+              8.0,
+              "strava",
+              "9003"
+            ],
+            [
+              "running",
+              "2026-12-06",
+              3.1,
+              "strava",
+              "9005"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The same file twice",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 4,
+            "updated": 0,
+            "skipped": 1
+          },
+          {
+            "added": 0,
+            "updated": 4,
+            "skipped": 1
+          },
+          [
+            [
+              "running",
+              "2026-12-01",
+              5.2,
+              "strava",
+              "9001"
+            ],
+            [
+              "cycling",
+              "2026-12-02",
+              50.0,
+              "strava",
+              "9002"
+            ],
+            [
+              "running",
+              "2026-12-04",
+              8.0,
+              "strava",
+              "9003"
+            ],
+            [
+              "running",
+              "2026-12-06",
+              3.1,
+              "strava",
+              "9005"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A later export",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "save",
+              "strava",
+              "LATER",
+              "MAP"
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 4,
+            "updated": 0,
+            "skipped": 1
+          },
+          {
+            "added": 1,
+            "updated": 4,
+            "skipped": 1
+          },
+          [
+            [
+              "running",
+              "2026-12-01",
+              5.2,
+              "strava",
+              "9001"
+            ],
+            [
+              "cycling",
+              "2026-12-02",
+              50.0,
+              "strava",
+              "9002"
+            ],
+            [
+              "running",
+              "2026-12-04",
+              8.4,
+              "strava",
+              "9003"
+            ],
+            [
+              "running",
+              "2026-12-06",
+              3.1,
+              "strava",
+              "9005"
+            ],
+            [
+              "cycling",
+              "2026-12-07",
+              40.0,
+              "strava",
+              "9006"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The preview",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "preview",
+              "strava",
+              "SAMPLE"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            {
+              "type": "Run",
+              "count": 3,
+              "first": "2026-12-01",
+              "last": "2026-12-06",
+              "mapping": null,
+              "saved": false
+            },
+            {
+              "type": "Ride",
+              "count": 1,
+              "first": "2026-12-02",
+              "last": "2026-12-02",
+              "mapping": null,
+              "saved": false
+            },
+            {
+              "type": "Swim",
+              "count": 1,
+              "first": "2026-12-05",
+              "last": "2026-12-05",
+              "mapping": null,
+              "saved": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Remembered rules",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save_rules",
+              "strava",
+              "MAP"
+            ],
+            [
+              "get_rules",
+              "strava"
+            ],
+            [
+              "preview",
+              "strava",
+              "LATER"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          {
+            "Ride": {
+              "metric": "cycling",
+              "field": "minutes"
+            },
+            "Run": {
+              "metric": "running",
+              "field": "distance_km"
+            }
+          },
+          [
+            {
+              "type": "Run",
+              "count": 3,
+              "first": "2026-12-01",
+              "last": "2026-12-06",
+              "mapping": {
+                "metric": "running",
+                "field": "distance_km"
+              },
+              "saved": true
+            },
+            {
+              "type": "Ride",
+              "count": 2,
+              "first": "2026-12-02",
+              "last": "2026-12-07",
+              "mapping": {
+                "metric": "cycling",
+                "field": "minutes"
+              },
+              "saved": true
+            },
+            {
+              "type": "Swim",
+              "count": 1,
+              "first": "2026-12-05",
+              "last": "2026-12-05",
+              "mapping": null,
+              "saved": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Same IDs, different source",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "save",
+              "garmin",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 4,
+            "updated": 0,
+            "skipped": 1
+          },
+          {
+            "added": 4,
+            "updated": 0,
+            "skipped": 1
+          },
+          [
+            [
+              "running",
+              "2026-12-01",
+              5.2,
+              "strava",
+              "9001"
+            ],
+            [
+              "cycling",
+              "2026-12-02",
+              50.0,
+              "strava",
+              "9002"
+            ],
+            [
+              "running",
+              "2026-12-04",
+              8.0,
+              "strava",
+              "9003"
+            ],
+            [
+              "running",
+              "2026-12-06",
+              3.1,
+              "strava",
+              "9005"
+            ],
+            [
+              "running",
+              "2026-12-01",
+              5.2,
+              "garmin",
+              "9001"
+            ],
+            [
+              "cycling",
+              "2026-12-02",
+              50.0,
+              "garmin",
+              "9002"
+            ],
+            [
+              "running",
+              "2026-12-04",
+              8.0,
+              "garmin",
+              "9003"
+            ],
+            [
+              "running",
+              "2026-12-06",
+              3.1,
+              "garmin",
+              "9005"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Changing the mapping moves the rows",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              "MAP"
+            ],
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              {
+                "Run": {
+                  "metric": "workouts",
+                  "field": "count"
+                }
+              }
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 4,
+            "updated": 0,
+            "skipped": 1
+          },
+          {
+            "added": 0,
+            "updated": 3,
+            "skipped": 2
+          },
+          [
+            [
+              "workouts",
+              "2026-12-01",
+              1.0,
+              "strava",
+              "9001"
+            ],
+            [
+              "cycling",
+              "2026-12-02",
+              50.0,
+              "strava",
+              "9002"
+            ],
+            [
+              "workouts",
+              "2026-12-04",
+              1.0,
+              "strava",
+              "9003"
+            ],
+            [
+              "workouts",
+              "2026-12-06",
+              1.0,
+              "strava",
+              "9005"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A newer rule replaces the old one",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save_rules",
+              "strava",
+              "MAP"
+            ],
+            [
+              "save_rules",
+              "strava",
+              {
+                "Run": {
+                  "metric": "workouts",
+                  "field": "count"
+                }
+              }
+            ],
+            [
+              "get_rules",
+              "strava"
+            ],
+            [
+              "get_rules",
+              "garmin"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          null,
+          {
+            "Ride": {
+              "metric": "cycling",
+              "field": "minutes"
+            },
+            "Run": {
+              "metric": "workouts",
+              "field": "count"
+            }
+          },
+          {}
+        ]
+      }
+    },
+    {
+      "name": "An empty export",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "preview",
+              "strava",
+              []
+            ],
+            [
+              "save",
+              "strava",
+              [],
+              "MAP"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [],
+          {
+            "added": 0,
+            "updated": 0,
+            "skipped": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nothing mapped",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              "SAMPLE",
+              {}
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 0,
+            "updated": 0,
+            "skipped": 5
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "No distance for a distance metric",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save",
+              "strava",
+              [
+                {
+                  "external_id": "7",
+                  "type": "Yoga",
+                  "date": "2026-12-03",
+                  "duration_s": 3600
+                }
+              ],
+              {
+                "Yoga": {
+                  "metric": "yoga",
+                  "field": "distance_km"
+                }
+              }
+            ],
+            [
+              "rows"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "added": 0,
+            "updated": 0,
+            "skipped": 1
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "Skipped types aren't remembered",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "save_rules",
+              "strava",
+              {
+                "Swim": {
+                  "metric": null
+                },
+                "Walk": null
+              }
+            ],
+            [
+              "get_rules",
+              "strava"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          {}
+        ]
+      }
+    }
+  ]
+}
