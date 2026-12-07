@@ -1,0 +1,16 @@
+{
+  "title": "032 Little Bobby Tables Returns",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py` on a fresh database (see assignment 31). The cases with quotes in them trigger the bugs.",
+  "cases": [
+    {"name": "Sign and list", "group": "normal", "input": {"call": "probe.play", "args": [[["sign", "Mia", "Lovely cake!"], ["sign", "Leo", "Great coffee"], ["list_entries"]]]}},
+    {"name": "Search a word", "group": "normal", "input": {"call": "probe.play", "args": [[["sign", "Mia", "Lovely cake!"], ["sign", "Leo", "Great coffee and CAKE"], ["search", "cake"]]]}},
+    {"name": "An apostrophe", "group": "normal", "input": {"call": "probe.play", "args": [[["sign", "Shaquille O'Neal", "Tall chairs, please"], ["list_entries"]]]}},
+    {"name": "Delete an entry", "group": "normal", "input": {"call": "probe.play", "args": [[["sign", "Mia", "Hi"], ["delete_entry", 1], ["delete_entry", 1], ["entry_count"]]]}},
+    {"name": "A message with quotes", "group": "normal", "input": {"call": "probe.play", "args": [[["sign", "Ana", "The \"best\" café, isn't it?"], ["search", "isn't"]]]}},
+    {"name": "Empty guestbook search", "group": "edge", "input": {"call": "probe.play", "args": [[["search", "anything"]]]}},
+    {"name": "Searching for an apostrophe", "group": "edge", "input": {"call": "probe.play", "args": [[["sign", "Jo", "Don't stop"], ["sign", "Al", "Do stop"], ["search", "'"]]]}},
+    {"name": "An empty search matches everything", "group": "edge", "input": {"call": "probe.play", "args": [[["sign", "Jo", "a"], ["sign", "Al", "b"], ["search", ""]]]}},
+    {"name": "Injection in the search", "group": "invalid", "input": {"call": "probe.play", "args": [[["sign", "Mia", "My secret"], ["sign", "Leo", "Another secret"], ["search", "x' OR 'a'='a"]]]}},
+    {"name": "Bobby Tables signs the book", "group": "invalid", "input": {"call": "probe.play", "args": [[["sign", "Robert'); DROP TABLE entries;--", "hello"], ["entry_count"], ["list_entries"]]]}}
+  ]
+}

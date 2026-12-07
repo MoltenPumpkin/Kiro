@@ -1,0 +1,762 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Create and list metrics",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "create_metric",
+              " Weight ",
+              "number",
+              "last"
+            ],
+            [
+              "create_metric",
+              "Mood",
+              "number",
+              "avg"
+            ],
+            [
+              "list_metrics"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          "Weight",
+          "Mood",
+          [
+            [
+              "Mood",
+              "number",
+              "avg"
+            ],
+            [
+              "Water",
+              "count",
+              "sum"
+            ],
+            [
+              "Weight",
+              "number",
+              "last"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Log add",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "add",
+              1
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "add",
+              1
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "add",
+              2
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          {
+            "value": 1.0,
+            "entries": 1
+          },
+          {
+            "value": 2.0,
+            "entries": 1
+          },
+          {
+            "value": 4.0,
+            "entries": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "Log set replaces",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Weight",
+              "number",
+              "last"
+            ],
+            [
+              "log",
+              "Weight",
+              "2026-12-07",
+              "set",
+              80.5
+            ],
+            [
+              "log",
+              "Weight",
+              "2026-12-07",
+              "set",
+              80.1
+            ],
+            [
+              "entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Weight",
+          {
+            "value": 80.5,
+            "entries": 1
+          },
+          {
+            "value": 80.1,
+            "entries": 1
+          },
+          [
+            [
+              1,
+              "Weight",
+              "2026-12-07",
+              "",
+              80.1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Timed entries and aggregates",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Mood",
+              "number",
+              "avg"
+            ],
+            [
+              "create_metric",
+              "Pulse",
+              "number",
+              "last"
+            ],
+            [
+              "add_entry",
+              "Mood",
+              "2026-12-07",
+              6,
+              "07:00"
+            ],
+            [
+              "add_entry",
+              "Mood",
+              "2026-12-07",
+              9,
+              "12:00"
+            ],
+            [
+              "add_entry",
+              "Mood",
+              "2026-12-07",
+              7,
+              "20:00"
+            ],
+            [
+              "add_entry",
+              "Pulse",
+              "2026-12-07",
+              61,
+              "20:00"
+            ],
+            [
+              "add_entry",
+              "Pulse",
+              "2026-12-07",
+              58,
+              "07:00"
+            ],
+            [
+              "day_value",
+              "Mood",
+              "2026-12-07"
+            ],
+            [
+              "day_value",
+              "Pulse",
+              "2026-12-07"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Mood",
+          "Pulse",
+          1,
+          2,
+          3,
+          4,
+          5,
+          {
+            "value": 7.33,
+            "entries": 3
+          },
+          {
+            "value": 61.0,
+            "entries": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Paging and filters",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "create_metric",
+              "Steps"
+            ],
+            [
+              "add_entry",
+              "Water",
+              "2026-12-05",
+              3
+            ],
+            [
+              "add_entry",
+              "Water",
+              "2026-12-06",
+              2
+            ],
+            [
+              "add_entry",
+              "Steps",
+              "2026-12-06",
+              9000
+            ],
+            [
+              "add_entry",
+              "Water",
+              "2026-12-07",
+              4
+            ],
+            [
+              "entries",
+              {
+                "per_page": 2
+              }
+            ],
+            [
+              "entries",
+              {
+                "per_page": 2,
+                "page": 2
+              }
+            ],
+            [
+              "entries",
+              {
+                "metric": "Water",
+                "start": "2026-12-06"
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          "Steps",
+          1,
+          2,
+          3,
+          4,
+          [
+            [
+              4,
+              "Water",
+              "2026-12-07",
+              "",
+              4.0
+            ],
+            [
+              3,
+              "Steps",
+              "2026-12-06",
+              "",
+              9000.0
+            ]
+          ],
+          [
+            [
+              2,
+              "Water",
+              "2026-12-06",
+              "",
+              2.0
+            ],
+            [
+              1,
+              "Water",
+              "2026-12-05",
+              "",
+              3.0
+            ]
+          ],
+          [
+            [
+              4,
+              "Water",
+              "2026-12-07",
+              "",
+              4.0
+            ],
+            [
+              2,
+              "Water",
+              "2026-12-06",
+              "",
+              2.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Delete an entry",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "add_entry",
+              "Water",
+              "2026-12-07",
+              3
+            ],
+            [
+              "delete_entry",
+              1
+            ],
+            [
+              "delete_entry",
+              1
+            ],
+            [
+              "entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          1,
+          true,
+          false,
+          []
+        ]
+      }
+    },
+    {
+      "name": "Undo down to zero",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "add",
+              1
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "add",
+              -1
+            ],
+            [
+              "entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          {
+            "value": 1.0,
+            "entries": 1
+          },
+          {
+            "value": null,
+            "entries": 0
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "Set None deletes",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Weight",
+              "number",
+              "last"
+            ],
+            [
+              "log",
+              "Weight",
+              "2026-12-07",
+              "set",
+              80
+            ],
+            [
+              "log",
+              "Weight",
+              "2026-12-07",
+              "set",
+              null
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Weight",
+          {
+            "value": 80.0,
+            "entries": 1
+          },
+          {
+            "value": null,
+            "entries": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Upgrading an old database",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "list_metrics"
+            ],
+            [
+              "set_up"
+            ],
+            [
+              "list_metrics"
+            ]
+          ],
+          true
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            [
+              "Water",
+              "count",
+              "sum"
+            ],
+            [
+              "Weight",
+              "number",
+              "sum"
+            ]
+          ],
+          null,
+          [
+            [
+              "Water",
+              "count",
+              "sum"
+            ],
+            [
+              "Weight",
+              "number",
+              "sum"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A day with nothing logged",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "day_value",
+              "Water",
+              "2026-12-07"
+            ],
+            [
+              "entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          {
+            "value": null,
+            "entries": 0
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "Unknown metric",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "log",
+              "Nope",
+              "2026-12-07",
+              "add",
+              1
+            ],
+            [
+              "day_value",
+              "Nope",
+              "2026-12-07"
+            ],
+            [
+              "add_entry",
+              "Nope",
+              "2026-12-07",
+              1
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "LookupError"
+          },
+          {
+            "error": "LookupError"
+          },
+          {
+            "error": "LookupError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bad kind, aggregate, mode and duplicate",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water",
+              "liquid"
+            ],
+            [
+              "create_metric",
+              "Water",
+              "count",
+              "median"
+            ],
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "double",
+              1
+            ],
+            [
+              "log",
+              "Water",
+              "2026-12-07",
+              "add",
+              null
+            ],
+            [
+              "create_metric",
+              "  "
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "ValueError"
+          },
+          {
+            "error": "ValueError"
+          },
+          "Water",
+          {
+            "error": "ValueError"
+          },
+          {
+            "error": "ValueError"
+          },
+          {
+            "error": "ValueError"
+          },
+          {
+            "error": "ValueError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A clashing entry and page 0",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_metric",
+              "Water"
+            ],
+            [
+              "add_entry",
+              "Water",
+              "2026-12-07",
+              1,
+              "09:00"
+            ],
+            [
+              "add_entry",
+              "Water",
+              "2026-12-07",
+              2,
+              "09:00"
+            ],
+            [
+              "entries",
+              {
+                "page": 0
+              }
+            ],
+            [
+              "entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Water",
+          1,
+          {
+            "error": "ValueError"
+          },
+          {
+            "error": "ValueError"
+          },
+          [
+            [
+              1,
+              "Water",
+              "2026-12-07",
+              "09:00",
+              1.0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Open two accounts",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              10
+            ],
+            [
+              "balances"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          10,
+          [
+            [
+              "Ada",
+              50
+            ],
+            [
+              "Bo",
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A transfer",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              10
+            ],
+            [
+              "transfer",
+              "Ada",
+              "Bo",
+              30
+            ],
+            [
+              "balances"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          10,
+          [
+            20,
+            40
+          ],
+          [
+            [
+              "Ada",
+              20
+            ],
+            [
+              "Bo",
+              40
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Paying bills",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "pay_bills",
+              "Ada",
+              [
+                10,
+                15,
+                5
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          20
+        ]
+      }
+    },
+    {
+      "name": "Two transfers back and forth",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              10
+            ],
+            [
+              "transfer",
+              "Ada",
+              "Bo",
+              5
+            ],
+            [
+              "transfer",
+              "Bo",
+              "Ada",
+              15
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          10,
+          [
+            45,
+            15
+          ],
+          [
+            0,
+            60
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Looking up a balance",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Cy"
+            ],
+            [
+              "balance",
+              "Cy"
+            ],
+            [
+              "balance",
+              "Nobody"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          0,
+          0,
+          {
+            "error": "LookupError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Transfer everything",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              0
+            ],
+            [
+              "transfer",
+              "Ada",
+              "Bo",
+              50
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          0,
+          [
+            0,
+            50
+          ]
+        ]
+      }
+    },
+    {
+      "name": "No bills to pay",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "pay_bills",
+              "Ada",
+              []
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "Not enough money",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              10
+            ],
+            [
+              "transfer",
+              "Bo",
+              "Ada",
+              11
+            ],
+            [
+              "balances"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          10,
+          {
+            "error": "ValueError"
+          },
+          [
+            [
+              "Ada",
+              50
+            ],
+            [
+              "Bo",
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Transfer to an unknown account",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              10
+            ],
+            [
+              "transfer",
+              "Ada",
+              "Nobody",
+              30
+            ],
+            [
+              "balances"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          10,
+          {
+            "error": "LookupError"
+          },
+          [
+            [
+              "Ada",
+              50
+            ],
+            [
+              "Bo",
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A bill too many",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "pay_bills",
+              "Ada",
+              [
+                20,
+                20,
+                20
+              ]
+            ],
+            [
+              "balances"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          {
+            "error": "ValueError"
+          },
+          [
+            [
+              "Ada",
+              50
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A negative transfer",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "open_account",
+              "Ada",
+              50
+            ],
+            [
+              "open_account",
+              "Bo",
+              10
+            ],
+            [
+              "transfer",
+              "Ada",
+              "Bo",
+              -5
+            ],
+            [
+              "balances"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          50,
+          10,
+          {
+            "error": "ValueError"
+          },
+          [
+            [
+              "Ada",
+              50
+            ],
+            [
+              "Bo",
+              10
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

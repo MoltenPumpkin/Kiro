@@ -1,0 +1,17 @@
+{
+  "title": "033 Page Turner",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py`, which loads 12 sample books (Le Guin, Butler, Herbert, Asimov, Gibson, Simmons, Jemisin, Leckie) into a fresh database first. Each step is a function name and its keyword arguments.",
+  "cases": [
+    {"name": "First page, A-Z", "group": "normal", "input": {"call": "probe.play", "args": [[["search", {}]]]}},
+    {"name": "One author, newest first", "group": "normal", "input": {"call": "probe.play", "args": [[["search", {"author": "Ursula K. Le Guin", "sort": "year"}]]]}},
+    {"name": "Books from the 1960s and 70s", "group": "normal", "input": {"call": "probe.play", "args": [[["search", {"year_from": 1960, "year_to": 1979, "sort": "year", "per_page": 10}]]]}},
+    {"name": "Sorted by author", "group": "normal", "input": {"call": "probe.play", "args": [[["search", {"sort": "author", "per_page": 4}]]]}},
+    {"name": "Counting pages", "group": "normal", "input": {"call": "probe.play", "args": [[["page_count", {}], ["page_count", {"per_page": 4}], ["page_count", {"author": "Isaac Asimov"}]]]}},
+    {"name": "The last, half-full page", "group": "edge", "input": {"call": "probe.play", "args": [[["search", {"page": 3}]]]}},
+    {"name": "A page past the end", "group": "edge", "input": {"call": "probe.play", "args": [[["search", {"page": 9}]]]}},
+    {"name": "Years are inclusive", "group": "edge", "input": {"call": "probe.play", "args": [[["search", {"year_from": 1969, "year_to": 1969}]]]}},
+    {"name": "An unknown sort", "group": "invalid", "input": {"call": "probe.play", "args": [[["search", {"sort": "pages"}]]]}},
+    {"name": "Page 0", "group": "invalid", "input": {"call": "probe.play", "args": [[["search", {"page": 0}]]]}},
+    {"name": "Sorting by an injected column", "group": "invalid", "input": {"call": "probe.play", "args": [[["search", {"sort": "title; DROP TABLE books"}], ["all_titles", {}]]]}}
+  ]
+}

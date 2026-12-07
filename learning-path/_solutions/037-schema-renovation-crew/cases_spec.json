@@ -1,0 +1,17 @@
+{
+  "title": "037 Schema Renovation Crew",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py`. Unlike earlier probes, it starts from an OLD database: `create_old_layout` makes the first release's `notes` table (id, text) holding 'Buy milk' and 'Call Gran'.",
+  "cases": [
+    {"name": "Upgrade an old database", "group": "normal", "input": {"call": "probe.play", "args": [[["upgrade"]]]}},
+    {"name": "The columns after the upgrade", "group": "normal", "input": {"call": "probe.play", "args": [[["upgrade"], ["columns", "notes"], ["columns", "tags"]]]}},
+    {"name": "Old notes survive", "group": "normal", "input": {"call": "probe.play", "args": [[["upgrade"], ["all_notes"]]]}},
+    {"name": "New features work after the upgrade", "group": "normal", "input": {"call": "probe.play", "args": [[["upgrade"], ["add_note", "Pay rent", true], ["tag_note", 3, "money"], ["all_notes"]]]}},
+    {"name": "The tables after the upgrade", "group": "normal", "input": {"call": "probe.play", "args": [[["tables"], ["upgrade"], ["tables"]]]}},
+    {"name": "Upgrading twice", "group": "edge", "input": {"call": "probe.play", "args": [[["upgrade"], ["upgrade"]]]}},
+    {"name": "A new install's tables on an old file", "group": "edge", "note": "IF NOT EXISTS skips the old notes table, so its columns are still missing", "input": {"call": "probe.play", "args": [[["create_new_layout"], ["columns", "notes"], ["upgrade"]]]}},
+    {"name": "The columns before the upgrade", "group": "edge", "input": {"call": "probe.play", "args": [[["columns", "notes"]]]}},
+    {"name": "A table that doesn't exist", "group": "invalid", "input": {"call": "probe.play", "args": [[["columns", "tags"], ["columns", "nothing_here"]]]}},
+    {"name": "A new feature before the upgrade", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_note", "Pay rent", true], ["tag_note", 1, "home"], ["all_notes"]]]}},
+    {"name": "An empty note", "group": "invalid", "input": {"call": "probe.play", "args": [[["upgrade"], ["add_note", "   "]]]}}
+  ]
+}

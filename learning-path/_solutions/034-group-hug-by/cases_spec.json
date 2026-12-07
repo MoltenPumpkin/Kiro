@@ -1,0 +1,17 @@
+{
+  "title": "034 Group Hug By",
+  "intro": "Each case calls `play(steps)` (or `play(steps, visits)`) from `tests/probe.py`. Without `visits`, the probe loads 10 sample visits by Ana (4), Bo (3), Cy (2) and Di (1), from 2026-11-28 to 2026-12-06.",
+  "cases": [
+    {"name": "Visits per member", "group": "normal", "input": {"call": "probe.play", "args": [[["visits_per_member"]]]}},
+    {"name": "Minutes per member", "group": "normal", "input": {"call": "probe.play", "args": [[["minutes_per_member"]]]}},
+    {"name": "Ana's first and last visits", "group": "normal", "input": {"call": "probe.play", "args": [[["first_and_last", "Ana"]]]}},
+    {"name": "The busiest day", "group": "normal", "input": {"call": "probe.play", "args": [[["busiest_day"]]]}},
+    {"name": "Regulars", "group": "normal", "input": {"call": "probe.play", "args": [[["regulars", 3], ["regulars", 1]]]}},
+    {"name": "Monthly", "group": "normal", "input": {"call": "probe.play", "args": [[["monthly"]]]}},
+    {"name": "Someone who never came", "group": "edge", "input": {"call": "probe.play", "args": [[["first_and_last", "Zed"]]]}},
+    {"name": "An empty club", "group": "edge", "input": {"call": "probe.play", "args": [[["visits_per_member"], ["busiest_day"], ["monthly"], ["regulars", 1]], []]}},
+    {"name": "A tie for the busiest day", "group": "edge", "input": {"call": "probe.play", "args": [[["busiest_day"], ["visits_per_member"]], [["Bo", "2026-12-02", 10], ["Ana", "2026-12-02", 20], ["Ana", "2026-12-01", 30], ["Bo", "2026-12-01", 40]]]}},
+    {"name": "Nobody visits that often", "group": "invalid", "input": {"call": "probe.play", "args": [[["regulars", 99]]]}},
+    {"name": "A negative minimum", "group": "invalid", "input": {"call": "probe.play", "args": [[["regulars", -1]]]}}
+  ]
+}

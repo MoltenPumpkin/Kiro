@@ -1,0 +1,19 @@
+{
+  "title": "040 Boss: The Storage Engine",
+  "intro": "Each case calls `play(steps)` (or `play(steps, old)`) from `tests/probe.py`. It runs `set_up` on a fresh database, then each step. A dictionary at the end of a step is passed as keyword arguments. With `old` true, the database starts in the OLD layout with Water and Weight.",
+  "cases": [
+    {"name": "Create and list metrics", "group": "normal", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["create_metric", " Weight ", "number", "last"], ["create_metric", "Mood", "number", "avg"], ["list_metrics"]]]}},
+    {"name": "Log add", "group": "normal", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["log", "Water", "2026-12-07", "add", 1], ["log", "Water", "2026-12-07", "add", 1], ["log", "Water", "2026-12-07", "add", 2]]]}},
+    {"name": "Log set replaces", "group": "normal", "input": {"call": "probe.play", "args": [[["create_metric", "Weight", "number", "last"], ["log", "Weight", "2026-12-07", "set", 80.5], ["log", "Weight", "2026-12-07", "set", 80.1], ["entries"]]]}},
+    {"name": "Timed entries and aggregates", "group": "normal", "input": {"call": "probe.play", "args": [[["create_metric", "Mood", "number", "avg"], ["create_metric", "Pulse", "number", "last"], ["add_entry", "Mood", "2026-12-07", 6, "07:00"], ["add_entry", "Mood", "2026-12-07", 9, "12:00"], ["add_entry", "Mood", "2026-12-07", 7, "20:00"], ["add_entry", "Pulse", "2026-12-07", 61, "20:00"], ["add_entry", "Pulse", "2026-12-07", 58, "07:00"], ["day_value", "Mood", "2026-12-07"], ["day_value", "Pulse", "2026-12-07"]]]}},
+    {"name": "Paging and filters", "group": "normal", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["create_metric", "Steps"], ["add_entry", "Water", "2026-12-05", 3], ["add_entry", "Water", "2026-12-06", 2], ["add_entry", "Steps", "2026-12-06", 9000], ["add_entry", "Water", "2026-12-07", 4], ["entries", {"per_page": 2}], ["entries", {"per_page": 2, "page": 2}], ["entries", {"metric": "Water", "start": "2026-12-06"}]]]}},
+    {"name": "Delete an entry", "group": "normal", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["add_entry", "Water", "2026-12-07", 3], ["delete_entry", 1], ["delete_entry", 1], ["entries"]]]}},
+    {"name": "Undo down to zero", "group": "edge", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["log", "Water", "2026-12-07", "add", 1], ["log", "Water", "2026-12-07", "add", -1], ["entries"]]]}},
+    {"name": "Set None deletes", "group": "edge", "input": {"call": "probe.play", "args": [[["create_metric", "Weight", "number", "last"], ["log", "Weight", "2026-12-07", "set", 80], ["log", "Weight", "2026-12-07", "set", null]]]}},
+    {"name": "Upgrading an old database", "group": "edge", "input": {"call": "probe.play", "args": [[["list_metrics"], ["set_up"], ["list_metrics"]], true]}},
+    {"name": "A day with nothing logged", "group": "edge", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["day_value", "Water", "2026-12-07"], ["entries"]]]}},
+    {"name": "Unknown metric", "group": "invalid", "input": {"call": "probe.play", "args": [[["log", "Nope", "2026-12-07", "add", 1], ["day_value", "Nope", "2026-12-07"], ["add_entry", "Nope", "2026-12-07", 1]]]}},
+    {"name": "Bad kind, aggregate, mode and duplicate", "group": "invalid", "input": {"call": "probe.play", "args": [[["create_metric", "Water", "liquid"], ["create_metric", "Water", "count", "median"], ["create_metric", "Water"], ["create_metric", "Water"], ["log", "Water", "2026-12-07", "double", 1], ["log", "Water", "2026-12-07", "add", null], ["create_metric", "  "]]]}},
+    {"name": "A clashing entry and page 0", "group": "invalid", "input": {"call": "probe.play", "args": [[["create_metric", "Water"], ["add_entry", "Water", "2026-12-07", 1, "09:00"], ["add_entry", "Water", "2026-12-07", 2, "09:00"], ["entries", {"page": 0}], ["entries"]]]}}
+  ]
+}

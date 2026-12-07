@@ -1,0 +1,343 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Visits per member",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "visits_per_member"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            [
+              "Ana",
+              4
+            ],
+            [
+              "Bo",
+              3
+            ],
+            [
+              "Cy",
+              2
+            ],
+            [
+              "Di",
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Minutes per member",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "minutes_per_member"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            [
+              "Ana",
+              255
+            ],
+            [
+              "Bo",
+              225
+            ],
+            [
+              "Cy",
+              70
+            ],
+            [
+              "Di",
+              15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Ana's first and last visits",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "first_and_last",
+              "Ana"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "2026-11-28",
+            "2026-12-05"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The busiest day",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "busiest_day"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "2026-12-01",
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Regulars",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "regulars",
+              3
+            ],
+            [
+              "regulars",
+              1
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "Ana",
+            "Bo"
+          ],
+          [
+            "Ana",
+            "Bo",
+            "Cy",
+            "Di"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Monthly",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "monthly"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            [
+              "2026-11",
+              3,
+              65.0
+            ],
+            [
+              "2026-12",
+              7,
+              52.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Someone who never came",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "first_and_last",
+              "Zed"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An empty club",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "visits_per_member"
+            ],
+            [
+              "busiest_day"
+            ],
+            [
+              "monthly"
+            ],
+            [
+              "regulars",
+              1
+            ]
+          ],
+          []
+        ]
+      },
+      "expected": {
+        "returns": [
+          [],
+          null,
+          [],
+          []
+        ]
+      }
+    },
+    {
+      "name": "A tie for the busiest day",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "busiest_day"
+            ],
+            [
+              "visits_per_member"
+            ]
+          ],
+          [
+            [
+              "Bo",
+              "2026-12-02",
+              10
+            ],
+            [
+              "Ana",
+              "2026-12-02",
+              20
+            ],
+            [
+              "Ana",
+              "2026-12-01",
+              30
+            ],
+            [
+              "Bo",
+              "2026-12-01",
+              40
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "2026-12-01",
+            2
+          ],
+          [
+            [
+              "Ana",
+              2
+            ],
+            [
+              "Bo",
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Nobody visits that often",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "regulars",
+              99
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          []
+        ]
+      }
+    },
+    {
+      "name": "A negative minimum",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "regulars",
+              -1
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "Ana",
+            "Bo",
+            "Cy",
+            "Di"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "031 First Day at SQLite School",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py`: it makes a fresh, empty in-memory database, runs `create_tables`, then each step in order (the connection is passed first automatically). The result has one entry per step.",
+  "cases": [
+    {"name": "Enroll two and list them", "group": "normal", "input": {"call": "probe.play", "args": [[["enroll", "Ada", 7], ["enroll", "Alan", 8], ["list_students"]]]}},
+    {"name": "Counting", "group": "normal", "input": {"call": "probe.play", "args": [[["enroll", "Ada", 7], ["enroll", "Alan", 8], ["enroll", "Grace", 7], ["count_students"]]]}},
+    {"name": "Everyone in grade 7", "group": "normal", "input": {"call": "probe.play", "args": [[["enroll", "Ada", 7], ["enroll", "Alan", 8], ["enroll", "Grace", 7], ["in_grade", 7]]]}},
+    {"name": "Names are stripped", "group": "normal", "input": {"call": "probe.play", "args": [[["enroll", "  Katherine  ", 9], ["list_students"]]]}},
+    {"name": "Two students with the same name", "group": "normal", "input": {"call": "probe.play", "args": [[["enroll", "Sam", 6], ["enroll", "Sam", 6], ["count_students"], ["in_grade", 6]]]}},
+    {"name": "Nobody enrolled yet", "group": "edge", "input": {"call": "probe.play", "args": [[["count_students"], ["list_students"]]]}},
+    {"name": "A grade with nobody in it", "group": "edge", "input": {"call": "probe.play", "args": [[["enroll", "Ada", 7], ["in_grade", 12]]]}},
+    {"name": "A name with an apostrophe", "group": "edge", "input": {"call": "probe.play", "args": [[["enroll", "Shaquille O'Neal", 10], ["list_students"]]]}},
+    {"name": "A blank name", "group": "invalid", "input": {"call": "probe.play", "args": [[["enroll", "   ", 7], ["count_students"]]]}},
+    {"name": "No grade", "group": "invalid", "note": "NOT NULL refuses it", "input": {"call": "probe.play", "args": [[["enroll", "Ada", null], ["count_students"]]]}}
+  ]
+}

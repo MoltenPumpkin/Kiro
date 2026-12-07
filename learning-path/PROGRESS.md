@@ -16,7 +16,7 @@
 | 1 First steps in Python | 1–10 | yes | yes | yes |
 | 2 Programs that remember | 11–20 | yes | yes | yes |
 | 3 The brain: logic and tests | 21–30 | yes | yes | yes |
-| 4 Storing data with SQLite | 31–40 | – | – | – |
+| 4 Storing data with SQLite | 31–40 | yes | yes | yes |
 | 5 The web backend | 41–50 | – | – | – |
 | 6 Browser foundations | 51–60 | – | – | – |
 | 7 Vue 3 with the full toolchain | 61–70 | – | – | – |
@@ -81,3 +81,15 @@
 - **Kiro fidelity.** Assignments 26 and 30 copy Kiro's real rules
   (`heatScale`, `aggregate`, `is_done`, `streaks`, `overview`) with small
   simplifications, so the learner's results match what Kiro shows.
+- **SQLite cases (unit 4).** Each case is a list of steps run by
+  `tests/probe.py`'s `play(steps)` on a fresh in-memory database, so the
+  result also shows what happened after an error (e.g. balances after a
+  failed transfer). Most probes come from `scripts/templates/probe_sqlite.py`;
+  33, 34 and 40 have their own (sample data, keyword arguments, an old
+  layout).
+- **Plan text isn't compared (39).** `EXPLAIN QUERY PLAN` wording changes
+  between SQLite versions, so the cases check `uses_index` (True/False),
+  never the plan text. A search on `day` alone picks `SELECT id, value`,
+  because `SELECT id` alone can be answered by scanning the covering index.
+- **Test imports (37, 40).** Test files import `harness` before the module
+  under test, because the harness puts the code folder on `sys.path`.

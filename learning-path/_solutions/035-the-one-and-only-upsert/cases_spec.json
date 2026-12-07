@@ -1,0 +1,17 @@
+{
+  "title": "035 The One and Only Upsert",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py` on a fresh database (see assignment 31).",
+  "cases": [
+    {"name": "Award, then a duplicate", "group": "normal", "input": {"call": "probe.play", "args": [[["award", "2026-12-07", "gold"], ["award", "2026-12-07", "gold"], ["shelf"]]]}},
+    {"name": "Set replaces", "group": "normal", "input": {"call": "probe.play", "args": [[["set_count", "2026-12-07", "gold", 3], ["set_count", "2026-12-07", "gold", 5], ["shelf"]]]}},
+    {"name": "Add to", "group": "normal", "input": {"call": "probe.play", "args": [[["add_to", "2026-12-07", "gold"], ["add_to", "2026-12-07", "gold", 2], ["shelf"]]]}},
+    {"name": "Different kinds and days are separate", "group": "normal", "input": {"call": "probe.play", "args": [[["add_to", "2026-12-07", "gold"], ["add_to", "2026-12-07", "silver", 4], ["add_to", "2026-12-06", "gold", 2], ["shelf"]]]}},
+    {"name": "Add to an awarded trophy", "group": "normal", "input": {"call": "probe.play", "args": [[["award", "2026-12-07", "bronze"], ["add_to", "2026-12-07", "bronze", 2], ["count_of", "2026-12-07", "bronze"]]]}},
+    {"name": "Set to zero keeps the spot", "group": "edge", "input": {"call": "probe.play", "args": [[["add_to", "2026-12-07", "gold", 2], ["set_count", "2026-12-07", "gold", 0], ["shelf"]]]}},
+    {"name": "Adding a negative amount", "group": "edge", "input": {"call": "probe.play", "args": [[["set_count", "2026-12-07", "gold", 5], ["add_to", "2026-12-07", "gold", -2]]]}},
+    {"name": "No spot yet", "group": "edge", "input": {"call": "probe.play", "args": [[["count_of", "2026-12-07", "gold"], ["shelf"]]]}},
+    {"name": "Setting a negative count", "group": "invalid", "input": {"call": "probe.play", "args": [[["set_count", "2026-12-07", "gold", -1], ["shelf"]]]}},
+    {"name": "Taking away more than there is", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_to", "2026-12-07", "gold", 3], ["add_to", "2026-12-07", "gold", -5], ["count_of", "2026-12-07", "gold"]]]}},
+    {"name": "Taking away from nothing", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_to", "2026-12-07", "gold", -1], ["shelf"]]]}}
+  ]
+}

@@ -1,0 +1,396 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Award, then a duplicate",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "award",
+              "2026-12-07",
+              "gold"
+            ],
+            [
+              "award",
+              "2026-12-07",
+              "gold"
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          {
+            "error": "IntegrityError"
+          },
+          [
+            [
+              "2026-12-07",
+              "gold",
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Set replaces",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "set_count",
+              "2026-12-07",
+              "gold",
+              3
+            ],
+            [
+              "set_count",
+              "2026-12-07",
+              "gold",
+              5
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          3,
+          5,
+          [
+            [
+              "2026-12-07",
+              "gold",
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Add to",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_to",
+              "2026-12-07",
+              "gold"
+            ],
+            [
+              "add_to",
+              "2026-12-07",
+              "gold",
+              2
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          3,
+          [
+            [
+              "2026-12-07",
+              "gold",
+              3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Different kinds and days are separate",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_to",
+              "2026-12-07",
+              "gold"
+            ],
+            [
+              "add_to",
+              "2026-12-07",
+              "silver",
+              4
+            ],
+            [
+              "add_to",
+              "2026-12-06",
+              "gold",
+              2
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          4,
+          2,
+          [
+            [
+              "2026-12-06",
+              "gold",
+              2
+            ],
+            [
+              "2026-12-07",
+              "gold",
+              1
+            ],
+            [
+              "2026-12-07",
+              "silver",
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Add to an awarded trophy",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "award",
+              "2026-12-07",
+              "bronze"
+            ],
+            [
+              "add_to",
+              "2026-12-07",
+              "bronze",
+              2
+            ],
+            [
+              "count_of",
+              "2026-12-07",
+              "bronze"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "name": "Set to zero keeps the spot",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_to",
+              "2026-12-07",
+              "gold",
+              2
+            ],
+            [
+              "set_count",
+              "2026-12-07",
+              "gold",
+              0
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          2,
+          0,
+          [
+            [
+              "2026-12-07",
+              "gold",
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Adding a negative amount",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "set_count",
+              "2026-12-07",
+              "gold",
+              5
+            ],
+            [
+              "add_to",
+              "2026-12-07",
+              "gold",
+              -2
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "name": "No spot yet",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "count_of",
+              "2026-12-07",
+              "gold"
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          []
+        ]
+      }
+    },
+    {
+      "name": "Setting a negative count",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "set_count",
+              "2026-12-07",
+              "gold",
+              -1
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "ValueError"
+          },
+          []
+        ]
+      }
+    },
+    {
+      "name": "Taking away more than there is",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_to",
+              "2026-12-07",
+              "gold",
+              3
+            ],
+            [
+              "add_to",
+              "2026-12-07",
+              "gold",
+              -5
+            ],
+            [
+              "count_of",
+              "2026-12-07",
+              "gold"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          3,
+          {
+            "error": "ValueError"
+          },
+          3
+        ]
+      }
+    },
+    {
+      "name": "Taking away from nothing",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_to",
+              "2026-12-07",
+              "gold",
+              -1
+            ],
+            [
+              "shelf"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "ValueError"
+          },
+          []
+        ]
+      }
+    }
+  ]
+}

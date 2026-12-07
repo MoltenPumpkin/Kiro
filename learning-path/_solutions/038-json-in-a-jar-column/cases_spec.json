@@ -1,0 +1,17 @@
+{
+  "title": "038 JSON in a Jar Column",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py` on a fresh database (see assignment 31). These cases pass before AND after the refactor.",
+  "cases": [
+    {"name": "A new player gets the defaults", "group": "normal", "input": {"call": "probe.play", "args": [[["add_player", "Ada"]]]}},
+    {"name": "Change two settings", "group": "normal", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"volume": 3, "theme": "dark"}]]]}},
+    {"name": "Yes/no settings", "group": "normal", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"music": false, "hints": 0}]]]}},
+    {"name": "Reset", "group": "normal", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"difficulty": "hard", "language": "fr"}], ["reset", "Ada"]]]}},
+    {"name": "Players are separate", "group": "normal", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["add_player", "Bo"], ["change_settings", "Ada", {"volume": 1}], ["get_settings", "Bo"]]]}},
+    {"name": "No changes", "group": "edge", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {}]]]}},
+    {"name": "The lowest and highest volume", "group": "edge", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"volume": 0}], ["change_settings", "Ada", {"volume": 10}]]]}},
+    {"name": "An unknown setting", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"colour": "red"}]]]}},
+    {"name": "One bad value changes nothing", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"volume": 3, "theme": "pink"}], ["get_settings", "Ada"]]]}},
+    {"name": "Volume 11", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["change_settings", "Ada", {"volume": 11}]]]}},
+    {"name": "Unknown and duplicate players", "group": "invalid", "input": {"call": "probe.play", "args": [[["add_player", "Ada"], ["add_player", "Ada"], ["get_settings", "Zed"], ["reset", "Zed"]]]}}
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "First page, A-Z",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {}
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "A Wizard of Earthsea",
+            "Ancillary Justice",
+            "Dune",
+            "Foundation",
+            "Hyperion"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "One author, newest first",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "author": "Ursula K. Le Guin",
+                "sort": "year"
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "The Dispossessed",
+            "The Left Hand of Darkness",
+            "A Wizard of Earthsea"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Books from the 1960s and 70s",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "year_from": 1960,
+                "year_to": 1979,
+                "sort": "year",
+                "per_page": 10
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "Kindred",
+            "The Dispossessed",
+            "The Left Hand of Darkness",
+            "A Wizard of Earthsea",
+            "Dune"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Sorted by author",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "sort": "author",
+                "per_page": 4
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "Ancillary Justice",
+            "Hyperion",
+            "Dune",
+            "Foundation"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Counting pages",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "page_count",
+              {}
+            ],
+            [
+              "page_count",
+              {
+                "per_page": 4
+              }
+            ],
+            [
+              "page_count",
+              {
+                "author": "Isaac Asimov"
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "name": "The last, half-full page",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "page": 3
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "The Fifth Season",
+            "The Left Hand of Darkness"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A page past the end",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "page": 9
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          []
+        ]
+      }
+    },
+    {
+      "name": "Years are inclusive",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "year_from": 1969,
+                "year_to": 1969
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "The Left Hand of Darkness"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An unknown sort",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "sort": "pages"
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "ValueError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Page 0",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "page": 0
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "ValueError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sorting by an injected column",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              {
+                "sort": "title; DROP TABLE books"
+              }
+            ],
+            [
+              "all_titles",
+              {}
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "ValueError"
+          },
+          [
+            "A Wizard of Earthsea",
+            "Ancillary Justice",
+            "Dune",
+            "Foundation",
+            "Hyperion",
+            "I, Robot",
+            "Kindred",
+            "Neuromancer",
+            "Parable of the Sower",
+            "The Dispossessed",
+            "The Fifth Season",
+            "The Left Hand of Darkness"
+          ]
+        ]
+      }
+    }
+  ]
+}

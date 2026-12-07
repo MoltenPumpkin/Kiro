@@ -1,0 +1,17 @@
+{
+  "title": "036 All or Nothing Bank",
+  "intro": "Each case calls `play(steps)` from `tests/probe.py` on a fresh database (see assignment 31). Look at the balances *after* a failed step: nothing may have moved.",
+  "cases": [
+    {"name": "Open two accounts", "group": "normal", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 10], ["balances"]]]}},
+    {"name": "A transfer", "group": "normal", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 10], ["transfer", "Ada", "Bo", 30], ["balances"]]]}},
+    {"name": "Paying bills", "group": "normal", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["pay_bills", "Ada", [10, 15, 5]]]]}},
+    {"name": "Two transfers back and forth", "group": "normal", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 10], ["transfer", "Ada", "Bo", 5], ["transfer", "Bo", "Ada", 15]]]}},
+    {"name": "Looking up a balance", "group": "normal", "input": {"call": "probe.play", "args": [[["open_account", "Cy"], ["balance", "Cy"], ["balance", "Nobody"]]]}},
+    {"name": "Transfer everything", "group": "edge", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 0], ["transfer", "Ada", "Bo", 50]]]}},
+    {"name": "No bills to pay", "group": "edge", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["pay_bills", "Ada", []]]]}},
+    {"name": "Not enough money", "group": "invalid", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 10], ["transfer", "Bo", "Ada", 11], ["balances"]]]}},
+    {"name": "Transfer to an unknown account", "group": "invalid", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 10], ["transfer", "Ada", "Nobody", 30], ["balances"]]]}},
+    {"name": "A bill too many", "group": "invalid", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["pay_bills", "Ada", [20, 20, 20]], ["balances"]]]}},
+    {"name": "A negative transfer", "group": "invalid", "input": {"call": "probe.play", "args": [[["open_account", "Ada", 50], ["open_account", "Bo", 10], ["transfer", "Ada", "Bo", -5], ["balances"]]]}}
+  ]
+}

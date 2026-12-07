@@ -1,0 +1,356 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Sign and list",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Mia",
+              "Lovely cake!"
+            ],
+            [
+              "sign",
+              "Leo",
+              "Great coffee"
+            ],
+            [
+              "list_entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          2,
+          [
+            [
+              1,
+              "Mia",
+              "Lovely cake!"
+            ],
+            [
+              2,
+              "Leo",
+              "Great coffee"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Search a word",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Mia",
+              "Lovely cake!"
+            ],
+            [
+              "sign",
+              "Leo",
+              "Great coffee and CAKE"
+            ],
+            [
+              "search",
+              "cake"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          2,
+          [
+            [
+              1,
+              "Mia",
+              "Lovely cake!"
+            ],
+            [
+              2,
+              "Leo",
+              "Great coffee and CAKE"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An apostrophe",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Shaquille O'Neal",
+              "Tall chairs, please"
+            ],
+            [
+              "list_entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          [
+            [
+              1,
+              "Shaquille O'Neal",
+              "Tall chairs, please"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Delete an entry",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Mia",
+              "Hi"
+            ],
+            [
+              "delete_entry",
+              1
+            ],
+            [
+              "delete_entry",
+              1
+            ],
+            [
+              "entry_count"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          true,
+          false,
+          0
+        ]
+      }
+    },
+    {
+      "name": "A message with quotes",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Ana",
+              "The \"best\" café, isn't it?"
+            ],
+            [
+              "search",
+              "isn't"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          [
+            [
+              1,
+              "Ana",
+              "The \"best\" café, isn't it?"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Empty guestbook search",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "search",
+              "anything"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          []
+        ]
+      }
+    },
+    {
+      "name": "Searching for an apostrophe",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Jo",
+              "Don't stop"
+            ],
+            [
+              "sign",
+              "Al",
+              "Do stop"
+            ],
+            [
+              "search",
+              "'"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          2,
+          [
+            [
+              1,
+              "Jo",
+              "Don't stop"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An empty search matches everything",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Jo",
+              "a"
+            ],
+            [
+              "sign",
+              "Al",
+              "b"
+            ],
+            [
+              "search",
+              ""
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          2,
+          [
+            [
+              1,
+              "Jo",
+              "a"
+            ],
+            [
+              2,
+              "Al",
+              "b"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Injection in the search",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Mia",
+              "My secret"
+            ],
+            [
+              "sign",
+              "Leo",
+              "Another secret"
+            ],
+            [
+              "search",
+              "x' OR 'a'='a"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          2,
+          []
+        ]
+      }
+    },
+    {
+      "name": "Bobby Tables signs the book",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "sign",
+              "Robert'); DROP TABLE entries;--",
+              "hello"
+            ],
+            [
+              "entry_count"
+            ],
+            [
+              "list_entries"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          1,
+          [
+            [
+              1,
+              "Robert'); DROP TABLE entries;--",
+              "hello"
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

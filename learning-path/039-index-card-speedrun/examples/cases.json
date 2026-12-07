@@ -1,0 +1,386 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The day search, before and after",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "uses_index",
+              "SELECT id, value FROM events WHERE kind = ? AND day = ? ORDER BY id",
+              [
+                "run",
+                "2026-12-07"
+              ]
+            ],
+            [
+              "add_indexes"
+            ],
+            [
+              "uses_index",
+              "SELECT id, value FROM events WHERE kind = ? AND day = ? ORDER BY id",
+              [
+                "run",
+                "2026-12-07"
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          false,
+          null,
+          true
+        ]
+      }
+    },
+    {
+      "name": "Counting by kind uses a covering index",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_indexes"
+            ],
+            [
+              "uses_index",
+              "SELECT COUNT(*) FROM events WHERE kind = ?",
+              [
+                "swim"
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          true
+        ]
+      }
+    },
+    {
+      "name": "Importing twice",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_indexes"
+            ],
+            [
+              "import_event",
+              "strava",
+              "123",
+              "run",
+              "2026-12-07",
+              5.2
+            ],
+            [
+              "import_event",
+              "strava",
+              "123",
+              "run",
+              "2026-12-07",
+              5.2
+            ],
+            [
+              "count_kind",
+              "run"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          true,
+          false,
+          1
+        ]
+      }
+    },
+    {
+      "name": "The same id from two sources",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_indexes"
+            ],
+            [
+              "import_event",
+              "strava",
+              "123",
+              "run",
+              "2026-12-07",
+              5.2
+            ],
+            [
+              "import_event",
+              "garmin",
+              "123",
+              "run",
+              "2026-12-07",
+              5.2
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "name": "Same results with an index",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "fill",
+              12
+            ],
+            [
+              "events_on",
+              "swim",
+              "2020-01-06"
+            ],
+            [
+              "add_indexes"
+            ],
+            [
+              "events_on",
+              "swim",
+              "2020-01-06"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          12,
+          [
+            [
+              6,
+              5.0
+            ]
+          ],
+          null,
+          [
+            [
+              6,
+              5.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Manual events can repeat",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_indexes"
+            ],
+            [
+              "import_event",
+              "manual",
+              null,
+              "walk",
+              "2026-12-07",
+              1
+            ],
+            [
+              "import_event",
+              "manual",
+              null,
+              "walk",
+              "2026-12-07",
+              1
+            ],
+            [
+              "count_kind",
+              "walk"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          true,
+          true,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Adding the indexes twice",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_indexes"
+            ],
+            [
+              "add_indexes"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "The index can't help a search by day alone",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_indexes"
+            ],
+            [
+              "uses_index",
+              "SELECT id, value FROM events WHERE day = ?",
+              [
+                "2026-12-07"
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          false
+        ]
+      }
+    },
+    {
+      "name": "Without the index, duplicates get in",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "import_event",
+              "strava",
+              "123",
+              "run",
+              "2026-12-07",
+              5.2
+            ],
+            [
+              "import_event",
+              "strava",
+              "123",
+              "run",
+              "2026-12-07",
+              5.2
+            ],
+            [
+              "count_kind",
+              "run"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          true,
+          true,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Planning broken SQL",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "uses_index",
+              "SELECT FROM WHERE",
+              []
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OperationalError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A unique index on a table with duplicates",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_event",
+              "run",
+              "2026-12-07",
+              5,
+              "strava",
+              "123"
+            ],
+            [
+              "add_event",
+              "run",
+              "2026-12-07",
+              5,
+              "strava",
+              "123"
+            ],
+            [
+              "add_indexes"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          1,
+          2,
+          {
+            "error": "IntegrityError"
+          }
+        ]
+      }
+    }
+  ]
+}

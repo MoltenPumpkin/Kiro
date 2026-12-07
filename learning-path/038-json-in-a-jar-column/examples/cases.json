@@ -1,0 +1,508 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A new player gets the defaults",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Change two settings",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "volume": 3,
+                "theme": "dark"
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 3,
+            "music": true,
+            "theme": "dark",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Yes/no settings",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "music": false,
+                "hints": 0
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 7,
+            "music": false,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Reset",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "difficulty": "hard",
+                "language": "fr"
+              }
+            ],
+            [
+              "reset",
+              "Ada"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "fr",
+            "difficulty": "hard",
+            "hints": true
+          },
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Players are separate",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "add_player",
+              "Bo"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "volume": 1
+              }
+            ],
+            [
+              "get_settings",
+              "Bo"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 1,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "No changes",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {}
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "The lowest and highest volume",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "volume": 0
+              }
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "volume": 10
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 0,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "volume": 10,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "An unknown setting",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "colour": "red"
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "error": "KeyError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "One bad value changes nothing",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "volume": 3,
+                "theme": "pink"
+              }
+            ],
+            [
+              "get_settings",
+              "Ada"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "error": "ValueError"
+          },
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Volume 11",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "change_settings",
+              "Ada",
+              {
+                "volume": 11
+              }
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "error": "ValueError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Unknown and duplicate players",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "add_player",
+              "Ada"
+            ],
+            [
+              "get_settings",
+              "Zed"
+            ],
+            [
+              "reset",
+              "Zed"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "volume": 7,
+            "music": true,
+            "theme": "light",
+            "language": "en",
+            "difficulty": "normal",
+            "hints": true
+          },
+          {
+            "error": "ValueError"
+          },
+          {
+            "error": "LookupError"
+          },
+          {
+            "error": "LookupError"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Upgrade an old database",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "upgrade"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The columns after the upgrade",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "upgrade"
+            ],
+            [
+              "columns",
+              "notes"
+            ],
+            [
+              "columns",
+              "tags"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ],
+          [
+            "id",
+            "text",
+            "pinned",
+            "created"
+          ],
+          [
+            "id",
+            "note_id",
+            "tag"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Old notes survive",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "upgrade"
+            ],
+            [
+              "all_notes"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ],
+          [
+            [
+              1,
+              "Buy milk",
+              0,
+              ""
+            ],
+            [
+              2,
+              "Call Gran",
+              0,
+              ""
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "New features work after the upgrade",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "upgrade"
+            ],
+            [
+              "add_note",
+              "Pay rent",
+              true
+            ],
+            [
+              "tag_note",
+              3,
+              "money"
+            ],
+            [
+              "all_notes"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ],
+          3,
+          1,
+          [
+            [
+              1,
+              "Buy milk",
+              0,
+              ""
+            ],
+            [
+              2,
+              "Call Gran",
+              0,
+              ""
+            ],
+            [
+              3,
+              "Pay rent",
+              1,
+              ""
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The tables after the upgrade",
+      "group": "normal",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "tables"
+            ],
+            [
+              "upgrade"
+            ],
+            [
+              "tables"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "notes"
+          ],
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ],
+          [
+            "notes",
+            "tags"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Upgrading twice",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "upgrade"
+            ],
+            [
+              "upgrade"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "name": "A new install's tables on an old file",
+      "group": "edge",
+      "note": "IF NOT EXISTS skips the old notes table, so its columns are still missing",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "create_new_layout"
+            ],
+            [
+              "columns",
+              "notes"
+            ],
+            [
+              "upgrade"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          null,
+          [
+            "id",
+            "text"
+          ],
+          [
+            "add column notes.pinned",
+            "add column notes.created"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "The columns before the upgrade",
+      "group": "edge",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "columns",
+              "notes"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "id",
+            "text"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A table that doesn't exist",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "columns",
+              "tags"
+            ],
+            [
+              "columns",
+              "nothing_here"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [],
+          []
+        ]
+      }
+    },
+    {
+      "name": "A new feature before the upgrade",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "add_note",
+              "Pay rent",
+              true
+            ],
+            [
+              "tag_note",
+              1,
+              "home"
+            ],
+            [
+              "all_notes"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "error": "OperationalError"
+          },
+          {
+            "error": "OperationalError"
+          },
+          {
+            "error": "OperationalError"
+          }
+        ]
+      }
+    },
+    {
+      "name": "An empty note",
+      "group": "invalid",
+      "input": {
+        "call": "probe.play",
+        "args": [
+          [
+            [
+              "upgrade"
+            ],
+            [
+              "add_note",
+              "   "
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          [
+            "create table tags",
+            "add column notes.pinned",
+            "add column notes.created"
+          ],
+          {
+            "error": "ValueError"
+          }
+        ]
+      }
+    }
+  ]
+}
