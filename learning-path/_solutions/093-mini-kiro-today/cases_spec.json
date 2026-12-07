@@ -1,0 +1,958 @@
+{
+ "title": "093 mini-Kiro Today",
+ "lang": "fullstack",
+ "intro": "The page cases mount `App.vue` at `/` on 7 December 2026 with a fake API whose `GET /api/day` answers Water (count, 2), Sleep (number, nothing yet) and Stretch (yes / no, nothing yet). The API cases start `server.py` in an empty folder (changes carry `X-Kiro: 1`).",
+ "cases": [
+  {
+   "name": "The cards",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     }
+    },
+    "steps": [
+     [
+      "texts",
+      ".metric-card .metric-name"
+     ],
+     [
+      "texts",
+      ".metric-card .metric-value"
+     ],
+     [
+      "count",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "count",
+      ".metric-card:nth-child(2) .number-input"
+     ],
+     [
+      "attr",
+      ".metric-card:nth-child(3) .toggle",
+      "aria-pressed"
+     ],
+     [
+      "attr",
+      ".layout-cards",
+      "aria-pressed"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Adding one",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "value": 3,
+       "before": 2
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ],
+     [
+      "text",
+      ".toast-text"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Saving a number",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "value": 7.5,
+       "before": null
+      }
+     }
+    },
+    "steps": [
+     [
+      "fill",
+      ".number-input",
+      "7.5"
+     ],
+     [
+      "click",
+      ".save"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(2) .metric-value"
+     ],
+     [
+      "value",
+      ".number-input"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Ticking off a yes / no",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "json": {
+       "metric": "Stretch",
+       "date": "2026-12-07",
+       "value": 1,
+       "before": null
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".toggle"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "attr",
+      ".toggle",
+      "aria-pressed"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(3) .metric-value"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Undo",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": [
+      {
+       "json": {
+        "metric": "Water",
+        "date": "2026-12-07",
+        "value": 3,
+        "before": 2
+       }
+      },
+      {
+       "json": {
+        "metric": "Water",
+        "date": "2026-12-07",
+        "value": 2,
+        "before": 3
+       }
+      }
+     ]
+    },
+    "steps": [
+     [
+      "click",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ],
+     [
+      "click",
+      ".undo"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ],
+     [
+      "count",
+      ".toast"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Switching to cells",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".layout-cells"
+     ],
+     [
+      "classes",
+      ".metric-list"
+     ],
+     [
+      "attr",
+      ".layout-cells",
+      "aria-pressed"
+     ],
+     [
+      "storage",
+      "minikiro.layout"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Before the server answers",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "value": 3,
+       "before": 2
+      },
+      "hold": true
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ],
+     [
+      "classes",
+      ".metric-card:nth-child(1)"
+     ],
+     [
+      "count",
+      ".toast"
+     ],
+     [
+      "release"
+     ],
+     [
+      "classes",
+      ".metric-card:nth-child(1)"
+     ],
+     [
+      "text",
+      ".toast-text"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "The server knows better",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "value": 5,
+       "before": 4
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ]
+    ],
+    "note": "Someone logged 2 more on another device, so the server's total wins over the page's guess."
+   }
+  },
+  {
+   "name": "Cells remembered",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     }
+    },
+    "steps": [
+     [
+      "classes",
+      ".metric-list"
+     ],
+     [
+      "attr",
+      ".layout-cells",
+      "aria-pressed"
+     ]
+    ],
+    "storage": {
+     "minikiro.layout": "\"cells\""
+    }
+   }
+  },
+  {
+   "name": "The toast goes away",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "value": 3,
+       "before": 2
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "count",
+      ".toast"
+     ],
+     [
+      "tick",
+      4999
+     ],
+     [
+      "count",
+      ".toast"
+     ],
+     [
+      "tick",
+      1
+     ],
+     [
+      "count",
+      ".toast"
+     ]
+    ],
+    "timers": true
+   }
+  },
+  {
+   "name": "Rolling back",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     },
+     "POST /api/log": {
+      "status": 500,
+      "json": {
+       "error": "database is locked"
+      },
+      "hold": true
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".metric-card:nth-child(1) .plus"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ],
+     [
+      "release"
+     ],
+     [
+      "text",
+      ".metric-card:nth-child(1) .metric-value"
+     ],
+     [
+      "text",
+      ".error"
+     ],
+     [
+      "count",
+      ".toast"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "No number typed",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     }
+    },
+    "steps": [
+     [
+      "fill",
+      ".number-input",
+      "  "
+     ],
+     [
+      "click",
+      ".save"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "text",
+      ".hint"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A broken stored layout",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "router": "src/router.js",
+    "at": "/",
+    "pinia": true,
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/day?date=2026-12-07": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "color": "#338ced",
+        "position": 0,
+        "value": 2
+       },
+       {
+        "name": "Sleep",
+        "kind": "number",
+        "color": "#9b6dff",
+        "position": 1,
+        "value": null
+       },
+       {
+        "name": "Stretch",
+        "kind": "boolean",
+        "color": "#3fbf7f",
+        "position": 2,
+        "value": null
+       }
+      ]
+     }
+    },
+    "steps": [
+     [
+      "classes",
+      ".metric-list"
+     ],
+     [
+      "attr",
+      ".layout-cards",
+      "aria-pressed"
+     ]
+    ],
+    "storage": {
+     "minikiro.layout": "\"tiles\""
+    }
+   }
+  },
+  {
+   "name": "What was there before",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 2
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Nothing there before",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Sleep",
+       "kind": "number"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": 7.5
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Sleep",
+       "date": "2026-12-07",
+       "mode": "set",
+       "value": null
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

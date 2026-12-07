@@ -69,14 +69,25 @@ async function settle() {
     await flushPromises();
 }
 
-/** A fake `fetch`: answers from `api`, keyed "METHOD /path?query". */
-function fakeFetch(api, requests) {
+/**
+ * A fake `fetch`: answers from `api`, keyed "METHOD /path?query".
+ * A list of answers is used in order (the last one repeats). An answer with
+ * "hold": true waits until a ["release"] step, so a check can look at the
+ * page while the request is still on its way.
+ */
+function fakeFetch(api, requests, held) {
+    const used = {};
     return async (url, options = {}) => {
         const method = (options.method || "GET").toUpperCase();
         const address = new URL(String(url), "http://localhost").pathname + new URL(String(url), "http://localhost").search;
         const key = `${method} ${address}`;
         requests.push(options.body ? `${key} ${options.body}` : key);
-        const answer = api[key] ?? { status: 404, json: { error: "nothing here" } };
+        let answer = api[key] ?? { status: 404, json: { error: "nothing here" } };
+        if (Array.isArray(answer)) {
+            used[key] = (used[key] ?? -1) + 1;
+            answer = answer[Math.min(used[key], answer.length - 1)];
+        }
+        if (answer.hold) await new Promise((resolve) => held.push(resolve));
         const status = answer.status ?? 200;
         const body = "json" in answer ? JSON.stringify(answer.json) : answer.body ?? "";
         return new Response(status === 204 ? null : body, {
@@ -99,13 +110,14 @@ export async function mountCase(spec) {
     const requests = [];
     const warnings = [];
     const errors = [];
+    const held = [];
     const realFetch = globalThis.fetch;
     document.body.innerHTML = "";
     localStorage.clear();
     for (const [key, value] of Object.entries(spec.storage || {})) {
         localStorage.setItem(key, value);
     }
-    globalThis.fetch = fakeFetch(spec.api || {}, requests);
+    globalThis.fetch = fakeFetch(spec.api || {}, requests, held);
     if (spec.timers || spec.now) {
         // Fake clocks; setImmediate stays real so promises can still settle.
         vi.useFakeTimers({ toFake: spec.timers
@@ -148,7 +160,7 @@ export async function mountCase(spec) {
         });
         await settle();
         for (const step of spec.steps || []) {
-            const result = await doStep(step, wrapper, { requests, warnings, errors, router });
+            const result = await doStep(step, wrapper, { requests, warnings, errors, router, held });
             if (result !== NOTHING) found.push(plain(result));
         }
     } catch (error) {
@@ -214,6 +226,10 @@ async function doStep(step, wrapper, context) {
             break;
         case "tick":
             vi.advanceTimersByTime(selector);
+            break;
+        case "release":
+            // let every held request answer now
+            context.held.splice(0).forEach((resolve) => resolve());
             break;
         case "props":
             await wrapper.setProps(selector);

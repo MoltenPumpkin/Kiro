@@ -204,10 +204,7 @@ def describe_browser(case):
             line += " " + json.dumps(request["json"], ensure_ascii=False)
         parts.append(f"Sent to the server first: `{line}`\n")
     if spec.get("api"):
-        answers = "\n".join(f"{key} -> {value.get('status', 200)} "
-                            f"{json.dumps(value['json'], ensure_ascii=False) if 'json' in value else value.get('body', '')}"
-                            for key, value in spec["api"].items())
-        parts.append("The fake server answers (anything else gets a 404):\n\n" + block(answers, "text"))
+        parts.append(describe_api(spec["api"]))
     if "error" in result:
         parts.append(f"The page couldn't be tested. Last error line: `{result['error']}`\n")
         return "\n".join(parts)
@@ -221,6 +218,24 @@ def describe_browser(case):
         lines.append(text)
     parts.append("Steps, and what each check found:\n\n" + block("\n".join(lines), "text"))
     return "\n".join(parts)
+
+
+def describe_answer(value):
+    text = f"{value.get('status', 200)} "
+    text += json.dumps(value["json"], ensure_ascii=False) if "json" in value else value.get("body", "")
+    return text + ("   (held until `release`)" if value.get("hold") else "")
+
+
+def describe_api(api):
+    lines = []
+    for key, value in api.items():
+        if isinstance(value, list):
+            lines.append(f"{key} -> in turn:")
+            lines += [f"    {n}. {describe_answer(answer)}" for n, answer in enumerate(value, 1)]
+            lines.append("    (the last answer repeats)")
+        else:
+            lines.append(f"{key} -> {describe_answer(value)}")
+    return "The fake server answers (anything else gets a 404):\n\n" + block("\n".join(lines), "text")
 
 
 def describe_mount(case):
@@ -242,10 +257,7 @@ def describe_mount(case):
     if setup:
         parts.append("Mounted " + "; ".join(setup) + ".\n")
     if spec.get("api"):
-        answers = "\n".join(f"{key} -> {value.get('status', 200)} "
-                            f"{json.dumps(value['json'], ensure_ascii=False) if 'json' in value else value.get('body', '')}"
-                            for key, value in spec["api"].items())
-        parts.append("The fake server answers (anything else gets a 404):\n\n" + block(answers, "text"))
+        parts.append(describe_api(spec["api"]))
     lines = [f"mount {spec['mount']}"]
     if spec.get("props"):
         lines[0] += " with props " + json.dumps(spec["props"], ensure_ascii=False)
