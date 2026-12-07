@@ -6,8 +6,8 @@
 |-------|-------|
 | 1. Study the project → `SKILL_MAP.md` | Done |
 | 2. Design the curriculum → `CURRICULUM.md` | Done, approved (with the full Vue toolchain) |
-| 3. Build units 1–10 | In progress |
-| 4. `scripts/build_pdfs`, `README.md` | Scripts done; README not started |
+| 3. Build units 1–10 | Done |
+| 4. `scripts/build_pdfs`, `README.md` | Done |
 
 ## Units
 
@@ -22,7 +22,7 @@
 | 7 Vue 3 with the full toolchain | 61–70 | yes | yes | yes |
 | 8 Visualization and UX | 71–80 | yes | yes | yes |
 | 9 Imports, integrations, ops | 81–90 | yes | yes | yes |
-| 10 Rebuild mini-Kiro, level up | 91–100 | – | – | – |
+| 10 Rebuild mini-Kiro, level up | 91–100 | yes | yes | yes |
 
 ## Decisions
 
@@ -193,3 +193,39 @@
 - **087's branches.** `git branch --format` doesn't understand `%x1f`, so
   the solution and a hint use `%(HEAD) %(refname:short)`.
 
+- **Unit 10 is one project.** Each starter is the previous solution, so the
+  learner carries one mini-Kiro (port 8100, `minikiro.db`) from 91 to 100.
+  Its own tests live in the project (`starter/tests/`, `src/__tests__/`,
+  `e2e/`); the assignment's checks live in `tests/`.
+- **Full-stack checks.** Unit 10 cases files can mix API cases (run by
+  `python3 -m unittest`, through `harness.py`) and page cases (run by
+  `npm test`, through `vue-harness.mjs`): each harness skips the other's
+  cases, `make_examples.py` has a `fullstack` mode, and `verify.py` runs
+  both when both exist.
+- **Two harness additions for unit 10.** A fake answer can be held until a
+  `["release"]` step (to see 093's optimistic update before the server
+  answers), a list of answers is used in turn (undo), and a page case can
+  set `tz` (094's `toISOString` bug only shows east of UTC).
+- **Checking tests with tests (095).** The checks run the learner's own
+  suites on a copy of the project, plant eight bugs one at a time
+  (mutation testing) and expect a suite to fail for each, lint planted
+  mistakes with their ESLint config, and read their `ci.yml` with PyYAML.
+  The end-to-end tests use Playwright for Python, pinned at 1.63.0 like
+  the rest of the course.
+- **098's speed-up is measured, not promised.** The curriculum said "10×
+  faster"; measured, the grouped query is about 1.4× faster at 150 metrics
+  and 2× at 1000 (SQLite in the same process makes each query cheap). The
+  real win, 151 queries to 1, is what the handout and checklist ask for,
+  with the learner's own numbers in `PERF.md`. The curriculum row was
+  reworded to match.
+- **100's audit.** `tests/audit.js` is a small accessibility audit (names,
+  `lang`, title, landmarks, heading order, table captions, duplicate ids,
+  text contrast) run in Chromium on the built app with real data, plus a
+  360 px "fits a phone" check. Keyboard, screen reader and zoom are on the
+  checklist. Building it found a real problem: with four nav links the
+  header overflowed a phone screen.
+- **Kiro references checked.** Every handout's Kiro file path was checked
+  to exist; unit 10's "Why it matters" sections say plainly where Kiro
+  does less than mini-Kiro (no tests, no CSP or rate limit, column checks
+  instead of `user_version`, waiting for the server instead of optimistic
+  updates).
