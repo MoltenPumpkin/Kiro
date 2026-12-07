@@ -1,0 +1,460 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "The starting board",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "steps": [
+          [
+            "count",
+            ".light"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".moves"
+          ],
+          [
+            "count",
+            ".won"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          25,
+          9,
+          "Moves: 0",
+          0
+        ]
+      }
+    },
+    {
+      "name": "The middle of a dark board",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(2) .light:nth-child(2)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "classes",
+            ".row:nth-child(1) .light:nth-child(2)"
+          ],
+          [
+            "classes",
+            ".row:nth-child(1) .light:nth-child(1)"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          6,
+          [
+            "light",
+            "on"
+          ],
+          [
+            "light"
+          ],
+          "Moves: 1"
+        ]
+      }
+    },
+    {
+      "name": "Winning",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(1) .light:nth-child(1)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".won"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "All dark. You win!",
+          "Moves: 1"
+        ]
+      }
+    },
+    {
+      "name": "Solving the starting board",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(2) .light:nth-child(2)"
+          ],
+          [
+            "click",
+            ".row:nth-child(4) .light:nth-child(5)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".won"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "All dark. You win!",
+          "Moves: 2"
+        ]
+      }
+    },
+    {
+      "name": "New game",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(1) .light:nth-child(1)"
+          ],
+          [
+            "click",
+            ".again"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          9,
+          "Moves: 0"
+        ]
+      }
+    },
+    {
+      "name": "A corner",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(3) .light:nth-child(3)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "Pressing twice undoes it",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(1) .light:nth-child(2)"
+          ],
+          [
+            "click",
+            ".row:nth-child(1) .light:nth-child(2)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          2,
+          "Moves: 2"
+        ]
+      }
+    },
+    {
+      "name": "A long thin board",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "count",
+            ".light"
+          ],
+          [
+            "click",
+            ".light:nth-child(1)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".won"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          6,
+          0,
+          "All dark. You win!"
+        ]
+      }
+    },
+    {
+      "name": "Pressing after winning",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "click",
+            ".row:nth-child(1) .light:nth-child(1)"
+          ],
+          [
+            "click",
+            ".row:nth-child(2) .light:nth-child(2)"
+          ],
+          [
+            "count",
+            ".light.on"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "Moves: 1"
+        ]
+      }
+    },
+    {
+      "name": "A board that starts dark",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          [
+            "text",
+            ".won"
+          ],
+          [
+            "click",
+            ".light"
+          ],
+          [
+            "text",
+            ".moves"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "All dark. You win!",
+          "Moves: 0"
+        ]
+      }
+    },
+    {
+      "name": "An empty board",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/LightsGame.vue",
+        "props": {
+          "start": []
+        },
+        "steps": [
+          [
+            "count",
+            ".light"
+          ],
+          [
+            "text",
+            ".won"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "All dark. You win!"
+        ]
+      }
+    }
+  ]
+}

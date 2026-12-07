@@ -1,0 +1,18 @@
+{
+  "title": "075 Toast with Undo Butter",
+  "lang": "vue",
+  "intro": "Each case mounts the cookie jar (`App.vue`) with a fake clock: `tick 4000` jumps 4 seconds ahead. `call FILE useToast.show [...]` calls one of your composable's functions directly, as any component could.",
+  "cases": [
+    {"name": "Eating a cookie", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".eat"], ["text", ".jar"], ["texts", ".toast-text"], ["count", ".toast .undo"], ["attr", ".toast .close", "aria-label"]]}},
+    {"name": "It fades after 4 seconds", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".eat"], ["tick", 3999], ["count", ".toast"], ["tick", 1], ["count", ".toast"]]}},
+    {"name": "Undo", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".eat"], ["click", ".undo"], ["text", ".jar"], ["count", ".toast"], ["tick", 5000], ["text", ".jar"]]}},
+    {"name": "No undo for washing up", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".wash"], ["texts", ".toast-text"], ["count", ".undo"]]}},
+    {"name": "Closing one", "group": "normal", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".wash"], ["click", ".eat"], ["click", ".toast:first-child .close"], ["texts", ".toast-text"], ["tick", 4000], ["count", ".toast"]]}},
+    {"name": "Three at most", "group": "edge", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".wash"], ["click", ".eat"], ["click", ".bake"], ["click", ".eat"], ["texts", ".toast-text"], ["text", ".jar"]]}},
+    {"name": "Undoing an older toast", "group": "edge", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".eat"], ["tick", 2000], ["click", ".bake"], ["text", ".jar"], ["click", ".toast:first-child .undo"], ["text", ".jar"], ["texts", ".toast-text"], ["tick", 2000], ["texts", ".toast-text"], ["tick", 2000], ["count", ".toast"]]}},
+    {"name": "An error stays longer", "group": "edge", "input": {"mount": "src/App.vue", "props": {"cookies": 0}, "timers": true, "steps": [["click", ".eat"], ["classes", ".toast"], ["count", ".undo"], ["tick", 4000], ["count", ".toast"], ["tick", 4000], ["count", ".toast"]]}},
+    {"name": "Your own timeout", "group": "edge", "input": {"mount": "src/App.vue", "timers": true, "steps": [["call", "src/composables/useToast.js", "useToast.show", ["Quick!", {"timeout": 500}]], ["texts", ".toast-text"], ["tick", 500], ["count", ".toast"]]}},
+    {"name": "An empty message", "group": "invalid", "input": {"mount": "src/App.vue", "timers": true, "steps": [["call", "src/composables/useToast.js", "useToast.show", ["   "]], ["call", "src/composables/useToast.js", "useToast.show", [""]], ["count", ".toast"]]}},
+    {"name": "Dismissing a toast that isn't there", "group": "invalid", "input": {"mount": "src/App.vue", "timers": true, "steps": [["click", ".wash"], ["call", "src/composables/useToast.js", "useToast.dismiss", [99]], ["call", "src/composables/useToast.js", "useToast.undo", [99]], ["texts", ".toast-text"]]}}
+  ]
+}

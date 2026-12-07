@@ -20,7 +20,7 @@
 | 5 The web backend | 41–50 | yes | yes | yes |
 | 6 Browser foundations | 51–60 | yes | yes | yes |
 | 7 Vue 3 with the full toolchain | 61–70 | yes | yes | yes |
-| 8 Visualization and UX | 71–80 | – | – | – |
+| 8 Visualization and UX | 71–80 | yes | yes | yes |
 | 9 Imports, integrations, ops | 81–90 | – | – | – |
 | 10 Rebuild mini-Kiro, level up | 91–100 | – | – | – |
 
@@ -158,3 +158,22 @@
 - **Verification setup.** While building, every starter and solution's
   `node_modules` is a symlink to one shared install outside the repo; the
   learner's own `npm install` gives the same packages.
+- **Fresh modules per case (unit 8).** Composables like `useToast` (075)
+  keep state at module level, so `vue-harness.mjs` calls `vi.resetModules()`
+  before every case; each case starts as if the page had just loaded.
+- **More Vue steps (unit 8).** `hover`/`unhover` (real `mouseover` and
+  `mouseout` events, for 074), `focus`/`blur`, `focused` (which element has
+  focus) and `css`. jsdom doesn't lay pages out or apply media queries, so
+  `["css", FILE, SELECTOR, PROPERTY, MEDIA]` reads the stylesheet itself:
+  the value given to exactly that selector inside exactly that `@media`
+  (077). What it can't show (how it looks at 375px) is on the checklist.
+- **076 is a Refactor.** Its cases click `.light` and `.again`, which work
+  on the `<div>`s and on the `<button>`s, so they pass before and after;
+  the accessibility itself (labels, `aria-pressed`, arrow keys, focus) is
+  on the checklist and in the solution.
+- **080's API route.** `GET /api/year` is given in `api.py` (unit 8 is
+  about the page, not Python), on port 8080. 080 was run end to end once:
+  production build served by `server.py`, a year of real entries logged
+  through the API, Chromium toggling the numbers, opening a day and
+  checking the setting survived a reload.
+

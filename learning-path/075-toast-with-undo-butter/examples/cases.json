@@ -1,0 +1,475 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "Eating a cookie",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "text",
+            ".jar"
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "count",
+            ".toast .undo"
+          ],
+          [
+            "attr",
+            ".toast .close",
+            "aria-label"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "4 cookies in the jar",
+          [
+            "Ate a cookie"
+          ],
+          1,
+          "Dismiss"
+        ]
+      }
+    },
+    {
+      "name": "It fades after 4 seconds",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "tick",
+            3999
+          ],
+          [
+            "count",
+            ".toast"
+          ],
+          [
+            "tick",
+            1
+          ],
+          [
+            "count",
+            ".toast"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Undo",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "click",
+            ".undo"
+          ],
+          [
+            "text",
+            ".jar"
+          ],
+          [
+            "count",
+            ".toast"
+          ],
+          [
+            "tick",
+            5000
+          ],
+          [
+            "text",
+            ".jar"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "5 cookies in the jar",
+          0,
+          "5 cookies in the jar"
+        ]
+      }
+    },
+    {
+      "name": "No undo for washing up",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".wash"
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "count",
+            ".undo"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Washed up"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "Closing one",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".wash"
+          ],
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "click",
+            ".toast:first-child .close"
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "tick",
+            4000
+          ],
+          [
+            "count",
+            ".toast"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Ate a cookie"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "Three at most",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".wash"
+          ],
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "click",
+            ".bake"
+          ],
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "text",
+            ".jar"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Ate a cookie",
+            "Baked six cookies",
+            "Ate a cookie"
+          ],
+          "9 cookies in the jar"
+        ]
+      }
+    },
+    {
+      "name": "Undoing an older toast",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "tick",
+            2000
+          ],
+          [
+            "click",
+            ".bake"
+          ],
+          [
+            "text",
+            ".jar"
+          ],
+          [
+            "click",
+            ".toast:first-child .undo"
+          ],
+          [
+            "text",
+            ".jar"
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "tick",
+            2000
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "tick",
+            2000
+          ],
+          [
+            "count",
+            ".toast"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "10 cookies in the jar",
+          "11 cookies in the jar",
+          [
+            "Baked six cookies"
+          ],
+          [
+            "Baked six cookies"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "An error stays longer",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "props": {
+          "cookies": 0
+        },
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".eat"
+          ],
+          [
+            "classes",
+            ".toast"
+          ],
+          [
+            "count",
+            ".undo"
+          ],
+          [
+            "tick",
+            4000
+          ],
+          [
+            "count",
+            ".toast"
+          ],
+          [
+            "tick",
+            4000
+          ],
+          [
+            "count",
+            ".toast"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "error",
+            "toast"
+          ],
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Your own timeout",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "call",
+            "src/composables/useToast.js",
+            "useToast.show",
+            [
+              "Quick!",
+              {
+                "timeout": 500
+              }
+            ]
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ],
+          [
+            "tick",
+            500
+          ],
+          [
+            "count",
+            ".toast"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Quick!"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "An empty message",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "call",
+            "src/composables/useToast.js",
+            "useToast.show",
+            [
+              "   "
+            ]
+          ],
+          [
+            "call",
+            "src/composables/useToast.js",
+            "useToast.show",
+            [
+              ""
+            ]
+          ],
+          [
+            "count",
+            ".toast"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "Dismissing a toast that isn't there",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "timers": true,
+        "steps": [
+          [
+            "click",
+            ".wash"
+          ],
+          [
+            "call",
+            "src/composables/useToast.js",
+            "useToast.dismiss",
+            [
+              99
+            ]
+          ],
+          [
+            "call",
+            "src/composables/useToast.js",
+            "useToast.undo",
+            [
+              99
+            ]
+          ],
+          [
+            "texts",
+            ".toast-text"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Washed up"
+          ]
+        ]
+      }
+    }
+  ]
+}

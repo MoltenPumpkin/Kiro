@@ -1,0 +1,20 @@
+{
+  "title": "072 Heat Paint Levels",
+  "lang": "vue",
+  "intro": "Some cases call a function from `src/heat.js`; the rest mount `YearQuilt.vue` for 2026 with some `days` (date to value), a `color` and sometimes a `goal`.",
+  "cases": [
+    {"name": "A long hex colour", "group": "normal", "input": {"call": "src/heat.js:hexToRgb", "args": ["#338ced"]}},
+    {"name": "The top from the values", "group": "normal", "input": {"call": "src/heat.js:scaleTop", "args": [[2, 4, 6, 8, 100]]}},
+    {"name": "The top from a goal", "group": "normal", "input": {"call": "src/heat.js:scaleTop", "args": [[2, 4, 6, 8, 100], 10]}},
+    {"name": "A middle level", "group": "normal", "input": {"call": "src/heat.js:heatLevel", "args": [3, 8]}},
+    {"name": "Painted squares", "group": "normal", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026, "color": "#e76624", "days": {"2026-03-02": 1, "2026-03-03": 3, "2026-03-04": 6, "2026-03-05": 8, "2026-03-06": 0}, "goal": 8}, "steps": [["style", ".quilt", "--rgb"], ["classes", ".day[data-date='2026-03-02']"], ["classes", ".day[data-date='2026-03-03']"], ["classes", ".day[data-date='2026-03-04']"], ["classes", ".day[data-date='2026-03-05']"], ["classes", ".day[data-date='2026-03-06']"], ["attr", ".day[data-date='2026-03-04']", "title"], ["attr", ".day[data-date='2026-03-07']", "title"]]}},
+    {"name": "The legend", "group": "normal", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026}, "steps": [["text", ".legend"], ["count", ".legend .swatch"], ["classes", ".legend .swatch:last-of-type"]]}},
+    {"name": "A short hex colour", "group": "edge", "input": {"call": "src/heat.js:hexToRgb", "args": ["#3CE"]}},
+    {"name": "Way above the top", "group": "edge", "input": {"call": "src/heat.js:heatLevel", "args": [25, 8]}},
+    {"name": "Nothing to scale", "group": "edge", "input": {"call": "src/heat.js:scaleTop", "args": [[null, 0, null]]}},
+    {"name": "One huge day doesn't wash out the rest", "group": "edge", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026, "days": {"2026-01-05": 2, "2026-01-06": 3, "2026-01-07": 4, "2026-01-08": 50}}, "steps": [["classes", ".day[data-date='2026-01-05']"], ["classes", ".day[data-date='2026-01-07']"], ["classes", ".day[data-date='2026-01-08']"], ["count", ".day.l0"]]}},
+    {"name": "Not a colour", "group": "invalid", "input": {"call": "src/heat.js:hexToRgb", "args": ["blue"]}},
+    {"name": "Seven digits", "group": "invalid", "input": {"call": "src/heat.js:hexToRgb", "args": ["#338ced0"]}},
+    {"name": "Negative and missing values", "group": "invalid", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026, "days": {"2026-06-01": -4, "2026-06-02": null}}, "steps": [["classes", ".day[data-date='2026-06-01']"], ["classes", ".day[data-date='2026-06-02']"], ["attr", ".day[data-date='2026-06-02']", "title"]]}}
+  ]
+}

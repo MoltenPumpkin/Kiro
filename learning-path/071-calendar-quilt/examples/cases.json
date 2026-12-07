@@ -1,0 +1,349 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "New Year's week",
+      "group": "normal",
+      "input": {
+        "call": "src/quilt.js:startOfWeek",
+        "args": [
+          "2026-01-01"
+        ]
+      },
+      "expected": {
+        "returns": "2025-12-28"
+      }
+    },
+    {
+      "name": "New Year's week, from Monday",
+      "group": "normal",
+      "input": {
+        "call": "src/quilt.js:startOfWeek",
+        "args": [
+          "2026-01-01",
+          1
+        ]
+      },
+      "expected": {
+        "returns": "2025-12-29"
+      }
+    },
+    {
+      "name": "Twelve month labels",
+      "group": "normal",
+      "input": {
+        "call": "src/quilt.js:monthLabels",
+        "args": [
+          2026
+        ]
+      },
+      "expected": {
+        "returns": [
+          {
+            "text": "Jan",
+            "column": 1
+          },
+          {
+            "text": "Feb",
+            "column": 6
+          },
+          {
+            "text": "Mar",
+            "column": 10
+          },
+          {
+            "text": "Apr",
+            "column": 14
+          },
+          {
+            "text": "May",
+            "column": 18
+          },
+          {
+            "text": "Jun",
+            "column": 23
+          },
+          {
+            "text": "Jul",
+            "column": 27
+          },
+          {
+            "text": "Aug",
+            "column": 31
+          },
+          {
+            "text": "Sep",
+            "column": 36
+          },
+          {
+            "text": "Oct",
+            "column": 40
+          },
+          {
+            "text": "Nov",
+            "column": 45
+          },
+          {
+            "text": "Dec",
+            "column": 49
+          }
+        ]
+      }
+    },
+    {
+      "name": "The whole of 2026",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/YearQuilt.vue",
+        "props": {
+          "year": 2026
+        },
+        "steps": [
+          [
+            "count",
+            ".week"
+          ],
+          [
+            "count",
+            ".day[data-date]"
+          ],
+          [
+            "attr",
+            ".day[data-date]",
+            "data-date"
+          ],
+          [
+            "count",
+            ".week:first-child .blank"
+          ],
+          [
+            "count",
+            ".week:last-child .blank"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          53,
+          365,
+          "2026-01-01",
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Labels on the grid",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/YearQuilt.vue",
+        "props": {
+          "year": 2026
+        },
+        "steps": [
+          [
+            "texts",
+            ".months span"
+          ],
+          [
+            "style",
+            ".months span:nth-child(2)",
+            "grid-column"
+          ],
+          [
+            "style",
+            ".months span:nth-child(12)",
+            "grid-column"
+          ],
+          [
+            "texts",
+            ".weekdays span"
+          ],
+          [
+            "style",
+            ".weekdays span",
+            "grid-row"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "6",
+          "49",
+          [
+            "Mon",
+            "Wed",
+            "Fri"
+          ],
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "A Sunday is its own week's start",
+      "group": "edge",
+      "input": {
+        "call": "src/quilt.js:startOfWeek",
+        "args": [
+          "2026-03-01"
+        ]
+      },
+      "expected": {
+        "returns": "2026-03-01"
+      }
+    },
+    {
+      "name": "A Sunday when weeks start on Monday",
+      "group": "edge",
+      "input": {
+        "call": "src/quilt.js:startOfWeek",
+        "args": [
+          "2026-03-01",
+          1
+        ]
+      },
+      "expected": {
+        "returns": "2026-02-23"
+      }
+    },
+    {
+      "name": "A leap year",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/YearQuilt.vue",
+        "props": {
+          "year": 2028
+        },
+        "steps": [
+          [
+            "count",
+            ".day[data-date]"
+          ],
+          [
+            "count",
+            ".week"
+          ],
+          [
+            "exists",
+            ".day[data-date='2028-02-29']"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          366,
+          54,
+          true
+        ]
+      }
+    },
+    {
+      "name": "Weeks from Monday",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/YearQuilt.vue",
+        "props": {
+          "year": 2026,
+          "weekStart": 1
+        },
+        "steps": [
+          [
+            "count",
+            ".week:first-child .blank"
+          ],
+          [
+            "texts",
+            ".weekdays span"
+          ],
+          [
+            "style",
+            ".months span",
+            "grid-column"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          3,
+          [
+            "Tue",
+            "Thu",
+            "Sat"
+          ],
+          "1"
+        ]
+      }
+    },
+    {
+      "name": "A year starting on Sunday",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/YearQuilt.vue",
+        "props": {
+          "year": 2023
+        },
+        "steps": [
+          [
+            "count",
+            ".week:first-child .blank"
+          ],
+          [
+            "count",
+            ".week"
+          ],
+          [
+            "count",
+            ".week:last-child .blank"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          53,
+          6
+        ]
+      }
+    },
+    {
+      "name": "A date that doesn't exist",
+      "group": "invalid",
+      "input": {
+        "call": "src/quilt.js:startOfWeek",
+        "args": [
+          "2026-02-30"
+        ]
+      },
+      "expected": {
+        "raises": "RangeError"
+      }
+    },
+    {
+      "name": "A year that's too short",
+      "group": "invalid",
+      "input": {
+        "call": "src/quilt.js:weekColumns",
+        "args": [
+          99
+        ]
+      },
+      "expected": {
+        "raises": "RangeError"
+      }
+    }
+  ]
+}

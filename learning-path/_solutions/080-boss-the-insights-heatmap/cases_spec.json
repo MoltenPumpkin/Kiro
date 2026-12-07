@@ -1,0 +1,752 @@
+{
+ "title": "080 Boss: The Insights Heatmap",
+ "lang": "vue",
+ "intro": "Calls test `yearStats` in `src/stats.js`. The other cases mount `App.vue` on 7 December 2026, with a fake API: `GET /api/metrics` answers Water and Deep sleep, and `GET /api/year` answers a few days of each (Water: 2, 3, 1 on 1-3 December, 4 on the 5th and 3 on the 6th). `requests` lists the requests made since the last time it was asked; `[data-date=\"2026-12-06\"]` is 6 December's square.",
+ "cases": [
+  {
+   "name": "A few days of water",
+   "group": "normal",
+   "input": {
+    "call": "src/stats.js:yearStats",
+    "args": [
+     {
+      "2026-12-01": 2,
+      "2026-12-02": 3,
+      "2026-12-03": 1,
+      "2026-12-05": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "Opening the page",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "requests"
+     ],
+     [
+      "texts",
+      "#metric option"
+     ],
+     [
+      "value",
+      "#metric"
+     ],
+     [
+      "text",
+      ".year"
+     ],
+     [
+      "texts",
+      ".tile-value"
+     ],
+     [
+      "texts",
+      ".tile-label"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "The heatmap",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "count",
+      "button.day"
+     ],
+     [
+      "count",
+      ".day.blank"
+     ],
+     [
+      "attr",
+      "[data-date=\"2026-12-06\"]",
+      "aria-label"
+     ],
+     [
+      "classes",
+      "[data-date=\"2026-12-06\"]"
+     ],
+     [
+      "classes",
+      "[data-date=\"2026-12-03\"]"
+     ],
+     [
+      "attr",
+      "[data-date=\"2026-07-04\"]",
+      "aria-label"
+     ],
+     [
+      "count",
+      ".legend .swatch"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Another metric",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "requests"
+     ],
+     [
+      "select",
+      "#metric",
+      "Deep sleep"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "texts",
+      ".tile-value"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Clicking a day",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      "[data-date=\"2026-12-06\"]"
+     ],
+     [
+      "text",
+      ".modal h2"
+     ],
+     [
+      "text",
+      ".picked-value"
+     ],
+     [
+      "click",
+      ".close"
+     ],
+     [
+      "count",
+      ".modal"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Showing numbers",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "text",
+      "[data-date=\"2026-12-06\"]"
+     ],
+     [
+      "check",
+      "#show-numbers",
+      true
+     ],
+     [
+      "text",
+      "[data-date=\"2026-12-06\"]"
+     ],
+     [
+      "text",
+      "[data-date=\"2026-12-04\"]"
+     ],
+     [
+      "storage",
+      "insights.showNumbers"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "The year before",
+   "group": "normal",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     },
+     "GET /api/year?metric=Water&year=2025": {
+      "json": {
+       "metric": "Water",
+       "year": 2025,
+       "days": {
+        "2025-02-28": 1,
+        "2025-03-01": 1
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      ".prev-year"
+     ],
+     [
+      "text",
+      ".year"
+     ],
+     [
+      "requests"
+     ],
+     [
+      "texts",
+      ".tile-value"
+     ],
+     [
+      "attr",
+      ".next-year",
+      "disabled"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A streak across two months, and a zero",
+   "group": "edge",
+   "input": {
+    "call": "src/stats.js:yearStats",
+    "args": [
+     {
+      "2026-01-31": 1,
+      "2026-02-01": 1,
+      "2026-02-02": 0,
+      "2026-02-03": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "Decimals",
+   "group": "edge",
+   "input": {
+    "call": "src/stats.js:yearStats",
+    "args": [
+     {
+      "2026-03-01": 0.1,
+      "2026-03-02": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "Nothing logged",
+   "group": "edge",
+   "input": {
+    "call": "src/stats.js:yearStats",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "name": "Numbers remembered from last time",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "value",
+      "#show-numbers"
+     ],
+     [
+      "text",
+      "[data-date=\"2026-12-06\"]"
+     ],
+     [
+      "attr",
+      ".next-year",
+      "disabled"
+     ]
+    ],
+    "storage": {
+     "insights.showNumbers": "true"
+    }
+   }
+  },
+  {
+   "name": "Clicking an empty day",
+   "group": "edge",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "click",
+      "[data-date=\"2026-12-04\"]"
+     ],
+     [
+      "text",
+      ".modal h2"
+     ],
+     [
+      "text",
+      ".picked-value"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Not a date",
+   "group": "invalid",
+   "input": {
+    "call": "src/stats.js:yearStats",
+    "args": [
+     {
+      "2026-02-30": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "A metric that has gone",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Gone",
+        "kind": "count",
+        "aggregate": "sum"
+       }
+      ]
+     },
+     "GET /api/year?metric=Gone&year=2026": {
+      "status": 404,
+      "json": {
+       "error": "no metric called 'Gone'"
+      }
+     }
+    },
+    "steps": [
+     [
+      "text",
+      ".error"
+     ],
+     [
+      "texts",
+      ".tile-value"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "No metrics yet",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": []
+     }
+    },
+    "steps": [
+     [
+      "text",
+      ".message"
+     ],
+     [
+      "count",
+      "button.day"
+     ],
+     [
+      "requests"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A broken stored setting",
+   "group": "invalid",
+   "input": {
+    "mount": "src/App.vue",
+    "now": "2026-12-07T09:00:00",
+    "api": {
+     "GET /api/metrics": {
+      "json": [
+       {
+        "name": "Water",
+        "kind": "count",
+        "aggregate": "sum"
+       },
+       {
+        "name": "Deep sleep",
+        "kind": "number",
+        "aggregate": "last"
+       }
+      ]
+     },
+     "GET /api/year?metric=Water&year=2026": {
+      "json": {
+       "metric": "Water",
+       "year": 2026,
+       "days": {
+        "2026-12-01": 2,
+        "2026-12-02": 3,
+        "2026-12-03": 1,
+        "2026-12-05": 4,
+        "2026-12-06": 3
+       }
+      }
+     },
+     "GET /api/year?metric=Deep%20sleep&year=2026": {
+      "json": {
+       "metric": "Deep sleep",
+       "year": 2026,
+       "days": {
+        "2026-11-30": 1.5,
+        "2026-12-01": 2.25
+       }
+      }
+     }
+    },
+    "steps": [
+     [
+      "value",
+      "#show-numbers"
+     ],
+     [
+      "text",
+      "[data-date=\"2026-12-06\"]"
+     ]
+    ],
+    "storage": {
+     "insights.showNumbers": "\"yes\""
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,370 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "December 2026",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 12
+        },
+        "steps": [
+          [
+            "text",
+            ".title"
+          ],
+          [
+            "texts",
+            ".weekday"
+          ],
+          [
+            "count",
+            ".blank"
+          ],
+          [
+            "count",
+            ".cell"
+          ],
+          [
+            "text",
+            ".cell:last-child .num"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "December 2026",
+          [
+            "Sun",
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat"
+          ],
+          2,
+          31,
+          "31"
+        ]
+      }
+    },
+    {
+      "name": "Values in the boxes",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 12,
+          "days": {
+            "2026-12-01": 2,
+            "2026-12-07": 3.5,
+            "2026-12-24": 12
+          }
+        },
+        "steps": [
+          [
+            "texts",
+            ".has-value .value"
+          ],
+          [
+            "texts",
+            ".has-value .num"
+          ],
+          [
+            "text",
+            ".cell[data-date='2026-12-02'] .value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "2",
+            "3.5",
+            "12"
+          ],
+          [
+            "1",
+            "7",
+            "24"
+          ],
+          ""
+        ]
+      }
+    },
+    {
+      "name": "February 2026",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 2
+        },
+        "steps": [
+          [
+            "count",
+            ".blank"
+          ],
+          [
+            "count",
+            ".cell"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          28
+        ]
+      }
+    },
+    {
+      "name": "Weeks from Monday",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 12,
+          "weekStart": 1
+        },
+        "steps": [
+          [
+            "texts",
+            ".weekday"
+          ],
+          [
+            "count",
+            ".blank"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+          ],
+          1
+        ]
+      }
+    },
+    {
+      "name": "A zero",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 12,
+          "days": {
+            "2026-12-05": 0
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".cell[data-date='2026-12-05'] .value"
+          ],
+          [
+            "classes",
+            ".cell[data-date='2026-12-05']"
+          ],
+          [
+            "count",
+            ".has-value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0",
+          [
+            "cell",
+            "has-value"
+          ],
+          1
+        ]
+      }
+    },
+    {
+      "name": "A leap February",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2028,
+          "month": 2
+        },
+        "steps": [
+          [
+            "count",
+            ".cell"
+          ],
+          [
+            "count",
+            ".blank"
+          ],
+          [
+            "attr",
+            ".cell:last-child",
+            "data-date"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          29,
+          2,
+          "2028-02-29"
+        ]
+      }
+    },
+    {
+      "name": "A month starting on Sunday, from Monday",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 3,
+          "weekStart": 1
+        },
+        "steps": [
+          [
+            "count",
+            ".blank"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "January",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2027,
+          "month": 1
+        },
+        "steps": [
+          [
+            "text",
+            ".title"
+          ],
+          [
+            "count",
+            ".blank"
+          ],
+          [
+            "count",
+            ".cell"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "January 2027",
+          5,
+          31
+        ]
+      }
+    },
+    {
+      "name": "Values from another month",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 11,
+          "days": {
+            "2026-12-05": 4,
+            "2026-11-30": 1
+          }
+        },
+        "steps": [
+          [
+            "texts",
+            ".has-value .num"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "30"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Month 13",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 13
+        },
+        "steps": [
+          [
+            "warnings"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Invalid prop: custom validator check failed for prop \"month\"."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A negative value",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/MonthGrid.vue",
+        "props": {
+          "year": 2026,
+          "month": 12,
+          "days": {
+            "2026-12-09": -2
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".cell[data-date='2026-12-09'] .value"
+          ],
+          [
+            "count",
+            ".has-value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "-2",
+          1
+        ]
+      }
+    }
+  ]
+}

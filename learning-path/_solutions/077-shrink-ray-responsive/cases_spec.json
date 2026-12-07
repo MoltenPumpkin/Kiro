@@ -1,0 +1,19 @@
+{
+  "title": "077 Shrink Ray Responsive",
+  "lang": "vue",
+  "intro": "Most cases read your CSS: `css FILE SELECTOR PROPERTY MEDIA` finds the value given to PROPERTY for exactly SELECTOR inside exactly that `@media` (no MEDIA: outside any media query), the last one if there are several, or `null` if there's none. One case mounts `App.vue`.",
+  "cases": [
+    {"name": "One column on phones", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".layout", "grid-template-columns", "(max-width: 640px)"], ["css", "src/styles.css", ".cards", "grid-template-columns", "(max-width: 640px)"]]}},
+    {"name": "A bar along the bottom", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".sidebar", "position", "(max-width: 640px)"], ["css", "src/styles.css", ".sidebar", "bottom", "(max-width: 640px)"], ["css", "src/styles.css", ".sidebar", "left", "(max-width: 640px)"], ["css", "src/styles.css", ".sidebar", "right", "(max-width: 640px)"]]}},
+    {"name": "Icons in a row", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".sidebar", "flex-direction", "(max-width: 640px)"], ["css", "src/styles.css", ".sidebar", "justify-content", "(max-width: 640px)"], ["css", "src/styles.css", ".nav-link .label", "display", "(max-width: 640px)"]]}},
+    {"name": "Room for the bar", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", "main", "padding-bottom", "(max-width: 640px)"]]}},
+    {"name": "Links keep their names", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["count", ".nav-link"], ["attr", ".nav-link", "aria-label"], ["attr", ".nav-link:last-child", "aria-label"], ["attr", ".sidebar", "aria-label"]]}},
+    {"name": "Big enough to tap", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".nav-link", "min-height"]]}},
+    {"name": "Desktop is unchanged", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".layout", "grid-template-columns"], ["css", "src/styles.css", ".cards", "grid-template-columns"], ["css", "src/styles.css", ".sidebar", "position"], ["css", "src/styles.css", ".sidebar", "flex-direction"]]}},
+    {"name": "Tablets are unchanged", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".cards", "grid-template-columns", "(max-width: 900px)"], ["css", "src/styles.css", ".layout", "grid-template-columns", "(max-width: 900px)"], ["css", "src/styles.css", ".sidebar", "position", "(max-width: 900px)"]]}},
+    {"name": "Icons stay quiet", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["attr", ".icon", "aria-hidden"], ["css", "src/styles.css", ".nav-link .label", "display", "(max-width: 900px)"], ["count", ".card"]]}},
+    {"name": "No other phone sizes", "group": "invalid", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".sidebar", "position", "(max-width: 600px)"], ["css", "src/styles.css", ".sidebar", "position", "(min-width: 640px)"]]}},
+    {"name": "Selectors are exact", "group": "invalid", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", "nav", "position", "(max-width: 640px)"], ["css", "src/styles.css", ".label", "display", "(max-width: 640px)"]]}},
+    {"name": "Properties that aren't set", "group": "invalid", "input": {"mount": "src/App.vue", "steps": [["css", "src/styles.css", ".card", "position", "(max-width: 640px)"], ["css", "src/styles.css", ".sidebar", "top", "(max-width: 640px)"]]}}
+  ]
+}

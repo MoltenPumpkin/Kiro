@@ -88,6 +88,7 @@ function fakeFetch(api, requests) {
  *    "storage": {"key": "value"}, "steps": [["click", "button"], ["text", "h1"]]}
  */
 export async function mountCase(spec) {
+    vi.resetModules();          // each case starts with fresh copies of your files
     const found = [];
     const requests = [];
     const warnings = [];
@@ -192,6 +193,19 @@ async function doStep(step, wrapper, context) {
             one(selector).dispatchEvent(new KeyboardEvent("keydown", { key: extra, bubbles: true }));
             one(selector).dispatchEvent(new KeyboardEvent("keyup", { key: extra, bubbles: true }));
             break;
+        case "hover":
+            one(selector).dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+            break;
+        case "unhover":
+            // The mouse moves from the element to the page around it.
+            one(selector).dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
+            break;
+        case "focus":
+            one(selector).focus();
+            break;
+        case "blur":
+            one(selector).blur();
+            break;
         case "tick":
             vi.advanceTimersByTime(selector);
             break;
@@ -242,6 +256,11 @@ async function doStep(step, wrapper, context) {
             return context.errors.splice(0);
         case "storage":
             return localStorage.getItem(selector);
+        case "focused":
+            return document.activeElement === document.body ? null : describe(document.activeElement);
+        case "css":
+            // ["css", "src/App.vue", ".sidebar", "position", "(max-width: 640px)"]
+            return cssValue(fs.readFileSync(path.join(TARGET, selector), "utf8"), extra, step[3], step[4] ?? null);
         default:
             throw new Error(`unknown step: ${action}`);
     }
@@ -249,11 +268,65 @@ async function doStep(step, wrapper, context) {
     return NOTHING;
 }
 
+/** A short name for an element: tag, id and classes, e.g. "button#go.big". */
+function describe(element) {
+    return element.tagName.toLowerCase() + (element.id ? `#${element.id}` : "")
+        + [...element.classList].map((name) => `.${name}`).join("");
+}
+
+/** Every CSS rule in some CSS (or a .vue file's <style> blocks), with its @media. */
+function cssRules(text, media = null, out = []) {
+    let i = 0;
+    while (i < text.length) {
+        const open = text.indexOf("{", i);
+        if (open < 0) break;
+        let head = text.slice(i, open);
+        head = head.slice(head.lastIndexOf(";") + 1).trim();
+        let depth = 1;
+        let j = open + 1;
+        while (j < text.length && depth > 0) {
+            if (text[j] === "{") depth += 1;
+            else if (text[j] === "}") depth -= 1;
+            j += 1;
+        }
+        const body = text.slice(open + 1, j - 1);
+        if (head.startsWith("@media")) {
+            cssRules(body, head.slice(6).trim(), out);
+        } else if (!head.startsWith("@")) {
+            out.push({ selectors: head.split(",").map((part) => part.trim().replace(/\s+/g, " ")), media, body });
+        }
+        i = j;
+    }
+    return out;
+}
+
+/** The value a property is given for exactly `selector` (the last one wins), or null. */
+function cssValue(source, selector, property, media) {
+    let css = source;
+    if (/<style/.test(source)) {
+        css = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join("\n");
+    }
+    css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const squash = (text) => (text === null ? null : text.replace(/\s+/g, ""));
+    let value = null;
+    for (const rule of cssRules(css)) {
+        if (squash(rule.media) !== squash(media) || !rule.selectors.includes(selector)) continue;
+        for (const declaration of rule.body.split(";")) {
+            const colon = declaration.indexOf(":");
+            if (colon > 0 && declaration.slice(0, colon).trim() === property) {
+                value = declaration.slice(colon + 1).trim();
+            }
+        }
+    }
+    return value;
+}
+
 /**
  * Call a function exported by one of your files:
  *   {"call": "src/money.js:format", "args": [1234]}
  */
 export async function callCase(spec) {
+    vi.resetModules();
     const [file, name] = spec.call.split(":");
     try {
         return { returns: plain(await (await load(file))[name](...(spec.args || []))) };

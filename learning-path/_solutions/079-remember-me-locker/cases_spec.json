@@ -1,0 +1,18 @@
+{
+  "title": "079 Remember-Me Locker",
+  "lang": "vue",
+  "intro": "Each case mounts `SettingsPanel.vue`, sometimes with values already in localStorage (as if saved on an earlier visit). `storage KEY` reads what localStorage holds for KEY now (`null`: nothing).",
+  "cases": [
+    {"name": "The defaults", "group": "normal", "input": {"mount": "src/components/SettingsPanel.vue", "steps": [["text", ".summary"], ["classes", ".preview"], ["style", ".preview", "font-size"]]}},
+    {"name": "Choosing dark", "group": "normal", "input": {"mount": "src/components/SettingsPanel.vue", "steps": [["check", ".theme-dark-choice", true], ["text", ".summary"], ["storage", "locker.theme"]]}},
+    {"name": "Every setting saved", "group": "normal", "input": {"mount": "src/components/SettingsPanel.vue", "steps": [["select", "#layout", "cells"], ["fill", "#font-size", "20"], ["check", "#show-numbers", true], ["storage", "locker.layout"], ["storage", "locker.fontSize"], ["storage", "locker.showNumbers"]]}},
+    {"name": "Coming back", "group": "normal", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.theme": "\"dark\"", "locker.layout": "\"cells\"", "locker.fontSize": "18", "locker.showNumbers": "true"}, "steps": [["text", ".summary"], ["style", ".preview", "font-size"], ["value", "#show-numbers"], ["value", "#layout"]]}},
+    {"name": "Reset to defaults", "group": "normal", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.theme": "\"dark\"", "locker.fontSize": "22"}, "steps": [["click", ".reset"], ["text", ".summary"], ["storage", "locker.theme"], ["storage", "locker.fontSize"]]}},
+    {"name": "Nothing saved until something changes", "group": "edge", "input": {"mount": "src/components/SettingsPanel.vue", "steps": [["storage", "locker.theme"], ["storage", "locker.layout"]]}},
+    {"name": "The smallest and largest sizes", "group": "edge", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.fontSize": "12"}, "steps": [["style", ".preview", "font-size"], ["fill", "#font-size", "24"], ["storage", "locker.fontSize"]]}},
+    {"name": "A theme from the future", "group": "invalid", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.theme": "\"purple\""}, "steps": [["text", ".summary"]]}},
+    {"name": "Not JSON at all", "group": "invalid", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.layout": "cells", "locker.showNumbers": "{oops"}, "steps": [["text", ".summary"], ["errors"]]}},
+    {"name": "A size out of range", "group": "invalid", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.fontSize": "99"}, "steps": [["style", ".preview", "font-size"]]}},
+    {"name": "The wrong type", "group": "invalid", "input": {"mount": "src/components/SettingsPanel.vue", "storage": {"locker.fontSize": "\"16\"", "locker.showNumbers": "1"}, "steps": [["text", ".summary"]]}}
+  ]
+}

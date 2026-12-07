@@ -1,0 +1,18 @@
+{
+  "title": "076 Keyboard-Only Quest",
+  "lang": "vue",
+  "intro": "Each case mounts `LightsGame.vue`, sometimes with its own `start` board (1 on, 0 off), and presses lights by clicking them. These cases pass before AND after the refactor.",
+  "cases": [
+    {"name": "The starting board", "group": "normal", "input": {"mount": "src/components/LightsGame.vue", "steps": [["count", ".light"], ["count", ".light.on"], ["text", ".moves"], ["count", ".won"]]}},
+    {"name": "The middle of a dark board", "group": "normal", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[0, 0, 0], [0, 0, 0], [0, 0, 1]]}, "steps": [["click", ".row:nth-child(2) .light:nth-child(2)"], ["count", ".light.on"], ["classes", ".row:nth-child(1) .light:nth-child(2)"], ["classes", ".row:nth-child(1) .light:nth-child(1)"], ["text", ".moves"]]}},
+    {"name": "Winning", "group": "normal", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[1, 1, 0], [1, 0, 0], [0, 0, 0]]}, "steps": [["click", ".row:nth-child(1) .light:nth-child(1)"], ["count", ".light.on"], ["text", ".won"], ["text", ".moves"]]}},
+    {"name": "Solving the starting board", "group": "normal", "input": {"mount": "src/components/LightsGame.vue", "steps": [["click", ".row:nth-child(2) .light:nth-child(2)"], ["click", ".row:nth-child(4) .light:nth-child(5)"], ["count", ".light.on"], ["text", ".won"], ["text", ".moves"]]}},
+    {"name": "New game", "group": "normal", "input": {"mount": "src/components/LightsGame.vue", "steps": [["click", ".row:nth-child(1) .light:nth-child(1)"], ["click", ".again"], ["count", ".light.on"], ["text", ".moves"]]}},
+    {"name": "A corner", "group": "edge", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[0, 0, 0], [0, 0, 0], [0, 0, 1]]}, "steps": [["click", ".row:nth-child(3) .light:nth-child(3)"], ["count", ".light.on"]]}},
+    {"name": "Pressing twice undoes it", "group": "edge", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[0, 1], [1, 0]]}, "steps": [["click", ".row:nth-child(1) .light:nth-child(2)"], ["click", ".row:nth-child(1) .light:nth-child(2)"], ["count", ".light.on"], ["text", ".moves"]]}},
+    {"name": "A long thin board", "group": "edge", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[1, 1, 0, 0, 0, 0]]}, "steps": [["count", ".light"], ["click", ".light:nth-child(1)"], ["count", ".light.on"], ["text", ".won"]]}},
+    {"name": "Pressing after winning", "group": "invalid", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[1, 1, 0], [1, 0, 0], [0, 0, 0]]}, "steps": [["click", ".row:nth-child(1) .light:nth-child(1)"], ["click", ".row:nth-child(2) .light:nth-child(2)"], ["count", ".light.on"], ["text", ".moves"]]}},
+    {"name": "A board that starts dark", "group": "invalid", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": [[0, 0], [0, 0]]}, "steps": [["text", ".won"], ["click", ".light"], ["text", ".moves"]]}},
+    {"name": "An empty board", "group": "invalid", "input": {"mount": "src/components/LightsGame.vue", "props": {"start": []}, "steps": [["count", ".light"], ["text", ".won"]]}}
+  ]
+}

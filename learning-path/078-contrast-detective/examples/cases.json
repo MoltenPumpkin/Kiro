@@ -1,0 +1,330 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "Black on white",
+      "group": "normal",
+      "input": {
+        "call": "src/contrast.js:contrastRatio",
+        "args": [
+          "#000",
+          "#fff"
+        ]
+      },
+      "expected": {
+        "returns": 21
+      }
+    },
+    {
+      "name": "Just short of AA",
+      "group": "normal",
+      "input": {
+        "call": "src/contrast.js:contrastRatio",
+        "args": [
+          "#777777",
+          "#ffffff"
+        ]
+      },
+      "expected": {
+        "returns": 4.48
+      }
+    },
+    {
+      "name": "Just good enough",
+      "group": "normal",
+      "input": {
+        "call": "src/contrast.js:contrastRatio",
+        "args": [
+          "#767676",
+          "#ffffff"
+        ]
+      },
+      "expected": {
+        "returns": 4.54
+      }
+    },
+    {
+      "name": "The luminance of Kiro blue",
+      "group": "normal",
+      "input": {
+        "call": "src/contrast.js:luminance",
+        "args": [
+          "#338ced"
+        ]
+      },
+      "expected": {
+        "returns": 0.2557
+      }
+    },
+    {
+      "name": "Rating a ratio",
+      "group": "normal",
+      "input": {
+        "call": "src/contrast.js:rating",
+        "args": [
+          4.48
+        ]
+      },
+      "expected": {
+        "returns": "AA large"
+      }
+    },
+    {
+      "name": "The checker",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/ContrastChecker.vue",
+        "steps": [
+          [
+            "value",
+            "#fg"
+          ],
+          [
+            "text",
+            ".ratio"
+          ],
+          [
+            "text",
+            ".rating"
+          ],
+          [
+            "fill",
+            "#fg",
+            "#9aa0ad"
+          ],
+          [
+            "text",
+            ".ratio"
+          ],
+          [
+            "text",
+            ".rating"
+          ],
+          [
+            "style",
+            ".sample",
+            "color"
+          ],
+          [
+            "style",
+            ".sample",
+            "background"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "#1d2433",
+          "15.53:1",
+          "AAA",
+          "2.62:1",
+          "Fail",
+          "rgb(154, 160, 173)",
+          "rgb(255, 255, 255)"
+        ]
+      }
+    },
+    {
+      "name": "A palette report",
+      "group": "normal",
+      "input": {
+        "mount": "src/components/PaletteReport.vue",
+        "props": {
+          "pairs": [
+            {
+              "name": "Body text",
+              "fg": "#1d2433",
+              "bg": "#ffffff"
+            },
+            {
+              "name": "Muted text",
+              "fg": "#9aa0ad",
+              "bg": "#ffffff"
+            },
+            {
+              "name": "Button",
+              "fg": "#ffffff",
+              "bg": "#338ced"
+            },
+            {
+              "name": "Dark card",
+              "fg": "#e8e9ee",
+              "bg": "#20232b"
+            }
+          ]
+        },
+        "steps": [
+          [
+            "texts",
+            "li"
+          ],
+          [
+            "texts",
+            "li.fail"
+          ],
+          [
+            "text",
+            ".summary"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Body text: 15.53:1 AAA",
+            "Muted text: 2.62:1 Fail",
+            "Button: 3.43:1 AA large",
+            "Dark card: 12.96:1 AAA"
+          ],
+          [
+            "Muted text: 2.62:1 Fail",
+            "Button: 3.43:1 AA large"
+          ],
+          "2 of 4 pairs are hard to read."
+        ]
+      }
+    },
+    {
+      "name": "Either order",
+      "group": "edge",
+      "input": {
+        "call": "src/contrast.js:contrastRatio",
+        "args": [
+          "#ffffff",
+          "#777777"
+        ]
+      },
+      "expected": {
+        "returns": 4.48
+      }
+    },
+    {
+      "name": "rgb() and the same colour twice",
+      "group": "edge",
+      "input": {
+        "call": "src/contrast.js:contrastRatio",
+        "args": [
+          "rgb(51, 140, 237)",
+          "#338CED"
+        ]
+      },
+      "expected": {
+        "returns": 1
+      }
+    },
+    {
+      "name": "Everything readable",
+      "group": "edge",
+      "input": {
+        "mount": "src/components/PaletteReport.vue",
+        "props": {
+          "pairs": [
+            {
+              "name": "Ink",
+              "fg": "#000",
+              "bg": "#fff"
+            },
+            {
+              "name": "Paper",
+              "fg": "#1d2433",
+              "bg": "#f6f1e7"
+            }
+          ]
+        },
+        "steps": [
+          [
+            "text",
+            ".summary"
+          ],
+          [
+            "texts",
+            "li"
+          ],
+          [
+            "count",
+            "li.pass"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "All 2 pairs are readable.",
+          [
+            "Ink: 21:1 AAA",
+            "Paper: 13.79:1 AAA"
+          ],
+          2
+        ]
+      }
+    },
+    {
+      "name": "Not a colour",
+      "group": "invalid",
+      "input": {
+        "call": "src/contrast.js:parseColor",
+        "args": [
+          "blue"
+        ]
+      },
+      "expected": {
+        "raises": "RangeError"
+      }
+    },
+    {
+      "name": "A channel above 255",
+      "group": "invalid",
+      "input": {
+        "call": "src/contrast.js:parseColor",
+        "args": [
+          "rgb(300, 0, 0)"
+        ]
+      },
+      "expected": {
+        "raises": "RangeError"
+      }
+    },
+    {
+      "name": "Typing something odd",
+      "group": "invalid",
+      "input": {
+        "mount": "src/components/ContrastChecker.vue",
+        "steps": [
+          [
+            "fill",
+            "#bg",
+            "#12"
+          ],
+          [
+            "text",
+            ".error"
+          ],
+          [
+            "count",
+            ".ratio"
+          ],
+          [
+            "fill",
+            "#bg",
+            "#123"
+          ],
+          [
+            "count",
+            ".error"
+          ],
+          [
+            "text",
+            ".ratio"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Not a colour: #12",
+          0,
+          0,
+          "1.04:1"
+        ]
+      }
+    }
+  ]
+}

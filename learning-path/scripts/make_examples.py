@@ -233,7 +233,7 @@ def describe_mount(case):
         return "\n".join(parts)
     found = iter(result["found"])
     recording = {"text", "texts", "count", "exists", "attr", "value", "classes", "style", "emitted",
-                 "store", "route", "requests", "warnings", "errors", "storage"}
+                 "store", "route", "requests", "warnings", "errors", "storage", "focused", "css"}
     for step in spec.get("steps", []):
         text = " ".join(part if isinstance(part, str) else json.dumps(part, ensure_ascii=False) for part in step)
         if step[0] in recording:

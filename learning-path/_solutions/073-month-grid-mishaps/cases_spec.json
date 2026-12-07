@@ -1,0 +1,18 @@
+{
+  "title": "073 Month Grid Mishaps",
+  "lang": "vue",
+  "intro": "Each case mounts `MonthGrid.vue` with a `year`, a `month` (1 to 12), sometimes `days` (date to value) and `weekStart` (0 Sunday, 1 Monday).",
+  "cases": [
+    {"name": "December 2026", "group": "normal", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 12}, "steps": [["text", ".title"], ["texts", ".weekday"], ["count", ".blank"], ["count", ".cell"], ["text", ".cell:last-child .num"]]}},
+    {"name": "Values in the boxes", "group": "normal", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 12, "days": {"2026-12-01": 2, "2026-12-07": 3.5, "2026-12-24": 12}}, "steps": [["texts", ".has-value .value"], ["texts", ".has-value .num"], ["text", ".cell[data-date='2026-12-02'] .value"]]}},
+    {"name": "February 2026", "group": "normal", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 2}, "steps": [["count", ".blank"], ["count", ".cell"]]}},
+    {"name": "Weeks from Monday", "group": "normal", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 12, "weekStart": 1}, "steps": [["texts", ".weekday"], ["count", ".blank"]]}},
+    {"name": "A zero", "group": "normal", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 12, "days": {"2026-12-05": 0}}, "steps": [["text", ".cell[data-date='2026-12-05'] .value"], ["classes", ".cell[data-date='2026-12-05']"], ["count", ".has-value"]]}},
+    {"name": "A leap February", "group": "edge", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2028, "month": 2}, "steps": [["count", ".cell"], ["count", ".blank"], ["attr", ".cell:last-child", "data-date"]]}},
+    {"name": "A month starting on Sunday, from Monday", "group": "edge", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 3, "weekStart": 1}, "steps": [["count", ".blank"]]}},
+    {"name": "January", "group": "edge", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2027, "month": 1}, "steps": [["text", ".title"], ["count", ".blank"], ["count", ".cell"]]}},
+    {"name": "Values from another month", "group": "edge", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 11, "days": {"2026-12-05": 4, "2026-11-30": 1}}, "steps": [["texts", ".has-value .num"]]}},
+    {"name": "Month 13", "group": "invalid", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 13}, "steps": [["warnings"]]}},
+    {"name": "A negative value", "group": "invalid", "input": {"mount": "src/components/MonthGrid.vue", "props": {"year": 2026, "month": 12, "days": {"2026-12-09": -2}}, "steps": [["text", ".cell[data-date='2026-12-09'] .value"], ["count", ".has-value"]]}}
+  ]
+}

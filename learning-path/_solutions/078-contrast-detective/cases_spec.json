@@ -1,0 +1,261 @@
+{
+ "title": "078 Contrast Detective",
+ "lang": "vue",
+ "intro": "Most cases call a function from `src/contrast.js`; the rest mount one of your components.",
+ "cases": [
+  {
+   "name": "Black on white",
+   "group": "normal",
+   "input": {
+    "call": "src/contrast.js:contrastRatio",
+    "args": [
+     "#000",
+     "#fff"
+    ]
+   }
+  },
+  {
+   "name": "Just short of AA",
+   "group": "normal",
+   "input": {
+    "call": "src/contrast.js:contrastRatio",
+    "args": [
+     "#777777",
+     "#ffffff"
+    ]
+   }
+  },
+  {
+   "name": "Just good enough",
+   "group": "normal",
+   "input": {
+    "call": "src/contrast.js:contrastRatio",
+    "args": [
+     "#767676",
+     "#ffffff"
+    ]
+   }
+  },
+  {
+   "name": "The luminance of Kiro blue",
+   "group": "normal",
+   "input": {
+    "call": "src/contrast.js:luminance",
+    "args": [
+     "#338ced"
+    ]
+   }
+  },
+  {
+   "name": "Rating a ratio",
+   "group": "normal",
+   "input": {
+    "call": "src/contrast.js:rating",
+    "args": [
+     4.48
+    ]
+   }
+  },
+  {
+   "name": "The checker",
+   "group": "normal",
+   "input": {
+    "mount": "src/components/ContrastChecker.vue",
+    "steps": [
+     [
+      "value",
+      "#fg"
+     ],
+     [
+      "text",
+      ".ratio"
+     ],
+     [
+      "text",
+      ".rating"
+     ],
+     [
+      "fill",
+      "#fg",
+      "#9aa0ad"
+     ],
+     [
+      "text",
+      ".ratio"
+     ],
+     [
+      "text",
+      ".rating"
+     ],
+     [
+      "style",
+      ".sample",
+      "color"
+     ],
+     [
+      "style",
+      ".sample",
+      "background"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A palette report",
+   "group": "normal",
+   "input": {
+    "mount": "src/components/PaletteReport.vue",
+    "props": {
+     "pairs": [
+      {
+       "name": "Body text",
+       "fg": "#1d2433",
+       "bg": "#ffffff"
+      },
+      {
+       "name": "Muted text",
+       "fg": "#9aa0ad",
+       "bg": "#ffffff"
+      },
+      {
+       "name": "Button",
+       "fg": "#ffffff",
+       "bg": "#338ced"
+      },
+      {
+       "name": "Dark card",
+       "fg": "#e8e9ee",
+       "bg": "#20232b"
+      }
+     ]
+    },
+    "steps": [
+     [
+      "texts",
+      "li"
+     ],
+     [
+      "texts",
+      "li.fail"
+     ],
+     [
+      "text",
+      ".summary"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Either order",
+   "group": "edge",
+   "input": {
+    "call": "src/contrast.js:contrastRatio",
+    "args": [
+     "#ffffff",
+     "#777777"
+    ]
+   }
+  },
+  {
+   "name": "rgb() and the same colour twice",
+   "group": "edge",
+   "input": {
+    "call": "src/contrast.js:contrastRatio",
+    "args": [
+     "rgb(51, 140, 237)",
+     "#338CED"
+    ]
+   }
+  },
+  {
+   "name": "Everything readable",
+   "group": "edge",
+   "input": {
+    "mount": "src/components/PaletteReport.vue",
+    "props": {
+     "pairs": [
+      {
+       "name": "Ink",
+       "fg": "#000",
+       "bg": "#fff"
+      },
+      {
+       "name": "Paper",
+       "fg": "#1d2433",
+       "bg": "#f6f1e7"
+      }
+     ]
+    },
+    "steps": [
+     [
+      "text",
+      ".summary"
+     ],
+     [
+      "texts",
+      "li"
+     ],
+     [
+      "count",
+      "li.pass"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Not a colour",
+   "group": "invalid",
+   "input": {
+    "call": "src/contrast.js:parseColor",
+    "args": [
+     "blue"
+    ]
+   }
+  },
+  {
+   "name": "A channel above 255",
+   "group": "invalid",
+   "input": {
+    "call": "src/contrast.js:parseColor",
+    "args": [
+     "rgb(300, 0, 0)"
+    ]
+   }
+  },
+  {
+   "name": "Typing something odd",
+   "group": "invalid",
+   "input": {
+    "mount": "src/components/ContrastChecker.vue",
+    "steps": [
+     [
+      "fill",
+      "#bg",
+      "#12"
+     ],
+     [
+      "text",
+      ".error"
+     ],
+     [
+      "count",
+      ".ratio"
+     ],
+     [
+      "fill",
+      "#bg",
+      "#123"
+     ],
+     [
+      "count",
+      ".error"
+     ],
+     [
+      "text",
+      ".ratio"
+     ]
+    ]
+   }
+  }
+ ]
+}

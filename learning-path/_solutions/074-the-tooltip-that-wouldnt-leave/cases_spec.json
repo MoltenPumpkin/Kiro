@@ -1,0 +1,18 @@
+{
+  "title": "074 The Tooltip That Wouldn't Leave",
+  "lang": "vue",
+  "intro": "Each case mounts the playground (`App.vue`). `hover` moves the mouse onto an element, `unhover` moves it off onto the page, `focus` and `blur` give and take keyboard focus. `.shown-count` counts every time a tooltip was shown.",
+  "cases": [
+    {"name": "Hovering a tip", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["hover", ".t1"], ["texts", ".tooltip .tip-line"], ["text", ".shown-count"]]}},
+    {"name": "Moving off", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["hover", ".t1"], ["unhover", ".t1"], ["count", ".tooltip"]]}},
+    {"name": "Hovering inside a button", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["hover", ".t2 b"], ["texts", ".tooltip .tip-line"]]}},
+    {"name": "From one tip to another", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["hover", ".t1"], ["hover", ".t2"], ["texts", ".tooltip .tip-line"], ["text", ".shown-count"]]}},
+    {"name": "Keyboard focus", "group": "normal", "input": {"mount": "src/App.vue", "steps": [["focus", ".t1"], ["texts", ".tooltip .tip-line"], ["blur", ".t1"], ["count", ".tooltip"]]}},
+    {"name": "From one tip to nothing", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["hover", ".t1"], ["unhover", ".t1"], ["hover", ".t3"], ["count", ".tooltip"], ["text", ".shown-count"]]}},
+    {"name": "Hovering the same tip again", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["hover", ".t2"], ["hover", ".t2 b"], ["hover", ".t2"], ["text", ".shown-count"]]}},
+    {"name": "Off and on again", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["check", "#tips", false], ["check", "#tips", true], ["hover", ".t1"], ["count", ".tooltip"], ["text", ".shown-count"]]}},
+    {"name": "Switched off", "group": "edge", "input": {"mount": "src/App.vue", "steps": [["check", "#tips", false], ["hover", ".t1"], ["count", ".tooltip"], ["text", ".shown-count"]]}},
+    {"name": "No tip", "group": "invalid", "input": {"mount": "src/App.vue", "steps": [["hover", ".t3"], ["count", ".tooltip"], ["text", ".shown-count"]]}},
+    {"name": "An empty tip", "group": "invalid", "input": {"mount": "src/App.vue", "steps": [["hover", ".t1"], ["hover", ".t4"], ["count", ".tooltip"]]}}
+  ]
+}

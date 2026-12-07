@@ -1,0 +1,19 @@
+{
+  "title": "071 Calendar Quilt",
+  "lang": "vue",
+  "intro": "Some cases call a function from `src/quilt.js`; the rest mount `YearQuilt.vue` with a `year` (and sometimes `weekStart`: 0 for Sunday, 1 for Monday). `style SELECTOR grid-column` reads an element's inline grid position.",
+  "cases": [
+    {"name": "New Year's week", "group": "normal", "input": {"call": "src/quilt.js:startOfWeek", "args": ["2026-01-01"]}},
+    {"name": "New Year's week, from Monday", "group": "normal", "input": {"call": "src/quilt.js:startOfWeek", "args": ["2026-01-01", 1]}},
+    {"name": "Twelve month labels", "group": "normal", "input": {"call": "src/quilt.js:monthLabels", "args": [2026]}},
+    {"name": "The whole of 2026", "group": "normal", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026}, "steps": [["count", ".week"], ["count", ".day[data-date]"], ["attr", ".day[data-date]", "data-date"], ["count", ".week:first-child .blank"], ["count", ".week:last-child .blank"]]}},
+    {"name": "Labels on the grid", "group": "normal", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026}, "steps": [["texts", ".months span"], ["style", ".months span:nth-child(2)", "grid-column"], ["style", ".months span:nth-child(12)", "grid-column"], ["texts", ".weekdays span"], ["style", ".weekdays span", "grid-row"]]}},
+    {"name": "A Sunday is its own week's start", "group": "edge", "input": {"call": "src/quilt.js:startOfWeek", "args": ["2026-03-01"]}},
+    {"name": "A Sunday when weeks start on Monday", "group": "edge", "input": {"call": "src/quilt.js:startOfWeek", "args": ["2026-03-01", 1]}},
+    {"name": "A leap year", "group": "edge", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2028}, "steps": [["count", ".day[data-date]"], ["count", ".week"], ["exists", ".day[data-date='2028-02-29']"]]}},
+    {"name": "Weeks from Monday", "group": "edge", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2026, "weekStart": 1}, "steps": [["count", ".week:first-child .blank"], ["texts", ".weekdays span"], ["style", ".months span", "grid-column"]]}},
+    {"name": "A year starting on Sunday", "group": "edge", "input": {"mount": "src/components/YearQuilt.vue", "props": {"year": 2023}, "steps": [["count", ".week:first-child .blank"], ["count", ".week"], ["count", ".week:last-child .blank"]]}},
+    {"name": "A date that doesn't exist", "group": "invalid", "input": {"call": "src/quilt.js:startOfWeek", "args": ["2026-02-30"]}},
+    {"name": "A year that's too short", "group": "invalid", "input": {"call": "src/quilt.js:weekColumns", "args": [99]}}
+  ]
+}

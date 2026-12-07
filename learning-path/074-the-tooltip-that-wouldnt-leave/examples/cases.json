@@ -1,0 +1,341 @@
+{
+  "lang": "vue",
+  "cases": [
+    {
+      "name": "Hovering a tip",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "texts",
+            ".tooltip .tip-line"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Water",
+            "3 glasses"
+          ],
+          "Tooltips shown: 1"
+        ]
+      }
+    },
+    {
+      "name": "Moving off",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "unhover",
+            ".t1"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "Hovering inside a button",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t2 b"
+          ],
+          [
+            "texts",
+            ".tooltip .tip-line"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Run",
+            "5 km"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "From one tip to another",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "hover",
+            ".t2"
+          ],
+          [
+            "texts",
+            ".tooltip .tip-line"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Run",
+            "5 km"
+          ],
+          "Tooltips shown: 2"
+        ]
+      }
+    },
+    {
+      "name": "Keyboard focus",
+      "group": "normal",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "focus",
+            ".t1"
+          ],
+          [
+            "texts",
+            ".tooltip .tip-line"
+          ],
+          [
+            "blur",
+            ".t1"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "Water",
+            "3 glasses"
+          ],
+          0
+        ]
+      }
+    },
+    {
+      "name": "From one tip to nothing",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "unhover",
+            ".t1"
+          ],
+          [
+            "hover",
+            ".t3"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "Tooltips shown: 1"
+        ]
+      }
+    },
+    {
+      "name": "Hovering the same tip again",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t2"
+          ],
+          [
+            "hover",
+            ".t2 b"
+          ],
+          [
+            "hover",
+            ".t2"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Tooltips shown: 1"
+        ]
+      }
+    },
+    {
+      "name": "Off and on again",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "check",
+            "#tips",
+            false
+          ],
+          [
+            "check",
+            "#tips",
+            true
+          ],
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          1,
+          "Tooltips shown: 1"
+        ]
+      }
+    },
+    {
+      "name": "Switched off",
+      "group": "edge",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "check",
+            "#tips",
+            false
+          ],
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "Tooltips shown: 0"
+        ]
+      }
+    },
+    {
+      "name": "No tip",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t3"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ],
+          [
+            "text",
+            ".shown-count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0,
+          "Tooltips shown: 0"
+        ]
+      }
+    },
+    {
+      "name": "An empty tip",
+      "group": "invalid",
+      "input": {
+        "mount": "src/App.vue",
+        "steps": [
+          [
+            "hover",
+            ".t1"
+          ],
+          [
+            "hover",
+            ".t4"
+          ],
+          [
+            "count",
+            ".tooltip"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          0
+        ]
+      }
+    }
+  ]
+}
