@@ -9,6 +9,7 @@ file, `my_data.db`, and can be exported to JSON or CSV at any time.
 ## Contents
 
 - [Running it](#running-it)
+- [Always running: the `kiro` command (Linux)](#always-running-the-kiro-command-linux)
 - [Stopping Kiro and freeing a port](#stopping-kiro-and-freeing-a-port)
 - [The database file](#the-database-file)
 - [Command-line tool](#command-line-tool)
@@ -68,22 +69,128 @@ Options can be combined:
 Use `localhost` in the address, not `127.0.0.1`. They're the same computer,
 but Strava only sends you back to the address you registered (`localhost`).
 
-### Run it in the background (optional)
+### Run it in the background
 
-To keep Kiro running after you close the terminal (Linux and macOS):
+On Linux, the `kiro` command keeps Kiro running all the time, through
+restarts. See the next section.
+
+To keep it running only until the computer restarts (Linux and macOS):
 
 ```bash
 nohup python3 server.py > kiro.log 2>&1 &
 ```
 
-Its messages go to `kiro.log`. Since it has no window, stop it the way the
-next section describes.
+Its messages go to `kiro.log`. Since it has no window, stop it the way
+[Stopping Kiro](#stopping-kiro-and-freeing-a-port) describes.
 
 On Windows (PowerShell), this starts it without a window:
 
 ```powershell
 Start-Process python -ArgumentList "server.py" -WindowStyle Hidden
 ```
+
+## Always running: the `kiro` command (Linux)
+
+`kiro.py` is a terminal command that does three jobs:
+- runs Kiro in the background through **systemd**, Linux's service manager,
+  so it starts by itself and restarts if it crashes;
+- shows and frees **ports**;
+- runs the data commands from `app.py`.
+
+### Set it up (once)
+
+1. Add the `kiro` command, so it works from any folder. Run this from the
+   Kiro folder:
+
+   ```bash
+   python3 kiro.py link
+   ```
+
+   That puts a link at `~/.local/bin/kiro`. If it says that folder isn't on
+   your PATH, add this line to the end of `~/.bashrc`, then open a new
+   terminal:
+
+   ```bash
+   export PATH="$HOME/.local/bin:$PATH"
+   ```
+
+2. Stop any Kiro you started by hand (Ctrl+C in its terminal), then install
+   the background service:
+
+   ```bash
+   kiro install
+   ```
+
+   Kiro now runs at http://localhost:8000 and starts by itself every time you
+   log in.
+
+3. Optional: to have it start when the computer starts, even before anyone
+   logs in, use this instead:
+
+   ```bash
+   kiro install --boot
+   ```
+
+   Add `--port 8001` (or any port) to either one to use another port.
+
+Running `kiro install` again updates the service. Do that after moving the
+Kiro folder or to change the port.
+
+### Every command
+
+| Command | What it does |
+|---------|--------------|
+| `kiro` | Dashboard: whether the service is running and answering, its address, how it starts, and every running Kiro server |
+| `kiro status` | The same, plus where the service file, database and `kiro` command are |
+| `kiro install [--port N] [--boot]` | Run Kiro in the background from now on (see above) |
+| `kiro uninstall` | Stop it and stop it from starting by itself. Your data isn't touched |
+| `kiro start` | Start the background service (if you stopped it) |
+| `kiro stop` | Stop it until you start it, log in again or restart |
+| `kiro restart` | Restart it. Do this after updating Kiro (for example after `git pull`) |
+| `kiro logs` | Its last 50 messages: each page request, and any errors |
+| `kiro logs -f` | Keep showing new messages as they happen (Ctrl+C to quit) |
+| `kiro logs -n 200` | The last 200 messages |
+| `kiro open` | Open Kiro in your browser |
+| `kiro ports` | Every port your programs are listening on, which program, and its command. Kiro servers show as `kiro` |
+| `kiro ports --all` | Include other users' and the system's ports (their programs show only with `sudo`) |
+| `kiro kill PORT` | Stop whatever is listening on that port and free it. If it's the background service, it's stopped properly so it doesn't restart |
+| `kiro kill PORT --force` | Force a program that won't stop |
+| `kiro log ...`, `kiro metrics`, `kiro show ...`, `kiro export ...` | The data commands, exactly as in [Command-line tool](#command-line-tool) (for example `kiro log water`) |
+| `kiro help` | List the commands; `kiro install --help` and so on for each one |
+| `kiro unlink` | Remove the `kiro` command (Kiro itself stays) |
+
+Without the link, every command also works as `python3 kiro.py ...` from the
+Kiro folder.
+
+Example of `kiro ports`:
+
+```
+  PORT      PID  PROGRAM          ADDRESS                COMMAND
+  8000     4821  kiro             127.0.0.1              /usr/bin/python3 /home/you/Kiro/server.py --port 8000
+  5432     1290  postgres         127.0.0.1, ::1         /usr/lib/postgresql/16/bin/postgres -D ...
+```
+
+### Good to know
+
+- **"Port 8000 is already in use"** when you run `python3 server.py`:
+  the background copy is already running. Just open
+  http://localhost:8000, or run `kiro stop` first if you want to run it by
+  hand (for example to see its messages in the terminal).
+- **Several Kiro copies?** `kiro` lists every running Kiro server, whether
+  started by hand or by the service, so you can see what's running before
+  you start another.
+- **It crashed?** `kiro` shows "crashed", and `kiro logs` shows why. Kiro
+  restarts after a crash by itself, 3 seconds later; if it keeps failing,
+  systemd stops retrying until you run `kiro restart`.
+- **Using another database file:** set `KIRO_DB` when you install
+  (`KIRO_DB=/path/to/file.db kiro install`) and the service uses that file.
+- **What `install` creates:** a single file,
+  `~/.config/systemd/user/kiro.service`. `kiro uninstall` removes it. With
+  `--boot` it also turns on "lingering" for your user. That lets your user
+  services start at boot; `kiro uninstall` tells you how to turn it off.
+- This needs systemd, which nearly every Linux desktop and server has.
+  It doesn't work inside most containers or under WSL 1. `kiro ports` and
+  `kiro kill` work everywhere on Linux.
 
 ## Stopping Kiro and freeing a port
 
@@ -105,6 +212,10 @@ Or start this one on another port with `--port 8001`. Or stop the other copy
 using the steps below.
 
 ### Linux and macOS
+
+On Linux, the quickest way is the `kiro` command from the section above:
+`kiro ports` lists them, and `kiro kill 8000` frees one. These standard
+commands work on macOS too:
 
 1. Find what's using the port (change 8000 to your port):
 
@@ -291,7 +402,14 @@ Metric names are the ones the Metrics page shows (capitals don't matter).
 
 | I want to ... | Command |
 |---------------|---------|
-| Start Kiro | `python3 server.py` |
+| Run Kiro in the background, always (Linux) | `python3 kiro.py link`, then `kiro install` |
+| Is it running? | `kiro` |
+| Restart it after updating | `kiro restart` |
+| See its messages | `kiro logs -f` |
+| List ports in use and their programs (Linux) | `kiro ports` |
+| Free a port (Linux) | `kiro kill 8000` |
+| Stop running it in the background | `kiro uninstall` |
+| Start Kiro by hand | `python3 server.py` |
 | Start it and open the browser | `python3 server.py --open` |
 | Start it on another port | `python3 server.py --port 8001` |
 | Stop it | **Ctrl+C** in its terminal |
@@ -393,7 +511,8 @@ Garmin has no API for personal use. Use the file exports above instead.
 
 ```
 server.py            starts the web server (python3 server.py)
-app.py               command-line tool
+app.py               command-line tool for data (log, show, export ...)
+kiro.py              the `kiro` command: background service, ports, data
 backend/
     db.py            database file, tables, upgrades of older databases
     store.py         metrics, entries, daily totals, streaks, stats, export

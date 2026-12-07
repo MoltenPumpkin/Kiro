@@ -48,7 +48,8 @@ def main():
             f"Port {args.port} is already in use, probably by Kiro running somewhere else.\n"
             f"Either open http://localhost:{args.port} and use that one, start this one on another\n"
             f"port (python3 server.py --port {args.port + 1}), or stop the other one\n"
-            f"(README.md, \"Stopping Kiro\")."
+            f"(on Linux: python3 kiro.py kill {args.port}; or see README.md, \"Stopping Kiro\").\n"
+            f"If Kiro runs as a background service, `python3 kiro.py` shows it."
         )
 
     url = f"http://localhost:{args.port}"
