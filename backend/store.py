@@ -16,8 +16,9 @@
 
  Metric kinds (trackers.kind)
  ----------------------------
-   boolean   yes / no. Stored as value 1 (yes) or 0 (no) on an entry with no
-             time. A day is "done" when its value is 1.
+   boolean   yes / no. "Yes" is an entry with value 1; "no" is simply no
+             entry, which is every day by default. (Old databases may hold
+             entries with value 0; they count as "no" too.)
    count     things you add up: workouts, glasses of water, pages. Each tap
              adds `step` (default 1); a day's value is the sum.
    number    a measurement: weight, sleep hours, mood 1-10. A day's value
@@ -316,8 +317,10 @@ def log(tracker, day, mode, value, time=""):
                   if needed. Count metrics send +step, and the minus button
                   or Undo sends -step; an entry that drops to 0 or below is
                   deleted.
-      mode "set"  set the day's untimed entry to `value` (yes/no metrics send
-                  1 or 0, number metrics the number). None deletes it.
+      mode "set"  set the day's untimed entry to `value` (number metrics send
+                  the number). None deletes it. For a yes/no metric any
+                  true value sets "yes" (1), and None, 0 or less removes all
+                  the day's entries, which makes the day "no" again.
 
     Returns the day's new {"value", "entries"} for the page to show.
     """
@@ -336,6 +339,12 @@ def log(tracker, day, mode, value, time=""):
                     "DELETE FROM metrics WHERE tracker = ? AND date = ? AND time = ? AND value <= 0",
                     (tracker, day, time),
                 )
+
+        elif mode == "set" and meta["kind"] == "boolean":
+            con.execute("DELETE FROM metrics WHERE tracker = ? AND date = ?", (tracker, day))
+            if value is not None and value > 0:
+                con.execute("INSERT INTO metrics (tracker, date, time, value) VALUES (?, ?, '', 1)",
+                            (tracker, day))
 
         elif mode == "set":
             if value is None:

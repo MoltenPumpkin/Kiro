@@ -794,6 +794,11 @@ def commit_table(filename, rows, columns, tracker=None, create=None, date_order=
         for (name, day, time), (values, notes) in combined.items():
             numbers = [v for v in values if v is not None]
             value = store.aggregate(numbers, how[name])
+            # A yes/no metric only stores the "yes" days: "no" is the default
+            # for any day without an entry, so "no" rows need nothing saved.
+            if kinds[name] == "boolean" and not value:
+                counts["skipped"] += 1
+                continue
             existing = con.execute("SELECT id FROM metrics WHERE tracker = ? AND date = ? AND time = ?",
                                    (name, day, time)).fetchone()
             if existing:

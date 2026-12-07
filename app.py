@@ -29,7 +29,11 @@ def command_log(args):
         meta = store.get_tracker(con, tracker)      # stops with an error if missing
     day = args.date or date.today().isoformat()
 
-    if meta["kind"] == "count" and not args.time:
+    if meta["kind"] == "boolean" and args.value is not None and args.value <= 0:
+        # "No" is the default for a yes/no metric, so logging 0 clears the day.
+        store.log(tracker, day, "set", None)
+        result = {"value": "no"}
+    elif meta["kind"] == "count" and not args.time:
         # Each run adds to the day, timed now so separate runs stay separate.
         value = args.value if args.value is not None else meta["settings"]["step"]
         result = store.log(tracker, day, "add", value, time=datetime.now().strftime("%H:%M"))
@@ -39,6 +43,8 @@ def command_log(args):
         result = {"value": "saved"}
     else:
         result = store.log(tracker, day, "set", args.value if args.value is not None else 1)
+    if meta["kind"] == "boolean" and result["value"] not in ("no", "saved"):
+        result["value"] = "yes"
     print(f"{tracker} on {day}: {result['value']}")
 
 

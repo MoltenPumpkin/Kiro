@@ -27,7 +27,7 @@ export const PRESET_COLORS = [
 
 /** The three kinds of metric, as the Metrics editor explains them. */
 export const KINDS = [
-    { id: "boolean", label: "Yes / No", icon: "check", hint: "Did it happen? Meditated, flossed." },
+    { id: "boolean", label: "Yes / No", icon: "check", hint: "Tap when it happens. Days left empty are a no." },
     { id: "count", label: "Count", icon: "plus", hint: "Taps that add up. Workouts, glasses." },
     { id: "number", label: "Number", icon: "hash", hint: "A measurement. Weight, sleep hours." },
 ];
@@ -154,13 +154,16 @@ export function compactNumber(value) {
     return formatNumber(value, Math.abs(value) >= 100 ? 0 : 1);
 }
 
-/** A metric's value in words: "Yes", "3 glasses", "80.5 kg". */
+/**
+ * A metric's value in words: "Yes", "3 glasses", "80.5 kg".
+ * A yes/no metric is "No" on any day without a "yes", logged or not.
+ */
 export function formatValue(value, tracker, digits = 2) {
-    if (value === null || value === undefined) {
-        return "–";
-    }
     if (tracker.kind === "boolean") {
         return value > 0 ? "Yes" : "No";
+    }
+    if (value === null || value === undefined) {
+        return "–";
     }
     return tracker.unit ? `${formatNumber(value, digits)} ${tracker.unit}` : formatNumber(value, digits);
 }

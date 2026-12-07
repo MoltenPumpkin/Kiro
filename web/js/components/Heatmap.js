@@ -47,10 +47,9 @@ export default {
                     inYear,
                     value,
                     level: level(value),
-                    no: this.tracker.kind === "boolean" && value === 0,
                     future: day > this.today,
                     isToday: day === this.today,
-                    tip: `${formatDate(day, "year")}|${value === null ? "Nothing logged" : formatValue(value, this.tracker)}`,
+                    tip: `${formatDate(day, "year")}|${value === null && this.tracker.kind !== "boolean" ? "Nothing logged" : formatValue(value, this.tracker)}`,
                 });
             }
             return cells;
@@ -105,7 +104,7 @@ export default {
                     <div class="heatmap_grid">
                         <template v-for="cell in cells" :key="cell.date">
                             <button v-if="cell.inYear" class="hcell"
-                                    :class="['l' + cell.level, { no: cell.no, future: cell.future, today: cell.isToday }]"
+                                    :class="['l' + cell.level, { future: cell.future, today: cell.isToday }]"
                                     :data-tip="cell.tip" :aria-label="cell.tip.replace('|', ': ')"
                                     @click="open(cell)"></button>
                             <span v-else class="hcell blank"></span>
@@ -116,9 +115,7 @@ export default {
 
             <div class="legend" aria-hidden="true">
                 <template v-if="isBoolean">
-                    <span class="hcell l0"></span> Not logged
-                    <span v-if="tracker.kind === 'boolean'" class="hcell l0 no"></span>
-                    <template v-if="tracker.kind === 'boolean'">No</template>
+                    <span class="hcell l0"></span> {{ tracker.kind === 'boolean' ? 'No' : 'Not logged' }}
                     <span class="hcell l4"></span> {{ tracker.kind === 'boolean' ? 'Yes' : 'Logged' }}
                 </template>
                 <template v-else>

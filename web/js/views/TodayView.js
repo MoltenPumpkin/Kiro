@@ -61,8 +61,8 @@ export default {
                         return {
                             date: day,
                             level: level(dayValue),
-                            no: tracker.kind === "boolean" && dayValue === 0,
-                            tip: `${formatDate(day, "medium")}|${dayValue === null ? "Nothing logged" : formatValue(dayValue, tracker)}`,
+                            tip: `${formatDate(day, "medium")}|${dayValue === null && tracker.kind !== "boolean"
+                                ? "Nothing logged" : formatValue(dayValue, tracker)}`,
                         };
                     }),
                     latest: tracker.stats.latest,
@@ -144,14 +144,16 @@ export default {
             });
         },
 
-        /** Yes/No: set the day; tapping the current answer again clears it. */
-        async answer(tracker, current, value) {
-            const next = current === value ? null : value;
+        /**
+         Yes/No: one button. Tapping it marks the day "yes"; tapping it again
+         clears the day, back to the default "no".
+        */
+        async toggle(tracker, current) {
+            const wasDone = current > 0;
             try {
-                await this.log(tracker, "set", next);
-                const word = next === null ? "cleared" : next ? "yes" : "no";
-                toast(`${tracker.name}: ${word}`, {
-                    undo: () => this.log(tracker, "set", current).catch(toastError),
+                await this.log(tracker, "set", wasDone ? null : 1);
+                toast(`${tracker.name}: ${wasDone ? "no" : "yes"}`, {
+                    undo: () => this.log(tracker, "set", wasDone ? 1 : null).catch(toastError),
                 });
             } catch (error) {
                 toastError(error);
@@ -228,17 +230,12 @@ export default {
                         </button>
                     </header>
 
-                    <!-- Yes / No -->
-                    <div v-if="card.tracker.kind === 'boolean'" class="answer_buttons">
-                        <button class="answer yes" :class="{ chosen: card.value === 1 }" :aria-pressed="card.value === 1"
-                                @click="answer(card.tracker, card.value, 1)">
-                            <app-icon name="check" :size="18" /> Yes
-                        </button>
-                        <button class="answer no" :class="{ chosen: card.value === 0 }" :aria-pressed="card.value === 0"
-                                @click="answer(card.tracker, card.value, 0)">
-                            <app-icon name="x" :size="18" /> No
-                        </button>
-                    </div>
+                    <!-- Yes / No: one toggle; an empty day means "no" -->
+                    <button v-if="card.tracker.kind === 'boolean'" class="answer" :class="{ chosen: card.done }"
+                            :aria-pressed="card.done" @click="toggle(card.tracker, card.value)">
+                        <span class="answer_box"><app-icon name="check" :size="18" /></span>
+                        {{ card.done ? 'Done' : 'Mark done' }}
+                    </button>
 
                     <!-- Count -->
                     <div v-else-if="card.tracker.kind === 'count'" class="counter">
@@ -277,7 +274,7 @@ export default {
 
                     <div class="strip" aria-label="Last 14 days">
                         <button v-for="day in card.strip" :key="day.date" class="hcell"
-                                :class="['l' + day.level, { no: day.no, today: day.date === date }]"
+                                :class="['l' + day.level, { today: day.date === date }]"
                                 :data-tip="day.tip" :aria-label="day.tip.replace('|', ': ')"
                                 @click="openDay(card.tracker.name, day.date)"></button>
                     </div>

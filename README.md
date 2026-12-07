@@ -252,7 +252,7 @@ not the server is running.
 |---------|--------------|
 | `python3 app.py metrics` | List your metrics with their kind, unit and number of entries |
 | `python3 app.py log NAME` | Log the usual amount for today: a count adds its step (usually 1); a yes/no metric becomes "yes" |
-| `python3 app.py log NAME VALUE` | Log a value: counts add it, numbers and yes/no set it (yes/no: `1` = yes, `0` = no) |
+| `python3 app.py log NAME VALUE` | Log a value: counts add it, numbers set it. For yes/no, `0` clears the day back to "no" |
 | `python3 app.py show` | Print the 20 most recent entries |
 | `python3 app.py show NAME --limit 50` | The 50 most recent entries of one metric |
 | `python3 app.py export FILE.json` | Save a full backup (every metric and entry) |
@@ -277,7 +277,7 @@ python3 app.py log weight 80.5
 ```
 
 ```bash
-python3 app.py log meditate 0 --date 2026-12-05
+python3 app.py log meditate --date 2026-12-05
 ```
 
 ```bash
@@ -310,7 +310,7 @@ Each metric has a **kind**:
 
 | Kind     | Logged as                        | Example            |
 |----------|----------------------------------|--------------------|
-| Yes / No | a Yes or No each day             | meditate, no sugar |
+| Yes / No | one tap marks the day done; days left empty count as "no" | meditate, no sugar |
 | Count    | taps that add up (+1, +250 ...)  | water, push-ups    |
 | Number   | a measured value                 | weight, sleep      |
 

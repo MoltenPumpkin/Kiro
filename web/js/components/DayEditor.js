@@ -53,6 +53,9 @@ export default {
         total() {
             return combine(this.rows.map((row) => row.value), this.aggregate);
         },
+        isBoolean() {
+            return this.tracker.kind === "boolean";
+        },
         /** Whether the day has its one allowed all-day (untimed) entry. */
         hasAllDay() {
             return this.rows.some((row) => !row.time);
@@ -180,9 +183,10 @@ export default {
                 </div>
             </template>
 
-            <div v-if="rows.length" class="day_summary">
+            <div v-if="rows.length || isBoolean" class="day_summary">
                 <span class="day_total">{{ formatValue(total, tracker) }}</span>
-                <span class="muted">{{ summary }}</span>
+                <span v-if="rows.length" class="muted">{{ summary }}</span>
+                <span v-else class="muted">Nothing logged, so this day counts as no.</span>
             </div>
             <p v-else-if="!loading" class="muted empty_line">Nothing logged on this day yet.</p>
 
@@ -218,9 +222,11 @@ export default {
                 </li>
             </ul>
 
-            <section class="add_entry">
-                <h3 class="section_label">Add an entry</h3>
-                <entry-form :key="formKey + (hasAllDay ? '-timed' : '')" :tracker="tracker" submit-label="Add"
+            <!-- A yes/no day that's already "yes" needs nothing more added. -->
+            <section v-if="!(isBoolean && total > 0)" class="add_entry">
+                <h3 class="section_label">{{ isBoolean ? 'Mark this day done' : 'Add an entry' }}</h3>
+                <entry-form :key="formKey + (hasAllDay ? '-timed' : '')" :tracker="tracker"
+                            :submit-label="isBoolean ? 'Mark done' : 'Add'"
                             :needs-time="hasAllDay" @save="add" />
             </section>
         </modal-window>

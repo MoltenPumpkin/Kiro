@@ -49,7 +49,7 @@ export default {
                         level: level(value),
                         future: date > this.today,
                         isToday: date === this.today,
-                        tip: `${formatDate(date, "year")}|${value === null ? "Nothing logged" : formatValue(value, this.tracker)}`,
+                        tip: `${formatDate(date, "year")}|${value === null && this.tracker.kind !== "boolean" ? "Nothing logged" : formatValue(value, this.tracker)}`,
                     });
                 }
                 months.push({
@@ -83,10 +83,9 @@ export default {
                             :class="['l' + day.level, { future: day.future, today: day.isToday }]"
                             :data-tip="day.tip" :aria-label="day.tip.replace('|', ': ')" @click="open(day)">
                         <span class="mcell_day">{{ day.day }}</span>
-                        <span v-if="day.value !== null" class="mcell_value">
-                            <template v-if="tracker.kind === 'boolean'">
-                                <app-icon :name="day.value > 0 ? 'check' : 'x'" :size="14" />
-                            </template>
+                        <!-- Yes/no: a tick on "yes" days; "no" days stay empty. -->
+                        <span v-if="tracker.kind === 'boolean' ? day.value > 0 : day.value !== null" class="mcell_value">
+                            <app-icon v-if="tracker.kind === 'boolean'" name="check" :size="14" />
                             <template v-else>{{ label(day.value) }}</template>
                         </span>
                     </button>

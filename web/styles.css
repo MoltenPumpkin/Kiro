@@ -426,9 +426,6 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
 .hcell.l3 { background: rgb(var(--rgb) / var(--heat-3)); }
 .hcell.l4 { background: rgb(var(--rgb) / var(--heat-4)); }
 
-/* A yes/no metric answered "no": grey with a small dot. */
-.hcell.no { background: var(--heat-0) radial-gradient(circle, var(--text-2) 1.5px, transparent 2px); }
-
 .hcell.blank { background: none; cursor: default; }
 .hcell.future { opacity: 0.4; }
 .hcell.today { outline: 1.5px solid var(--text); outline-offset: 1px; }
@@ -475,27 +472,38 @@ th.number, td.number { text-align: right; font-variant-numeric: tabular-nums; }
     color: #ffb35c;
 }
 
-/* Yes / No buttons. */
-.answer_buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
+/* Yes / No: one toggle. Empty (grey box) means "no"; done fills with the color. */
 .answer {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 10px;
     padding: 14px;
     border-radius: var(--radius-small);
     border: 1px solid var(--border-strong);
     background: var(--surface-2);
-    color: var(--text);
+    color: var(--text-2);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
 }
 
-.answer:hover { border-color: var(--text-2); }
-.answer.yes.chosen { background: rgb(var(--rgb)); border-color: rgb(var(--rgb)); color: #050505; }
-.answer.no.chosen { background: var(--text-2); border-color: var(--text-2); color: #050505; }
+.answer:hover { border-color: rgb(var(--rgb)); color: var(--text); }
+
+/* The tick box: an empty outline until the day is done. */
+.answer_box {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid var(--border-strong);
+    color: transparent;
+}
+
+.answer.chosen { background: rgb(var(--rgb) / 18%); border-color: rgb(var(--rgb)); color: var(--text); }
+.answer.chosen .answer_box { background: rgb(var(--rgb)); border-color: rgb(var(--rgb)); color: #050505; }
 
 /* Count: the big tap target, with a minus button beside it. */
 .counter { display: flex; align-items: stretch; gap: 8px; }

@@ -20,6 +20,9 @@
 
  Emits "save" with { time, value, notes } and "cancel".
 
+ A yes/no metric has no value to choose: an entry means "yes" (a day
+ without one is "no"), so its form is just the optional time and note.
+
  Time is optional: an entry without one counts for the whole day, which is
  what most entries are. So the time box is hidden behind an "Add time"
  button instead of showing an empty --:-- box every time.
@@ -45,8 +48,8 @@ export default {
         let value = "";
         if (entry && entry.value !== null) {
             value = String(entry.value);
-        } else if (!entry && this.tracker.kind === "boolean") {
-            value = "1";
+        } else if (this.tracker.kind === "boolean") {
+            value = "1";            // an entry of a yes/no metric means "yes"
         } else if (!entry && this.tracker.kind === "count") {
             value = String(this.tracker.settings.step ?? 1);
         }
@@ -93,18 +96,8 @@ export default {
     template: `
         <form class="entry_form" @submit.prevent="submit">
             <div class="entry_form_row">
-                <!-- Value: Yes / No buttons, or a number with its unit inside the box -->
-                <div v-if="isBoolean" class="segmented" role="group" aria-label="Value">
-                    <button type="button" :class="{ chosen: form.value === '1' }" :aria-pressed="form.value === '1'"
-                            @click="form.value = '1'">
-                        <app-icon name="check" :size="16" /> Yes
-                    </button>
-                    <button type="button" :class="{ chosen: form.value === '0' }" :aria-pressed="form.value === '0'"
-                            @click="form.value = '0'">
-                        <app-icon name="x" :size="16" /> No
-                    </button>
-                </div>
-                <label v-else class="input_unit">
+                <!-- Value: a number with its unit inside the box (yes/no metrics have none) -->
+                <label v-if="!isBoolean" class="input_unit">
                     <input ref="value" type="number" step="any" v-model="form.value" required
                            placeholder="Value" aria-label="Value">
                     <span v-if="tracker.unit">{{ tracker.unit }}</span>
@@ -121,15 +114,19 @@ export default {
                 <button v-else type="button" class="chip_button" @click="addTime">
                     <app-icon name="clock" :size="16" /> Add time
                 </button>
+
+                <!-- Yes/no: the note fits on this row, beside the time -->
+                <input v-if="isBoolean" class="notes_input" v-model="form.notes" maxlength="500"
+                       placeholder="Note (optional)" aria-label="Note">
             </div>
 
             <div class="entry_form_row">
-                <input class="notes_input" v-model="form.notes" maxlength="500"
+                <input v-if="!isBoolean" class="notes_input" v-model="form.notes" maxlength="500"
                        placeholder="Note (optional)" aria-label="Note">
                 <span class="entry_form_buttons">
                     <button v-if="cancelable" type="button" class="button small" @click="$emit('cancel')">Cancel</button>
                     <button type="submit" class="button small primary">
-                        <app-icon v-if="!entry" name="plus" :size="16" /> {{ submitLabel }}
+                        <app-icon v-if="!entry" :name="isBoolean ? 'check' : 'plus'" :size="16" /> {{ submitLabel }}
                     </button>
                 </span>
             </div>
