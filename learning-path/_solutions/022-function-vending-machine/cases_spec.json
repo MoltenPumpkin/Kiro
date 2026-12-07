@@ -1,0 +1,19 @@
+{
+  "title": "022 The Function Vending Machine",
+  "intro": "Each case calls `combine(values, how)` from `vending.py`.",
+  "cases": [
+    {"name": "Sum", "group": "normal", "input": {"call": "vending.combine", "args": [[1, 2, 3], "sum"]}},
+    {"name": "Average", "group": "normal", "input": {"call": "vending.combine", "args": [[1, 2], "average"]}},
+    {"name": "Max", "group": "normal", "input": {"call": "vending.combine", "args": [[4, 9, 2], "max"]}},
+    {"name": "Latest", "group": "normal", "input": {"call": "vending.combine", "args": [[5, 3, 8, 2], "latest"]}},
+    {"name": "Count", "group": "normal", "input": {"call": "vending.combine", "args": [[1, null, 2], "count"]}},
+    {"name": "Sum is the default", "group": "normal", "input": {"call": "vending.combine", "args": [[2.5, 0.5]]}},
+    {"name": "Nothing to sum", "group": "edge", "input": {"call": "vending.combine", "args": [[], "sum"]}},
+    {"name": "Only missing values", "group": "edge", "input": {"call": "vending.combine", "args": [[null, null], "average"]}},
+    {"name": "Counting nothing", "group": "edge", "input": {"call": "vending.combine", "args": [[], "count"]}},
+    {"name": "Latest skips a missing last value", "group": "edge", "input": {"call": "vending.combine", "args": [[7, 9, null], "latest"]}},
+    {"name": "An unknown button", "group": "invalid", "input": {"call": "vending.combine", "args": [[1, 2], "median"]}},
+    {"name": "Buttons are case-sensitive", "group": "invalid", "input": {"call": "vending.combine", "args": [[1, 2], "SUM"]}},
+    {"name": "An unknown button with no values", "group": "invalid", "input": {"call": "vending.combine", "args": [[], "mode"]}}
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Format a number with a unit",
+      "group": "normal",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "water",
+            "kind": "number",
+            "unit": "L",
+            "goal": 2
+          },
+          "format",
+          1.5
+        ]
+      },
+      "expected": {
+        "returns": "1.5 L"
+      }
+    },
+    {
+      "name": "Format a count",
+      "group": "normal",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "push-ups",
+            "kind": "count"
+          },
+          "format",
+          12
+        ]
+      },
+      "expected": {
+        "returns": "12"
+      }
+    },
+    {
+      "name": "Format yes",
+      "group": "normal",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "meditated",
+            "kind": "boolean"
+          },
+          "format",
+          1
+        ]
+      },
+      "expected": {
+        "returns": "Yes"
+      }
+    },
+    {
+      "name": "Progress",
+      "group": "normal",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "water",
+            "kind": "number",
+            "unit": "L",
+            "goal": 2
+          },
+          "progress",
+          1.5
+        ]
+      },
+      "expected": {
+        "returns": 0.75
+      }
+    },
+    {
+      "name": "Goal met",
+      "group": "normal",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "steps",
+            "kind": "count",
+            "goal": 8000
+          },
+          "met_goal",
+          9000
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "Describe a metric",
+      "group": "normal",
+      "input": {
+        "call": "probe.describe",
+        "args": [
+          {
+            "name": "  Water ",
+            "kind": "number",
+            "unit": "L",
+            "goal": 2
+          }
+        ]
+      },
+      "expected": {
+        "returns": "water (number, L, goal 2)"
+      }
+    },
+    {
+      "name": "Describe without unit or goal",
+      "group": "normal",
+      "input": {
+        "call": "probe.describe",
+        "args": [
+          {
+            "name": "push-ups",
+            "kind": "count"
+          }
+        ]
+      },
+      "expected": {
+        "returns": "push-ups (count)"
+      }
+    },
+    {
+      "name": "No value",
+      "group": "edge",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "water",
+            "kind": "number",
+            "unit": "L"
+          },
+          "format",
+          null
+        ]
+      },
+      "expected": {
+        "returns": "-"
+      }
+    },
+    {
+      "name": "Progress past the goal stops at 1",
+      "group": "edge",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "water",
+            "kind": "number",
+            "goal": 2
+          },
+          "progress",
+          5
+        ]
+      },
+      "expected": {
+        "returns": 1
+      }
+    },
+    {
+      "name": "Exactly on goal",
+      "group": "edge",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "steps",
+            "kind": "count",
+            "goal": 8000
+          },
+          "met_goal",
+          8000
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "Yes/no ignores the goal",
+      "group": "edge",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "meditated",
+            "kind": "boolean",
+            "goal": 5
+          },
+          "met_goal",
+          1
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "No goal, no progress",
+      "group": "edge",
+      "input": {
+        "call": "probe.ask",
+        "args": [
+          {
+            "name": "mood"
+          },
+          "progress",
+          3
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "A blank name",
+      "group": "invalid",
+      "input": {
+        "call": "probe.describe",
+        "args": [
+          {
+            "name": "  "
+          }
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "An unknown kind",
+      "group": "invalid",
+      "input": {
+        "call": "probe.describe",
+        "args": [
+          {
+            "name": "sleep",
+            "kind": "hours"
+          }
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "A negative goal",
+      "group": "invalid",
+      "input": {
+        "call": "probe.describe",
+        "args": [
+          {
+            "name": "sleep",
+            "goal": -8
+          }
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    }
+  ]
+}

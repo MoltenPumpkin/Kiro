@@ -1,0 +1,222 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Sum",
+      "group": "normal",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          "sum"
+        ]
+      },
+      "expected": {
+        "returns": 6
+      }
+    },
+    {
+      "name": "Average",
+      "group": "normal",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            1,
+            2
+          ],
+          "average"
+        ]
+      },
+      "expected": {
+        "returns": 1.5
+      }
+    },
+    {
+      "name": "Max",
+      "group": "normal",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            4,
+            9,
+            2
+          ],
+          "max"
+        ]
+      },
+      "expected": {
+        "returns": 9
+      }
+    },
+    {
+      "name": "Latest",
+      "group": "normal",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            5,
+            3,
+            8,
+            2
+          ],
+          "latest"
+        ]
+      },
+      "expected": {
+        "returns": 2
+      }
+    },
+    {
+      "name": "Count",
+      "group": "normal",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            1,
+            null,
+            2
+          ],
+          "count"
+        ]
+      },
+      "expected": {
+        "returns": 3
+      }
+    },
+    {
+      "name": "Sum is the default",
+      "group": "normal",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            2.5,
+            0.5
+          ]
+        ]
+      },
+      "expected": {
+        "returns": 3.0
+      }
+    },
+    {
+      "name": "Nothing to sum",
+      "group": "edge",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [],
+          "sum"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Only missing values",
+      "group": "edge",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            null,
+            null
+          ],
+          "average"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Counting nothing",
+      "group": "edge",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [],
+          "count"
+        ]
+      },
+      "expected": {
+        "returns": 0
+      }
+    },
+    {
+      "name": "Latest skips a missing last value",
+      "group": "edge",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            7,
+            9,
+            null
+          ],
+          "latest"
+        ]
+      },
+      "expected": {
+        "returns": 9
+      }
+    },
+    {
+      "name": "An unknown button",
+      "group": "invalid",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            1,
+            2
+          ],
+          "median"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "Buttons are case-sensitive",
+      "group": "invalid",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [
+            1,
+            2
+          ],
+          "SUM"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "An unknown button with no values",
+      "group": "invalid",
+      "input": {
+        "call": "vending.combine",
+        "args": [
+          [],
+          "mode"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A simple metric name",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.is_metric_name",
+        "args": [
+          "push-ups"
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "A date shape",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.looks_like_date",
+        "args": [
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "A color in capitals",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.parse_color",
+        "args": [
+          "A1B2C3"
+        ]
+      },
+      "expected": {
+        "returns": "#a1b2c3"
+      }
+    },
+    {
+      "name": "A color with # and spaces",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.parse_color",
+        "args": [
+          "  #7a6ff0 "
+        ]
+      },
+      "expected": {
+        "returns": "#7a6ff0"
+      }
+    },
+    {
+      "name": "Afternoon time",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.parse_time",
+        "args": [
+          "8:05pm"
+        ]
+      },
+      "expected": {
+        "returns": "20:05"
+      }
+    },
+    {
+      "name": "Time with a dot",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.parse_time",
+        "args": [
+          "7.30"
+        ]
+      },
+      "expected": {
+        "returns": "07:30"
+      }
+    },
+    {
+      "name": "Numbers in a sentence",
+      "group": "normal",
+      "input": {
+        "call": "rodeo.find_numbers",
+        "args": [
+          "Ran 5.2 km, then -3 degrees"
+        ]
+      },
+      "expected": {
+        "returns": [
+          5.2,
+          -3.0
+        ]
+      }
+    },
+    {
+      "name": "Midnight",
+      "group": "edge",
+      "input": {
+        "call": "rodeo.parse_time",
+        "args": [
+          "12:30 am"
+        ]
+      },
+      "expected": {
+        "returns": "00:30"
+      }
+    },
+    {
+      "name": "Noon",
+      "group": "edge",
+      "input": {
+        "call": "rodeo.parse_time",
+        "args": [
+          "12:00pm"
+        ]
+      },
+      "expected": {
+        "returns": "12:00"
+      }
+    },
+    {
+      "name": "Longest allowed name (30 characters)",
+      "group": "edge",
+      "input": {
+        "call": "rodeo.is_metric_name",
+        "args": [
+          "abcdefghijklmnopqrstuvwxyz0123"
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "A date shape that isn't a real date",
+      "group": "edge",
+      "input": {
+        "call": "rodeo.looks_like_date",
+        "args": [
+          "2026-99-99"
+        ]
+      },
+      "expected": {
+        "returns": true
+      }
+    },
+    {
+      "name": "No numbers",
+      "group": "edge",
+      "input": {
+        "call": "rodeo.find_numbers",
+        "args": [
+          "no numbers here"
+        ]
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "Name with a capital",
+      "group": "invalid",
+      "input": {
+        "call": "rodeo.is_metric_name",
+        "args": [
+          "Water"
+        ]
+      },
+      "expected": {
+        "returns": false
+      }
+    },
+    {
+      "name": "Name starting with a digit",
+      "group": "invalid",
+      "input": {
+        "call": "rodeo.is_metric_name",
+        "args": [
+          "2fast"
+        ]
+      },
+      "expected": {
+        "returns": false
+      }
+    },
+    {
+      "name": "Too short for a color",
+      "group": "invalid",
+      "input": {
+        "call": "rodeo.parse_color",
+        "args": [
+          "#abc"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Not hex",
+      "group": "invalid",
+      "input": {
+        "call": "rodeo.parse_color",
+        "args": [
+          "#ggg000"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Hour 13 with pm",
+      "group": "invalid",
+      "input": {
+        "call": "rodeo.parse_time",
+        "args": [
+          "13:00pm"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Minutes over 59",
+      "group": "invalid",
+      "input": {
+        "call": "rodeo.parse_time",
+        "args": [
+          "9:75"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    }
+  ]
+}

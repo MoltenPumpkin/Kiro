@@ -1,0 +1,20 @@
+{
+  "title": "028 The Date That Wasn't",
+  "intro": "Each case calls `parse_date(text)` from `dates.py`.",
+  "cases": [
+    {"name": "Already ISO", "group": "normal", "input": {"call": "dates.parse_date", "args": ["2026-12-07"]}},
+    {"name": "Day-first slashes", "group": "normal", "input": {"call": "dates.parse_date", "args": ["03/04/2026"]}},
+    {"name": "Christmas with slashes", "group": "normal", "input": {"call": "dates.parse_date", "args": ["25/12/2026"]}},
+    {"name": "Dots", "group": "normal", "input": {"call": "dates.parse_date", "args": ["07.12.2026"]}},
+    {"name": "Month name first", "group": "normal", "input": {"call": "dates.parse_date", "args": ["Dec 7, 2026"]}},
+    {"name": "Day, month name, year", "group": "normal", "input": {"call": "dates.parse_date", "args": ["7 Dec 2026"]}},
+    {"name": "Just after midnight, one hour ahead of UTC", "group": "edge", "input": {"call": "dates.parse_date", "args": ["2026-12-07T00:30:00+01:00"]}},
+    {"name": "Late evening, behind UTC", "group": "edge", "input": {"call": "dates.parse_date", "args": ["2026-12-07T23:30:00-05:00"]}},
+    {"name": "A UTC timestamp with Z", "group": "edge", "input": {"call": "dates.parse_date", "args": ["2026-12-07T10:00:00Z"]}},
+    {"name": "Spaces around", "group": "edge", "input": {"call": "dates.parse_date", "args": ["  2026/12/07 "]}},
+    {"name": "Leap day", "group": "edge", "input": {"call": "dates.parse_date", "args": ["29/02/2024"]}},
+    {"name": "The 31st of February", "group": "invalid", "input": {"call": "dates.parse_date", "args": ["31/02/2026"]}},
+    {"name": "Words", "group": "invalid", "input": {"call": "dates.parse_date", "args": ["next tuesday"]}},
+    {"name": "Empty text", "group": "invalid", "input": {"call": "dates.parse_date", "args": [""]}}
+  ]
+}

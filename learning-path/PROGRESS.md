@@ -15,7 +15,7 @@
 |------|-------------|-------|----------|------|
 | 1 First steps in Python | 1–10 | yes | yes | yes |
 | 2 Programs that remember | 11–20 | yes | yes | yes |
-| 3 The brain: logic and tests | 21–30 | – | – | – |
+| 3 The brain: logic and tests | 21–30 | yes | yes | yes |
 | 4 Storing data with SQLite | 31–40 | – | – | – |
 | 5 The web backend | 41–50 | – | – | – |
 | 6 Browser foundations | 51–60 | – | – | – |
@@ -72,3 +72,12 @@
 - **argparse messages** are compared by their last error line only, with
   `prog=` fixed, so they match across Python 3.11–3.13. No case compares
   `--help` output, whose layout changes between Python versions.
+- **Testing the learner's tests (021).** The checks run the learner's
+  `test_flight.py` against the real code (must pass) and ten planted mutants
+  in `tests/mutants/` (must fail): mutation testing.
+- **Objects in cases (024).** `cases.json` can only hold plain data, so a
+  small `tests/probe.py` builds the object from a dictionary and calls one
+  method.
+- **Kiro fidelity.** Assignments 26 and 30 copy Kiro's real rules
+  (`heatScale`, `aggregate`, `is_done`, `streaks`, `overview`) with small
+  simplifications, so the learner's results match what Kiro shows.

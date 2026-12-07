@@ -1,0 +1,509 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A week of water (sum, goal 2)",
+      "group": "normal",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-01",
+              "value": 1.5
+            },
+            {
+              "date": "2026-12-02",
+              "value": 2
+            },
+            {
+              "date": "2026-12-02",
+              "value": 1
+            },
+            {
+              "date": "2026-12-03",
+              "value": 1
+            },
+            {
+              "date": "2026-12-05",
+              "value": 2
+            },
+            {
+              "date": "2026-12-06",
+              "value": 2.5
+            },
+            {
+              "date": "2026-12-06",
+              "value": 0.5
+            }
+          ],
+          {
+            "kind": "number",
+            "aggregate": "sum",
+            "goal": 2
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-12-01": 1.5,
+            "2026-12-02": 3,
+            "2026-12-03": 1,
+            "2026-12-05": 2,
+            "2026-12-06": 3.0
+          },
+          "total": 10.5,
+          "average": 2.1,
+          "best": 3,
+          "lowest": 1,
+          "done_days": 5,
+          "goal_days": 3,
+          "current_streak": 2,
+          "longest_streak": 3,
+          "latest": {
+            "date": "2026-12-06",
+            "value": 3.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Mood (average of the day, no goal)",
+      "group": "normal",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-05",
+              "value": 3
+            },
+            {
+              "date": "2026-12-05",
+              "value": 5
+            },
+            {
+              "date": "2026-12-06",
+              "value": 2
+            },
+            {
+              "date": "2026-12-07",
+              "value": 4
+            }
+          ],
+          {
+            "kind": "number",
+            "aggregate": "avg",
+            "goal": null
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-12-05": 4.0,
+            "2026-12-06": 2.0,
+            "2026-12-07": 4.0
+          },
+          "total": 10.0,
+          "average": 3.33,
+          "best": 4.0,
+          "lowest": 2.0,
+          "done_days": 3,
+          "goal_days": 0,
+          "current_streak": 3,
+          "longest_streak": 3,
+          "latest": {
+            "date": "2026-12-07",
+            "value": 4.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Yes/no meditation",
+      "group": "normal",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-04",
+              "value": 1
+            },
+            {
+              "date": "2026-12-05",
+              "value": 1
+            },
+            {
+              "date": "2026-12-06",
+              "value": 0
+            },
+            {
+              "date": "2026-12-07",
+              "value": 1
+            }
+          ],
+          {
+            "kind": "boolean",
+            "aggregate": "max",
+            "goal": null
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-12-04": 1,
+            "2026-12-05": 1,
+            "2026-12-06": 0,
+            "2026-12-07": 1
+          },
+          "total": 3,
+          "average": 0.75,
+          "best": 1,
+          "lowest": 0,
+          "done_days": 3,
+          "goal_days": 0,
+          "current_streak": 1,
+          "longest_streak": 2,
+          "latest": {
+            "date": "2026-12-07",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Push-up counts with the best of each day",
+      "group": "normal",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-06",
+              "value": 20
+            },
+            {
+              "date": "2026-12-06",
+              "value": 35
+            },
+            {
+              "date": "2026-12-07",
+              "value": 30
+            }
+          ],
+          {
+            "kind": "count",
+            "aggregate": "max",
+            "goal": 30
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-12-06": 35,
+            "2026-12-07": 30
+          },
+          "total": 65,
+          "average": 32.5,
+          "best": 35,
+          "lowest": 30,
+          "done_days": 2,
+          "goal_days": 2,
+          "current_streak": 2,
+          "longest_streak": 2,
+          "latest": {
+            "date": "2026-12-07",
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "name": "Streaks reach back before the range",
+      "group": "normal",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-11-28",
+              "value": 1
+            },
+            {
+              "date": "2026-11-29",
+              "value": 1
+            },
+            {
+              "date": "2026-11-30",
+              "value": 1
+            },
+            {
+              "date": "2026-12-01",
+              "value": 1
+            }
+          ],
+          {
+            "kind": "count",
+            "aggregate": "sum",
+            "goal": null
+          },
+          "2026-12-01",
+          "2026-12-31",
+          "2026-12-01"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-12-01": 1
+          },
+          "total": 1,
+          "average": 1.0,
+          "best": 1,
+          "lowest": 1,
+          "done_days": 1,
+          "goal_days": 0,
+          "current_streak": 4,
+          "longest_streak": 4,
+          "latest": {
+            "date": "2026-12-01",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "No entries at all",
+      "group": "edge",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [],
+          {
+            "kind": "number",
+            "aggregate": "sum",
+            "goal": 2
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {},
+          "total": 0,
+          "average": null,
+          "best": null,
+          "lowest": null,
+          "done_days": 0,
+          "goal_days": 0,
+          "current_streak": 0,
+          "longest_streak": 0,
+          "latest": null
+        }
+      }
+    },
+    {
+      "name": "Entries without values",
+      "group": "edge",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-06",
+              "value": null
+            },
+            {
+              "date": "2026-12-07",
+              "value": null
+            }
+          ],
+          {
+            "kind": "number",
+            "aggregate": "sum",
+            "goal": null
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {},
+          "total": 0,
+          "average": null,
+          "best": null,
+          "lowest": null,
+          "done_days": 0,
+          "goal_days": 0,
+          "current_streak": 0,
+          "longest_streak": 0,
+          "latest": null
+        }
+      }
+    },
+    {
+      "name": "Counting entries, even without values",
+      "group": "edge",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-07",
+              "value": null
+            },
+            {
+              "date": "2026-12-07",
+              "value": null
+            }
+          ],
+          {
+            "kind": "count",
+            "aggregate": "count",
+            "goal": 2
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-12-07": 2
+          },
+          "total": 2,
+          "average": 2.0,
+          "best": 2,
+          "lowest": 2,
+          "done_days": 1,
+          "goal_days": 1,
+          "current_streak": 1,
+          "longest_streak": 1,
+          "latest": {
+            "date": "2026-12-07",
+            "value": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "Latest stops at the end of the range",
+      "group": "edge",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-11-10",
+              "value": 70.5
+            },
+            {
+              "date": "2026-12-20",
+              "value": 69
+            }
+          ],
+          {
+            "kind": "number",
+            "aggregate": "last",
+            "goal": null
+          },
+          "2026-11-01",
+          "2026-11-30",
+          "2026-12-20"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "days": {
+            "2026-11-10": 70.5
+          },
+          "total": 70.5,
+          "average": 70.5,
+          "best": 70.5,
+          "lowest": 70.5,
+          "done_days": 1,
+          "goal_days": 0,
+          "current_streak": 1,
+          "longest_streak": 1,
+          "latest": {
+            "date": "2026-11-10",
+            "value": 70.5
+          }
+        }
+      }
+    },
+    {
+      "name": "Today isn't a date",
+      "group": "invalid",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-07",
+              "value": 1
+            }
+          ],
+          {
+            "kind": "number",
+            "aggregate": "sum",
+            "goal": null
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "someday"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "A metric without an aggregate",
+      "group": "invalid",
+      "input": {
+        "call": "oracle.overview",
+        "args": [
+          [
+            {
+              "date": "2026-12-07",
+              "value": 1
+            }
+          ],
+          {
+            "kind": "number",
+            "goal": null
+          },
+          "2026-12-01",
+          "2026-12-07",
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "raises": "KeyError"
+      }
+    }
+  ]
+}

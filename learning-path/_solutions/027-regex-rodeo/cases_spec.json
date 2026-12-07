@@ -1,0 +1,24 @@
+{
+  "title": "027 Regex Rodeo",
+  "intro": "Each case calls one function from `rodeo.py`.",
+  "cases": [
+    {"name": "A simple metric name", "group": "normal", "input": {"call": "rodeo.is_metric_name", "args": ["push-ups"]}},
+    {"name": "A date shape", "group": "normal", "input": {"call": "rodeo.looks_like_date", "args": ["2026-12-07"]}},
+    {"name": "A color in capitals", "group": "normal", "input": {"call": "rodeo.parse_color", "args": ["A1B2C3"]}},
+    {"name": "A color with # and spaces", "group": "normal", "input": {"call": "rodeo.parse_color", "args": ["  #7a6ff0 "]}},
+    {"name": "Afternoon time", "group": "normal", "input": {"call": "rodeo.parse_time", "args": ["8:05pm"]}},
+    {"name": "Time with a dot", "group": "normal", "input": {"call": "rodeo.parse_time", "args": ["7.30"]}},
+    {"name": "Numbers in a sentence", "group": "normal", "input": {"call": "rodeo.find_numbers", "args": ["Ran 5.2 km, then -3 degrees"]}},
+    {"name": "Midnight", "group": "edge", "input": {"call": "rodeo.parse_time", "args": ["12:30 am"]}},
+    {"name": "Noon", "group": "edge", "input": {"call": "rodeo.parse_time", "args": ["12:00pm"]}},
+    {"name": "Longest allowed name (30 characters)", "group": "edge", "input": {"call": "rodeo.is_metric_name", "args": ["abcdefghijklmnopqrstuvwxyz0123"]}},
+    {"name": "A date shape that isn't a real date", "group": "edge", "input": {"call": "rodeo.looks_like_date", "args": ["2026-99-99"]}},
+    {"name": "No numbers", "group": "edge", "input": {"call": "rodeo.find_numbers", "args": ["no numbers here"]}},
+    {"name": "Name with a capital", "group": "invalid", "input": {"call": "rodeo.is_metric_name", "args": ["Water"]}},
+    {"name": "Name starting with a digit", "group": "invalid", "input": {"call": "rodeo.is_metric_name", "args": ["2fast"]}},
+    {"name": "Too short for a color", "group": "invalid", "input": {"call": "rodeo.parse_color", "args": ["#abc"]}},
+    {"name": "Not hex", "group": "invalid", "input": {"call": "rodeo.parse_color", "args": ["#ggg000"]}},
+    {"name": "Hour 13 with pm", "group": "invalid", "input": {"call": "rodeo.parse_time", "args": ["13:00pm"]}},
+    {"name": "Minutes over 59", "group": "invalid", "input": {"call": "rodeo.parse_time", "args": ["9:75"]}}
+  ]
+}

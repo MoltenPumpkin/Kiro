@@ -1,0 +1,17 @@
+{
+  "title": "029 Comma Chaos Cleanup",
+  "intro": "Each case writes `members.csv`, runs `python3 roster.py members.csv cleaned.csv`, and checks the message and the exact contents of `cleaned.csv`.",
+  "cases": [
+    {"name": "A tidy roster", "group": "normal", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\nbob ray,BOB@example.com,2024-02-01\nana lee,ana@example.com,2023-09-12\n"}, "read": ["cleaned.csv"]}},
+    {"name": "A comma inside a name", "group": "normal", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\n\"  smith, jr. \",JR@Example.com,2024-05-01\n"}, "read": ["cleaned.csv"]}},
+    {"name": "Quotes inside a name", "group": "normal", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\n\"ada \"\"countess\"\" lovelace\",ada@example.com,1843-07-01\nzed,z@example.com,2025-01-01\n"}, "read": ["cleaned.csv"]}},
+    {"name": "Columns in a different order", "group": "normal", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "joined,email,name\n2022-03-03, kim@example.com ,kim park\n"}, "read": ["cleaned.csv"]}},
+    {"name": "Windows line endings", "group": "normal", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\r\nlee,lee@example.com,2024-01-01\r\nabe,abe@example.com,2024-01-02\r\n"}, "read": ["cleaned.csv"]}},
+    {"name": "Blank lines are ignored", "group": "edge", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\n\nmo,mo@example.com,2024-04-04\n\n"}, "read": ["cleaned.csv"]}},
+    {"name": "A row without a name is skipped", "group": "edge", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\n ,ghost@example.com,2024-01-01\nviv,viv@example.com,2024-01-01\n"}, "read": ["cleaned.csv"]}},
+    {"name": "A short row", "group": "edge", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "name,email,joined\nsam\n"}, "read": ["cleaned.csv"]}},
+    {"name": "No name column", "group": "invalid", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": "player,email\nana,ana@example.com\n"}, "read": ["cleaned.csv"]}},
+    {"name": "The file doesn't exist", "group": "invalid", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "read": ["cleaned.csv"]}},
+    {"name": "An empty file", "group": "invalid", "input": {"run": "roster.py", "args": ["members.csv", "cleaned.csv"], "files": {"members.csv": ""}, "read": ["cleaned.csv"]}}
+  ]
+}

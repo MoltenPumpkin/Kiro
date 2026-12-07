@@ -1,0 +1,17 @@
+{
+  "title": "021 Test Pilot Academy",
+  "intro": "Each case runs your tests (`starter/test_flight.py`) against one version of `flight.py` using `check(name)` from `tests/mutation.py`. On the original your tests must pass; on each mutant they must fail, which means they **caught** the bug. The note says what each mutant changed.",
+  "cases": [
+    {"name": "The real flight.py", "group": "normal", "input": {"call": "mutation.check", "args": ["original"]}},
+    {"name": "Low fuel means below 10", "group": "normal", "note": "fuel < 10", "input": {"call": "mutation.check", "args": ["m02_fuel_threshold"]}},
+    {"name": "Weather is case-sensitive", "group": "normal", "note": "no .lower()", "input": {"call": "mutation.check", "args": ["m05_weather_case"]}},
+    {"name": "Fog forgotten", "group": "normal", "note": "STORMY = (\"storm\",)", "input": {"call": "mutation.check", "args": ["m06_forgot_fog"]}},
+    {"name": "Door check upside down", "group": "normal", "note": "if doors_closed:", "input": {"call": "mutation.check", "args": ["m07_doors_flipped"]}},
+    {"name": "Only the first problem", "group": "normal", "note": "returns problems[:1]", "input": {"call": "mutation.check", "args": ["m09_first_problem_only"]}},
+    {"name": "Take-off allows one problem", "group": "normal", "note": "len(...) <= 1", "input": {"call": "mutation.check", "args": ["m10_take_off_lenient"]}},
+    {"name": "Fuel boundary", "group": "edge", "note": "fuel <= 20", "input": {"call": "mutation.check", "args": ["m01_fuel_boundary"]}},
+    {"name": "Passenger boundary", "group": "edge", "note": "passengers >= 180", "input": {"call": "mutation.check", "args": ["m03_passenger_boundary"]}},
+    {"name": "Crew boundary", "group": "edge", "note": "crew <= 2", "input": {"call": "mutation.check", "args": ["m08_crew_boundary"]}},
+    {"name": "Negative passengers allowed", "group": "invalid", "note": "no ValueError", "input": {"call": "mutation.check", "args": ["m04_no_negative_check"]}}
+  ]
+}

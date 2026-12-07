@@ -1,0 +1,229 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Three days ending today",
+      "group": "normal",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-05",
+            "2026-12-06",
+            "2026-12-07"
+          ],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 3
+      }
+    },
+    {
+      "name": "Today isn't done yet",
+      "group": "normal",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-05",
+            "2026-12-06"
+          ],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 2
+      }
+    },
+    {
+      "name": "Across the month end",
+      "group": "normal",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-11-30",
+            "2026-12-01"
+          ],
+          "2026-12-01"
+        ]
+      },
+      "expected": {
+        "returns": 2
+      }
+    },
+    {
+      "name": "A gap breaks the streak",
+      "group": "normal",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-04",
+            "2026-12-05"
+          ],
+          "2026-12-05"
+        ]
+      },
+      "expected": {
+        "returns": 2
+      }
+    },
+    {
+      "name": "Longest streak in the middle",
+      "group": "normal",
+      "input": {
+        "call": "streaks.longest_streak",
+        "args": [
+          [
+            "2026-12-01",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-05",
+            "2026-12-07"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": 3
+      }
+    },
+    {
+      "name": "Days in any order",
+      "group": "normal",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-07",
+            "2026-12-05",
+            "2026-12-06"
+          ],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 3
+      }
+    },
+    {
+      "name": "Nothing done",
+      "group": "edge",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 0
+      }
+    },
+    {
+      "name": "Only yesterday",
+      "group": "edge",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-06"
+          ],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 1
+      }
+    },
+    {
+      "name": "Across the new year",
+      "group": "edge",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-30",
+            "2026-12-31",
+            "2027-01-01"
+          ],
+          "2027-01-01"
+        ]
+      },
+      "expected": {
+        "returns": 3
+      }
+    },
+    {
+      "name": "Duplicates count once",
+      "group": "edge",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-07",
+            "2026-12-07",
+            "2026-12-06"
+          ],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 2
+      }
+    },
+    {
+      "name": "A streak that ended two days ago",
+      "group": "edge",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-05"
+          ],
+          "2026-12-07"
+        ]
+      },
+      "expected": {
+        "returns": 0
+      }
+    },
+    {
+      "name": "Today isn't a date",
+      "group": "invalid",
+      "input": {
+        "call": "streaks.current_streak",
+        "args": [
+          [
+            "2026-12-07"
+          ],
+          "today"
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    },
+    {
+      "name": "A bad date in the list",
+      "group": "invalid",
+      "input": {
+        "call": "streaks.longest_streak",
+        "args": [
+          [
+            "2026-12-07",
+            "2026-13-01"
+          ]
+        ]
+      },
+      "expected": {
+        "raises": "ValueError"
+      }
+    }
+  ]
+}

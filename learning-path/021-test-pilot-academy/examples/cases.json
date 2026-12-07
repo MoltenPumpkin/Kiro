@@ -1,0 +1,158 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The real flight.py",
+      "group": "normal",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "original"
+        ]
+      },
+      "expected": {
+        "returns": "passes"
+      }
+    },
+    {
+      "name": "Low fuel means below 10",
+      "group": "normal",
+      "note": "fuel < 10",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m02_fuel_threshold"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Weather is case-sensitive",
+      "group": "normal",
+      "note": "no .lower()",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m05_weather_case"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Fog forgotten",
+      "group": "normal",
+      "note": "STORMY = (\"storm\",)",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m06_forgot_fog"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Door check upside down",
+      "group": "normal",
+      "note": "if doors_closed:",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m07_doors_flipped"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Only the first problem",
+      "group": "normal",
+      "note": "returns problems[:1]",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m09_first_problem_only"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Take-off allows one problem",
+      "group": "normal",
+      "note": "len(...) <= 1",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m10_take_off_lenient"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Fuel boundary",
+      "group": "edge",
+      "note": "fuel <= 20",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m01_fuel_boundary"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Passenger boundary",
+      "group": "edge",
+      "note": "passengers >= 180",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m03_passenger_boundary"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Crew boundary",
+      "group": "edge",
+      "note": "crew <= 2",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m08_crew_boundary"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    },
+    {
+      "name": "Negative passengers allowed",
+      "group": "invalid",
+      "note": "no ValueError",
+      "input": {
+        "call": "mutation.check",
+        "args": [
+          "m04_no_negative_check"
+        ]
+      },
+      "expected": {
+        "returns": "caught"
+      }
+    }
+  ]
+}

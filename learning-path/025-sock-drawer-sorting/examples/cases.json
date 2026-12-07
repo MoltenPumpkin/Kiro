@@ -1,0 +1,309 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Group by color",
+      "group": "normal",
+      "input": {
+        "call": "socks.group_by_color",
+        "args": [
+          [
+            {
+              "name": "ruby",
+              "color": "red",
+              "size": "M"
+            },
+            {
+              "name": "sky",
+              "color": "blue",
+              "size": "L"
+            },
+            {
+              "name": "rose",
+              "color": "red",
+              "size": "S"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "red": [
+            "ruby",
+            "rose"
+          ],
+          "blue": [
+            "sky"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Count by size",
+      "group": "normal",
+      "input": {
+        "call": "socks.count_by_size",
+        "args": [
+          [
+            {
+              "name": "a",
+              "color": "red",
+              "size": "M"
+            },
+            {
+              "name": "b",
+              "color": "blue",
+              "size": "L"
+            },
+            {
+              "name": "c",
+              "color": "red",
+              "size": "M"
+            },
+            {
+              "name": "d",
+              "color": "green",
+              "size": "S"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "M": 2,
+          "L": 1,
+          "S": 1
+        }
+      }
+    },
+    {
+      "name": "Lonely colors",
+      "group": "normal",
+      "input": {
+        "call": "socks.lonely_colors",
+        "args": [
+          [
+            {
+              "name": "a",
+              "color": "red",
+              "size": "M"
+            },
+            {
+              "name": "b",
+              "color": "blue",
+              "size": "L"
+            },
+            {
+              "name": "c",
+              "color": "red",
+              "size": "M"
+            },
+            {
+              "name": "d",
+              "color": "green",
+              "size": "S"
+            },
+            {
+              "name": "e",
+              "color": "blue",
+              "size": "S"
+            },
+            {
+              "name": "f",
+              "color": "blue",
+              "size": "S"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": [
+          "blue",
+          "green"
+        ]
+      }
+    },
+    {
+      "name": "Entries by day",
+      "group": "normal",
+      "input": {
+        "call": "socks.entries_by_day",
+        "args": [
+          [
+            {
+              "date": "2026-12-02",
+              "value": 1
+            },
+            {
+              "date": "2026-12-01",
+              "value": 2.5
+            },
+            {
+              "date": "2026-12-02",
+              "value": 3
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "2026-12-02": [
+            1,
+            3
+          ],
+          "2026-12-01": [
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Daily totals",
+      "group": "normal",
+      "input": {
+        "call": "socks.daily_totals",
+        "args": [
+          [
+            {
+              "date": "2026-12-02",
+              "value": 1
+            },
+            {
+              "date": "2026-12-01",
+              "value": 2.5
+            },
+            {
+              "date": "2026-12-02",
+              "value": 3
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "2026-12-02": 4,
+          "2026-12-01": 2.5
+        }
+      }
+    },
+    {
+      "name": "An empty drawer",
+      "group": "edge",
+      "input": {
+        "call": "socks.count_by_size",
+        "args": [
+          []
+        ]
+      },
+      "expected": {
+        "returns": {}
+      }
+    },
+    {
+      "name": "Every color paired",
+      "group": "edge",
+      "input": {
+        "call": "socks.lonely_colors",
+        "args": [
+          [
+            {
+              "name": "a",
+              "color": "red",
+              "size": "M"
+            },
+            {
+              "name": "b",
+              "color": "red",
+              "size": "M"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "A day with only a missing value",
+      "group": "edge",
+      "input": {
+        "call": "socks.daily_totals",
+        "args": [
+          [
+            {
+              "date": "2026-12-01",
+              "value": null
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "2026-12-01": 0
+        }
+      }
+    },
+    {
+      "name": "Missing values are kept when grouping",
+      "group": "edge",
+      "input": {
+        "call": "socks.entries_by_day",
+        "args": [
+          [
+            {
+              "date": "2026-12-01",
+              "value": null
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "2026-12-01": [
+            null,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "A sock without a color",
+      "group": "invalid",
+      "input": {
+        "call": "socks.group_by_color",
+        "args": [
+          [
+            {
+              "name": "mystery",
+              "size": "M"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "raises": "KeyError"
+      }
+    },
+    {
+      "name": "An entry without a date",
+      "group": "invalid",
+      "input": {
+        "call": "socks.daily_totals",
+        "args": [
+          [
+            {
+              "value": 3
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "raises": "KeyError"
+      }
+    }
+  ]
+}
