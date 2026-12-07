@@ -1,0 +1,44 @@
+# mini-Kiro's checks, on GitHub's computers, for every push and pull request.
+# (If mini-Kiro sits in a subfolder of your repository, set
+#  defaults.run.working-directory to that folder.)
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Vitest
+        run: npm run test:mine
+
+      - name: Build
+        run: npm run build
+
+      - name: End-to-end tests
+        run: |
+          pip install playwright==1.63.0
+          python3 -m playwright install --with-deps chromium
+          npm run e2e

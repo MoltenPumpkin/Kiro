@@ -1,0 +1,1969 @@
+{
+ "title": "097 mini-Kiro Shields Up",
+ "lang": "python",
+ "intro": "The cases start `server.py` in an empty folder and send it requests (changes carry `X-Kiro: 1`). The limit on changes is 30 per 10 seconds; every case starts with a fresh count.",
+ "cases": [
+  {
+   "name": "The API's shields",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status",
+       "body",
+       "Content-Security-Policy",
+       "X-Content-Type-Options",
+       "X-Frame-Options",
+       "Referrer-Policy",
+       "Cache-Control"
+      ],
+      "show_headers": [
+       "Content-Security-Policy",
+       "X-Content-Type-Options",
+       "X-Frame-Options",
+       "Referrer-Policy",
+       "Cache-Control"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "The page's shields",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "path": "/",
+      "show": [
+       "status",
+       "type",
+       "Content-Security-Policy",
+       "X-Content-Type-Options",
+       "X-Frame-Options",
+       "Referrer-Policy",
+       "Cache-Control"
+      ],
+      "show_headers": [
+       "Content-Security-Policy",
+       "X-Content-Type-Options",
+       "X-Frame-Options",
+       "Referrer-Policy",
+       "Cache-Control"
+      ]
+     },
+     {
+      "path": "/insights",
+      "show": [
+       "status",
+       "Content-Security-Policy"
+      ],
+      "show_headers": [
+       "Content-Security-Policy"
+      ]
+     }
+    ],
+    "files": {
+     "dist/index.html": "<!doctype html><title>mini-Kiro</title><div id=app></div>"
+    }
+   },
+   "note": "`dist/index.html` is a small page for this case."
+  },
+  {
+   "name": "Errors are shielded too",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "path": "/api/nothing",
+      "show": [
+       "status",
+       "body",
+       "Content-Security-Policy",
+       "X-Content-Type-Options",
+       "X-Frame-Options",
+       "Referrer-Policy"
+      ],
+      "show_headers": [
+       "Content-Security-Policy",
+       "X-Content-Type-Options",
+       "X-Frame-Options",
+       "Referrer-Policy"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water"
+      },
+      "show": [
+       "status",
+       "X-Frame-Options"
+      ],
+      "show_headers": [
+       "X-Frame-Options"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A busy day is fine",
+   "group": "normal",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "29 changes in a row: all allowed."
+  },
+  {
+   "name": "The 31st change waits",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/log",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "metric": "Water",
+       "date": "2026-12-07",
+       "mode": "add",
+       "value": 1
+      },
+      "show": [
+       "status",
+       "body",
+       "Retry-After"
+      ],
+      "show_headers": [
+       "Retry-After"
+      ]
+     },
+     {
+      "path": "/api/day?date=2026-12-07",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "Changes 1 to 30 go ahead (the metric and 29 logs); the 31st is refused, and nothing changes."
+  },
+  {
+   "name": "Reading is never limited",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status"
+      ]
+     }
+    ]
+   },
+   "note": "40 reads in a row."
+  },
+  {
+   "name": "Refused changes aren't counted",
+   "group": "edge",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "0"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status"
+      ]
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1"
+      },
+      "json": {
+       "name": "Water",
+       "kind": "count"
+      },
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "35 changes without `X-Kiro: 1` are refused with 403 before the limit counts them."
+  },
+  {
+   "name": "A body that's too big",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1",
+       "Content-Length": "100000"
+      },
+      "show": [
+       "status",
+       "body"
+      ],
+      "body": "{}"
+     },
+     {
+      "path": "/api/metrics",
+      "show": [
+       "status",
+       "body"
+      ]
+     }
+    ]
+   },
+   "note": "The request says its body is 100000 bytes; the server refuses without reading it."
+  },
+  {
+   "name": "A Content-Length that isn't a number",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1",
+       "Content-Length": "lots"
+      },
+      "show": [
+       "status",
+       "body"
+      ],
+      "body": ""
+     },
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1",
+       "Content-Length": "-1"
+      },
+      "show": [
+       "status",
+       "body"
+      ],
+      "body": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "A body that isn't JSON",
+   "group": "invalid",
+   "input": {
+    "http": "server",
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/api/metrics",
+      "headers": {
+       "X-Kiro": "1",
+       "Content-Type": "application/json"
+      },
+      "show": [
+       "status",
+       "body"
+      ],
+      "body": "name=Water"
+     }
+    ]
+   }
+  }
+ ]
+}
