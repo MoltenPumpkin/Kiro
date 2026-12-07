@@ -1,0 +1,37 @@
+/* Look of the assignment PDFs (used by scripts/build_pdfs). */
+@page { size: A4; margin: 16mm 16mm 18mm; }
+html { font-size: 10.5pt; }
+body {
+  font-family: "DejaVu Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.5; color: #1d2433; max-width: none; margin: 0;
+}
+h1 { font-size: 1.9em; margin: 0 0 .2em; color: #2a1f6b; }
+h2 { font-size: 1.25em; margin: 1.3em 0 .4em; padding-bottom: .15em;
+     border-bottom: 2px solid #e4e0ff; color: #2a1f6b; break-after: avoid; }
+h3 { font-size: 1.05em; margin: 1em 0 .3em; break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+code, pre, kbd {
+  font-family: "DejaVu Sans Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: .92em;
+}
+code { background: #f3f2fa; padding: .05em .3em; border-radius: 3px; }
+pre {
+  background: #f7f7fb; border: 1px solid #dcdaf0; border-left: 4px solid #7a6ff0;
+  padding: .6em .8em; border-radius: 4px; white-space: pre-wrap; word-break: break-word;
+  break-inside: avoid; line-height: 1.4;
+}
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: .6em 0; break-inside: avoid; }
+th, td { border: 1px solid #d8d6e8; padding: .25em .55em; text-align: left; vertical-align: top; }
+th { background: #f1effc; }
+blockquote { margin: .8em 0; padding: .4em .9em; background: #fff8e6;
+             border-left: 4px solid #f0b429; border-radius: 4px; }
+blockquote p { margin: .3em 0; }
+details { margin: .4em 0; }
+summary { font-weight: bold; cursor: pointer; }
+.meta, em.meta { color: #5b6275; }
+header#title-block-header { display: none; }
+/* pandoc's code-line styling indents wrapped lines; keep code flush left. */
+pre > code.sourceCode > span { text-indent: 0 !important; padding-left: 0 !important; display: inline !important; }
+pre > code.sourceCode { white-space: pre-wrap !important; }
+div.sourceCode { margin: .6em 0; background: none; }

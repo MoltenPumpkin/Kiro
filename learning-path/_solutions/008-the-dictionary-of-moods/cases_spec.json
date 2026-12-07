@@ -1,0 +1,16 @@
+{
+  "title": "008 The Dictionary of Moods",
+  "intro": "Each case sets the `week` list at the top of `moods.py`, runs it, and types today's mood. The cases with repeated moods in the week are the ones that trigger the bug.",
+  "cases": [
+    {"name": "Happy, three times this week", "group": "normal", "input": {"run": "moods.py", "set": {"week": ["happy", "sad", "happy", "sleepy", "excited", "happy", "angry"]}, "stdin": "happy\n"}},
+    {"name": "Capitals and spaces are tidied", "group": "normal", "input": {"run": "moods.py", "set": {"week": ["sad", "sad", "happy"]}, "stdin": "  Sad \n"}},
+    {"name": "A sleepy week", "group": "normal", "input": {"run": "moods.py", "set": {"week": ["sleepy", "sleepy", "sleepy", "happy", "sleepy"]}, "stdin": "sleepy\n"}},
+    {"name": "Excited", "group": "normal", "input": {"run": "moods.py", "set": {"week": ["angry", "excited", "excited"]}, "stdin": "excited\n"}},
+    {"name": "Angry", "group": "normal", "input": {"run": "moods.py", "set": {"week": ["angry", "happy", "angry", "angry", "sad", "happy"]}, "stdin": "ANGRY\n"}},
+    {"name": "An empty week", "group": "edge", "input": {"run": "moods.py", "set": {"week": []}, "stdin": "sleepy\n"}},
+    {"name": "A tie: the first one wins", "group": "edge", "input": {"run": "moods.py", "set": {"week": ["sad", "happy", "happy", "sad"]}, "stdin": "happy\n"}},
+    {"name": "A mood the dictionary doesn't know", "group": "edge", "input": {"run": "moods.py", "set": {"week": ["happy", "hangry", "hangry"]}, "stdin": "hangry\n"}},
+    {"name": "Saying nothing", "group": "invalid", "input": {"run": "moods.py", "set": {"week": ["happy", "sad"]}, "stdin": "\n"}},
+    {"name": "Numbers instead of a mood", "group": "invalid", "input": {"run": "moods.py", "set": {"week": ["happy", "happy"]}, "stdin": "123\n"}}
+  ]
+}

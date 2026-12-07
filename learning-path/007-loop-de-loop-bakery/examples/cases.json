@@ -1,0 +1,252 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The example week",
+      "group": "normal",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+          ],
+          "batches": [
+            12,
+            30,
+            0,
+            24,
+            18,
+            36,
+            6
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 12 cookies\nTue: 30 cookies\nWed: 0 cookies\nThu: 24 cookies\nFri: 18 cookies\nSat: 36 cookies\nSun: 6 cookies\nTotal: 126 cookies\nAverage: 18.0 per day\nBusiest day: Sat (36)\nDays off: 1\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A steady week",
+      "group": "normal",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "batches": [
+            20,
+            20,
+            20,
+            20,
+            20
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 20 cookies\nTue: 20 cookies\nWed: 20 cookies\nThu: 20 cookies\nFri: 20 cookies\nTotal: 100 cookies\nAverage: 20.0 per day\nBusiest day: Mon (20)\nDays off: 0\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Three days",
+      "group": "normal",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Fri",
+            "Sat",
+            "Sun"
+          ],
+          "batches": [
+            10,
+            25,
+            13
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nFri: 10 cookies\nSat: 25 cookies\nSun: 13 cookies\nTotal: 48 cookies\nAverage: 16.0 per day\nBusiest day: Sat (25)\nDays off: 0\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "One huge order",
+      "group": "normal",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu"
+          ],
+          "batches": [
+            0,
+            0,
+            144,
+            0
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 0 cookies\nTue: 0 cookies\nWed: 144 cookies\nThu: 0 cookies\nTotal: 144 cookies\nAverage: 36.0 per day\nBusiest day: Wed (144)\nDays off: 3\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Weekend only",
+      "group": "normal",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+          ],
+          "batches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            48,
+            60
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 0 cookies\nTue: 0 cookies\nWed: 0 cookies\nThu: 0 cookies\nFri: 0 cookies\nSat: 48 cookies\nSun: 60 cookies\nTotal: 108 cookies\nAverage: 15.4 per day\nBusiest day: Sun (60)\nDays off: 5\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Nothing baked",
+      "group": "edge",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue"
+          ],
+          "batches": [
+            0,
+            0
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 0 cookies\nTue: 0 cookies\nNo baking this week.\nDays off: 2\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A tie goes to the first day",
+      "group": "edge",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed"
+          ],
+          "batches": [
+            8,
+            30,
+            30
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 8 cookies\nTue: 30 cookies\nWed: 30 cookies\nTotal: 68 cookies\nAverage: 22.7 per day\nBusiest day: Tue (30)\nDays off: 0\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A single day",
+      "group": "edge",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Sun"
+          ],
+          "batches": [
+            7
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nSun: 7 cookies\nTotal: 7 cookies\nAverage: 7.0 per day\nBusiest day: Sun (7)\nDays off: 0\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Lists of different lengths",
+      "group": "invalid",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed"
+          ],
+          "batches": [
+            5,
+            9
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Every day needs a batch count (3 days, 2 counts).\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A negative count is skipped",
+      "group": "invalid",
+      "input": {
+        "run": "bakery.py",
+        "set": {
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu"
+          ],
+          "batches": [
+            10,
+            12,
+            -5,
+            20
+          ]
+        }
+      },
+      "expected": {
+        "stdout": "Cookie report\nMon: 10 cookies\nTue: 12 cookies\nWed: -5 cookies?! Skipped.\nThu: 20 cookies\nTotal: 42 cookies\nAverage: 14.0 per day\nBusiest day: Thu (20)\nDays off: 0\n",
+        "exit": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A near miss is a save",
+      "group": "normal",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "push-ups",
+          "goal": 20,
+          "done": 18
+        }
+      },
+      "expected": {
+        "stdout": "Habit: push-ups\nDone 18 of 20\n[SAVE] So close! 2 to go.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Right on goal",
+      "group": "normal",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "push-ups",
+          "goal": 20,
+          "done": 20
+        }
+      },
+      "expected": {
+        "stdout": "Habit: push-ups\nDone 20 of 20\n[GOAL] You hit your goal!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "More than double",
+      "group": "normal",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "push-ups",
+          "goal": 20,
+          "done": 45
+        }
+      },
+      "expected": {
+        "stdout": "Habit: push-ups\nDone 45 of 20\n[HAT TRICK] You doubled your goal!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Keep playing",
+      "group": "normal",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "pages read",
+          "goal": 30,
+          "done": 10
+        }
+      },
+      "expected": {
+        "stdout": "Habit: pages read\nDone 10 of 30\n[KEEP PLAYING] 20 to go.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Missed",
+      "group": "normal",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "pages read",
+          "goal": 30,
+          "done": 0
+        }
+      },
+      "expected": {
+        "stdout": "Habit: pages read\nDone 0 of 30\n[MISSED] Tomorrow is a new match.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Exactly 80% is a save",
+      "group": "edge",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "squats",
+          "goal": 20,
+          "done": 16
+        }
+      },
+      "expected": {
+        "stdout": "Habit: squats\nDone 16 of 20\n[SAVE] So close! 4 to go.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Exactly double is a hat trick",
+      "group": "edge",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "squats",
+          "goal": 20,
+          "done": 40
+        }
+      },
+      "expected": {
+        "stdout": "Habit: squats\nDone 40 of 20\n[HAT TRICK] You doubled your goal!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Just below 80%",
+      "group": "edge",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "glasses of water",
+          "goal": 8,
+          "done": 6
+        }
+      },
+      "expected": {
+        "stdout": "Habit: glasses of water\nDone 6 of 8\n[KEEP PLAYING] 2 to go.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A goal of zero",
+      "group": "invalid",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "push-ups",
+          "goal": 0,
+          "done": 5
+        }
+      },
+      "expected": {
+        "stdout": "Habit: push-ups\n[REF] Set a goal above zero first.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Negative done",
+      "group": "invalid",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "push-ups",
+          "goal": 20,
+          "done": -3
+        }
+      },
+      "expected": {
+        "stdout": "Habit: push-ups\n[REF] Done can't be negative.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Both wrong: the goal is checked first",
+      "group": "invalid",
+      "input": {
+        "run": "goalie.py",
+        "set": {
+          "habit": "push-ups",
+          "goal": -1,
+          "done": -1
+        }
+      },
+      "expected": {
+        "stdout": "Habit: push-ups\n[REF] Set a goal above zero first.\n",
+        "exit": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "003 Name Tag Nebula",
+  "intro": "Each case changes the crew data at the top of `badge.py`, runs it, and compares the whole badge.",
+  "cases": [
+    {"name": "Ada the navigator", "group": "normal", "input": {"run": "badge.py", "set": {"name": "  ada lovelace ", "role": "navigator", "crew_id": 42, "oxygen": 0.875}}},
+    {"name": "Grace the engineer", "group": "normal", "input": {"run": "badge.py", "set": {"name": "grace hopper", "role": "chief engineer", "crew_id": 7, "oxygen": 0.92}}},
+    {"name": "Already in capitals", "group": "normal", "input": {"run": "badge.py", "set": {"name": "KATHERINE JOHNSON", "role": "PILOT", "crew_id": 1969, "oxygen": 0.5}}},
+    {"name": "Messy role spacing", "group": "normal", "input": {"run": "badge.py", "set": {"name": "Alan", "role": "   botanist", "crew_id": 314, "oxygen": 0.333}}},
+    {"name": "A short name", "group": "normal", "input": {"run": "badge.py", "set": {"name": "jo", "role": "cook", "crew_id": 12, "oxygen": 0.75}}},
+    {"name": "A very long name is cut to 20", "group": "edge", "input": {"run": "badge.py", "set": {"name": "maximilian alexander von humboldt", "role": "geographer", "crew_id": 7, "oxygen": 0.6}}},
+    {"name": "Full oxygen and ID 0", "group": "edge", "input": {"run": "badge.py", "set": {"name": "zero", "role": "intern", "crew_id": 0, "oxygen": 1.0}}},
+    {"name": "Empty name", "group": "edge", "input": {"run": "badge.py", "set": {"name": "", "role": "stowaway", "crew_id": 99, "oxygen": 0.0}}},
+    {"name": "ID given as text", "group": "invalid", "note": "`:04d` needs a number", "input": {"run": "badge.py", "set": {"name": "ada", "role": "navigator", "crew_id": "42", "oxygen": 0.875}}},
+    {"name": "Oxygen given as a word", "group": "invalid", "note": "`:.1%` needs a number", "input": {"run": "badge.py", "set": {"name": "ada", "role": "navigator", "crew_id": 42, "oxygen": "full"}}}
+  ]
+}

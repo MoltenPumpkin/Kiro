@@ -1,0 +1,199 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Happy, three times this week",
+      "group": "normal",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "happy",
+            "sad",
+            "happy",
+            "sleepy",
+            "excited",
+            "happy",
+            "angry"
+          ]
+        },
+        "stdin": "happy\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? happy: (^_^)\nWrite down what made today good.\nThis week:\n  happy: 3\n  sad: 1\n  sleepy: 1\n  excited: 1\n  angry: 1\nMost common: happy\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Capitals and spaces are tidied",
+      "group": "normal",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "sad",
+            "sad",
+            "happy"
+          ]
+        },
+        "stdin": "  Sad \n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? sad: (;_;)\nBe kind to yourself. Maybe call a friend.\nThis week:\n  sad: 2\n  happy: 1\nMost common: sad\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A sleepy week",
+      "group": "normal",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "sleepy",
+            "sleepy",
+            "sleepy",
+            "happy",
+            "sleepy"
+          ]
+        },
+        "stdin": "sleepy\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? sleepy: (-_-) zzz\nAn early night tonight.\nThis week:\n  sleepy: 4\n  happy: 1\nMost common: sleepy\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Excited",
+      "group": "normal",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "angry",
+            "excited",
+            "excited"
+          ]
+        },
+        "stdin": "excited\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? excited: \\(^o^)/\nUse the energy: start something new!\nThis week:\n  angry: 1\n  excited: 2\nMost common: excited\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Angry",
+      "group": "normal",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "angry",
+            "happy",
+            "angry",
+            "angry",
+            "sad",
+            "happy"
+          ]
+        },
+        "stdin": "ANGRY\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? angry: (>_<)\nTen deep breaths, then a walk.\nThis week:\n  angry: 3\n  happy: 2\n  sad: 1\nMost common: angry\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "An empty week",
+      "group": "edge",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": []
+        },
+        "stdin": "sleepy\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? sleepy: (-_-) zzz\nAn early night tonight.\nThis week:\nMost common: none\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A tie: the first one wins",
+      "group": "edge",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "sad",
+            "happy",
+            "happy",
+            "sad"
+          ]
+        },
+        "stdin": "happy\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? happy: (^_^)\nWrite down what made today good.\nThis week:\n  sad: 2\n  happy: 2\nMost common: sad\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A mood the dictionary doesn't know",
+      "group": "edge",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "happy",
+            "hangry",
+            "hangry"
+          ]
+        },
+        "stdin": "hangry\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? hangry: (o_o)\nA new feeling! Write it down.\nThis week:\n  happy: 1\n  hangry: 2\nMost common: hangry\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Saying nothing",
+      "group": "invalid",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "happy",
+            "sad"
+          ]
+        },
+        "stdin": "\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? Say how you feel next time!\nThis week:\n  happy: 1\n  sad: 1\nMost common: happy\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Numbers instead of a mood",
+      "group": "invalid",
+      "input": {
+        "run": "moods.py",
+        "set": {
+          "week": [
+            "happy",
+            "happy"
+          ]
+        },
+        "stdin": "123\n"
+      },
+      "expected": {
+        "stdout": "How do you feel today? 123: (o_o)\nA new feeling! Write it down.\nThis week:\n  happy: 2\nMost common: happy\n",
+        "exit": 0
+      }
+    }
+  ]
+}

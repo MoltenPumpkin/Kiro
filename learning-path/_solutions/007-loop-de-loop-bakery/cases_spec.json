@@ -1,0 +1,16 @@
+{
+  "title": "007 Loop-de-Loop Bakery",
+  "intro": "Each case sets the `days` and `batches` lists at the top of `bakery.py` and compares the whole report.",
+  "cases": [
+    {"name": "The example week", "group": "normal", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "batches": [12, 30, 0, 24, 18, 36, 6]}}},
+    {"name": "A steady week", "group": "normal", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed", "Thu", "Fri"], "batches": [20, 20, 20, 20, 20]}}},
+    {"name": "Three days", "group": "normal", "input": {"run": "bakery.py", "set": {"days": ["Fri", "Sat", "Sun"], "batches": [10, 25, 13]}}},
+    {"name": "One huge order", "group": "normal", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed", "Thu"], "batches": [0, 0, 144, 0]}}},
+    {"name": "Weekend only", "group": "normal", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "batches": [0, 0, 0, 0, 0, 48, 60]}}},
+    {"name": "Nothing baked", "group": "edge", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue"], "batches": [0, 0]}}},
+    {"name": "A tie goes to the first day", "group": "edge", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed"], "batches": [8, 30, 30]}}},
+    {"name": "A single day", "group": "edge", "input": {"run": "bakery.py", "set": {"days": ["Sun"], "batches": [7]}}},
+    {"name": "Lists of different lengths", "group": "invalid", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed"], "batches": [5, 9]}}},
+    {"name": "A negative count is skipped", "group": "invalid", "input": {"run": "bakery.py", "set": {"days": ["Mon", "Tue", "Wed", "Thu"], "batches": [10, 12, -5, 20]}}}
+  ]
+}

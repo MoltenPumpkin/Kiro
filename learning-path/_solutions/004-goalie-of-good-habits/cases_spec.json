@@ -1,0 +1,17 @@
+{
+  "title": "004 Goalie of Good Habits",
+  "intro": "Each case changes `habit`, `goal` and `done` at the top of `goalie.py` and compares everything it prints.",
+  "cases": [
+    {"name": "A near miss is a save", "group": "normal", "input": {"run": "goalie.py", "set": {"habit": "push-ups", "goal": 20, "done": 18}}},
+    {"name": "Right on goal", "group": "normal", "input": {"run": "goalie.py", "set": {"habit": "push-ups", "goal": 20, "done": 20}}},
+    {"name": "More than double", "group": "normal", "input": {"run": "goalie.py", "set": {"habit": "push-ups", "goal": 20, "done": 45}}},
+    {"name": "Keep playing", "group": "normal", "input": {"run": "goalie.py", "set": {"habit": "pages read", "goal": 30, "done": 10}}},
+    {"name": "Missed", "group": "normal", "input": {"run": "goalie.py", "set": {"habit": "pages read", "goal": 30, "done": 0}}},
+    {"name": "Exactly 80% is a save", "group": "edge", "input": {"run": "goalie.py", "set": {"habit": "squats", "goal": 20, "done": 16}}},
+    {"name": "Exactly double is a hat trick", "group": "edge", "input": {"run": "goalie.py", "set": {"habit": "squats", "goal": 20, "done": 40}}},
+    {"name": "Just below 80%", "group": "edge", "input": {"run": "goalie.py", "set": {"habit": "glasses of water", "goal": 8, "done": 6}}},
+    {"name": "A goal of zero", "group": "invalid", "input": {"run": "goalie.py", "set": {"habit": "push-ups", "goal": 0, "done": 5}}},
+    {"name": "Negative done", "group": "invalid", "input": {"run": "goalie.py", "set": {"habit": "push-ups", "goal": 20, "done": -3}}},
+    {"name": "Both wrong: the goal is checked first", "group": "invalid", "input": {"run": "goalie.py", "set": {"habit": "push-ups", "goal": -1, "done": -1}}}
+  ]
+}

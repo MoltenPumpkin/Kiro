@@ -1,0 +1,169 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The example day",
+      "group": "normal",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2000,
+          "drunk_ml": 750,
+          "bottle_ml": 500
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 2000 ml\nDrunk so far: 750 ml\nStill to drink: 1250 ml\nThat's 2 full bottles and 250 ml more.\nProgress: 37.5 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Nothing drunk yet",
+      "group": "normal",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2000,
+          "drunk_ml": 0,
+          "bottle_ml": 500
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 2000 ml\nDrunk so far: 0 ml\nStill to drink: 2000 ml\nThat's 4 full bottles and 0 ml more.\nProgress: 0.0 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Big goal, big bottle",
+      "group": "normal",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 3000,
+          "drunk_ml": 1000,
+          "bottle_ml": 750
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 3000 ml\nDrunk so far: 1000 ml\nStill to drink: 2000 ml\nThat's 2 full bottles and 500 ml more.\nProgress: 33.3 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A can-sized bottle",
+      "group": "normal",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 1500,
+          "drunk_ml": 1499,
+          "bottle_ml": 330
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 1500 ml\nDrunk so far: 1499 ml\nStill to drink: 1 ml\nThat's 0 full bottles and 1 ml more.\nProgress: 99.9 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Halfway there",
+      "group": "normal",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2500,
+          "drunk_ml": 1250,
+          "bottle_ml": 1000
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 2500 ml\nDrunk so far: 1250 ml\nStill to drink: 1250 ml\nThat's 1 full bottles and 250 ml more.\nProgress: 50.0 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Exactly on goal",
+      "group": "edge",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2000,
+          "drunk_ml": 2000,
+          "bottle_ml": 500
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 2000 ml\nDrunk so far: 2000 ml\nStill to drink: 0 ml\nThat's 0 full bottles and 0 ml more.\nProgress: 100.0 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Over the goal (never negative)",
+      "group": "edge",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2000,
+          "drunk_ml": 2600,
+          "bottle_ml": 500
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 2000 ml\nDrunk so far: 2600 ml\nStill to drink: 0 ml\nThat's 0 full bottles and 0 ml more.\nProgress: 130.0 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Bottle bigger than what's left",
+      "group": "edge",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2000,
+          "drunk_ml": 1900,
+          "bottle_ml": 750
+        }
+      },
+      "expected": {
+        "stdout": "Goal: 2000 ml\nDrunk so far: 1900 ml\nStill to drink: 100 ml\nThat's 0 full bottles and 100 ml more.\nProgress: 95.0 %\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A bottle of 0 ml",
+      "group": "invalid",
+      "note": "dividing by zero crashes",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 2000,
+          "drunk_ml": 750,
+          "bottle_ml": 0
+        }
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 1,
+        "error": "ZeroDivisionError: integer division or modulo by zero"
+      }
+    },
+    {
+      "name": "A goal of 0 ml",
+      "group": "invalid",
+      "note": "the percentage divides by zero",
+      "input": {
+        "run": "water.py",
+        "set": {
+          "goal_ml": 0,
+          "drunk_ml": 500,
+          "bottle_ml": 500
+        }
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 1,
+        "error": "ZeroDivisionError: division by zero"
+      }
+    }
+  ]
+}

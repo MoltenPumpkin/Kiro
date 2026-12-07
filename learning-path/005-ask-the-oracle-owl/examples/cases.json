@@ -1,0 +1,153 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A fine day",
+      "group": "normal",
+      "input": {
+        "run": "owl.py",
+        "stdin": "7.5\n2\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 7.5 hours of sleep and 2 cups of coffee.\nEnergy score: 85\nVerdict: a fine, wise day ahead.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Legendary",
+      "group": "normal",
+      "input": {
+        "run": "owl.py",
+        "stdin": "9\n1\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 9.0 hours of sleep and 1 cups of coffee.\nEnergy score: 95\nVerdict: legendary owl energy.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Sleepy owl",
+      "group": "normal",
+      "input": {
+        "run": "owl.py",
+        "stdin": "6\n0\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 6.0 hours of sleep and 0 cups of coffee.\nEnergy score: 60\nVerdict: a sleepy owl. Nap at lunch?\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Back to the nest",
+      "group": "normal",
+      "input": {
+        "run": "owl.py",
+        "stdin": "4\n1\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 4.0 hours of sleep and 1 cups of coffee.\nEnergy score: 45\nVerdict: go back to the nest.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Legendary but too much coffee",
+      "group": "normal",
+      "input": {
+        "run": "owl.py",
+        "stdin": "8\n6\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 8.0 hours of sleep and 6 cups of coffee.\nEnergy score: 110\nVerdict: legendary owl energy.\nThe owl hoots: too much coffee! Try water.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Spaces around the numbers",
+      "group": "edge",
+      "input": {
+        "run": "owl.py",
+        "stdin": " 8 \n 3 \n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 8.0 hours of sleep and 3 cups of coffee.\nEnergy score: 95\nVerdict: legendary owl energy.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "No sleep, no coffee",
+      "group": "edge",
+      "input": {
+        "run": "owl.py",
+        "stdin": "0\n0\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 0.0 hours of sleep and 0 cups of coffee.\nEnergy score: 0\nVerdict: go back to the nest.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Exactly 24 hours is allowed",
+      "group": "edge",
+      "input": {
+        "run": "owl.py",
+        "stdin": "24\n0\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 24.0 hours of sleep and 0 cups of coffee.\nEnergy score: 240\nVerdict: legendary owl energy.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "More hours than a day has",
+      "group": "invalid",
+      "input": {
+        "run": "owl.py",
+        "stdin": "25\n0\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 25.0 hours of sleep and 0 cups of coffee.\nThe owl blinks. Nobody sleeps 25.0 hours!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Negative coffee",
+      "group": "invalid",
+      "input": {
+        "run": "owl.py",
+        "stdin": "7\n-1\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? Hoo! 7.0 hours of sleep and -1 cups of coffee.\nThe owl blinks. Negative coffee?\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A word instead of a number",
+      "group": "invalid",
+      "note": "crashes for now; assignment 13 fixes that",
+      "input": {
+        "run": "owl.py",
+        "stdin": "lots\n2\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? ",
+        "exit": 1,
+        "error": "ValueError: could not convert string to float: 'lots'"
+      }
+    },
+    {
+      "name": "Half a cup",
+      "group": "invalid",
+      "note": "int() refuses decimals",
+      "input": {
+        "run": "owl.py",
+        "stdin": "7\n2.5\n"
+      },
+      "expected": {
+        "stdout": "How many hours did you sleep? How many cups of coffee? ",
+        "exit": 1,
+        "error": "ValueError: invalid literal for int() with base 10: '2.5'"
+      }
+    }
+  ]
+}

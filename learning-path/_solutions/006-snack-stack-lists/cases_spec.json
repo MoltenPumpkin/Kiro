@@ -1,0 +1,16 @@
+{
+  "title": "006 Snack Stack",
+  "intro": "Each case sets the starting `snacks` list, runs `snacks.py`, and types one new snack.",
+  "cases": [
+    {"name": "Popcorn on top", "group": "normal", "input": {"run": "snacks.py", "set": {"snacks": ["apple", "crackers", "cheese"]}, "stdin": "popcorn\n"}},
+    {"name": "Starting from nothing", "group": "normal", "input": {"run": "snacks.py", "set": {"snacks": []}, "stdin": "grapes\n"}},
+    {"name": "Two of the same", "group": "normal", "input": {"run": "snacks.py", "set": {"snacks": ["nuts"]}, "stdin": "nuts\n"}},
+    {"name": "A tall stack", "group": "normal", "input": {"run": "snacks.py", "set": {"snacks": ["rice cakes", "dates", "pretzels", "mango", "chocolate"]}, "stdin": "cheese\n"}},
+    {"name": "Spaces around the name", "group": "normal", "input": {"run": "snacks.py", "set": {"snacks": ["apple"]}, "stdin": "   kiwi   \n"}},
+    {"name": "The cheese gets eaten", "group": "edge", "input": {"run": "snacks.py", "set": {"snacks": ["apple", "cheese"]}, "stdin": "\n"}},
+    {"name": "One snack, nothing added", "group": "edge", "input": {"run": "snacks.py", "set": {"snacks": ["toast"]}, "stdin": "\n"}},
+    {"name": "Empty stack, nothing added", "group": "edge", "input": {"run": "snacks.py", "set": {"snacks": []}, "stdin": "\n"}},
+    {"name": "A blank snack name", "group": "invalid", "input": {"run": "snacks.py", "set": {"snacks": ["apple", "crackers", "cheese"]}, "stdin": "\n"}},
+    {"name": "Only spaces", "group": "invalid", "input": {"run": "snacks.py", "set": {"snacks": ["apple", "crackers"]}, "stdin": "     \n"}}
+  ]
+}

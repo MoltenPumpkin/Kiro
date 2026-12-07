@@ -1,0 +1,181 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Popcorn on top",
+      "group": "normal",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "apple",
+            "crackers",
+            "cheese"
+          ]
+        },
+        "stdin": "popcorn\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['apple', 'crackers', 'cheese']\nNew snack? Added popcorn. Now: ['apple', 'crackers', 'cheese', 'popcorn']\nBottom snack: apple\nTop snack: popcorn\nSnacks in stack: 4\nYou eat the popcorn. Yum!\nLeft: ['apple', 'crackers', 'cheese']\nGood news: there's still cheese.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Starting from nothing",
+      "group": "normal",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": []
+        },
+        "stdin": "grapes\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: []\nNew snack? Added grapes. Now: ['grapes']\nBottom snack: grapes\nTop snack: grapes\nSnacks in stack: 1\nYou eat the grapes. Yum!\nLeft: []\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Two of the same",
+      "group": "normal",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "nuts"
+          ]
+        },
+        "stdin": "nuts\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['nuts']\nNew snack? Added nuts. Now: ['nuts', 'nuts']\nBottom snack: nuts\nTop snack: nuts\nSnacks in stack: 2\nYou eat the nuts. Yum!\nLeft: ['nuts']\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A tall stack",
+      "group": "normal",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "rice cakes",
+            "dates",
+            "pretzels",
+            "mango",
+            "chocolate"
+          ]
+        },
+        "stdin": "cheese\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['rice cakes', 'dates', 'pretzels', 'mango', 'chocolate']\nNew snack? Added cheese. Now: ['rice cakes', 'dates', 'pretzels', 'mango', 'chocolate', 'cheese']\nBottom snack: rice cakes\nTop snack: cheese\nSnacks in stack: 6\nYou eat the cheese. Yum!\nLeft: ['rice cakes', 'dates', 'pretzels', 'mango', 'chocolate']\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Spaces around the name",
+      "group": "normal",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "apple"
+          ]
+        },
+        "stdin": "   kiwi   \n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['apple']\nNew snack? Added kiwi. Now: ['apple', 'kiwi']\nBottom snack: apple\nTop snack: kiwi\nSnacks in stack: 2\nYou eat the kiwi. Yum!\nLeft: ['apple']\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "The cheese gets eaten",
+      "group": "edge",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "apple",
+            "cheese"
+          ]
+        },
+        "stdin": "\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['apple', 'cheese']\nNew snack? A snack needs a name! Nothing added.\nBottom snack: apple\nTop snack: cheese\nSnacks in stack: 2\nYou eat the cheese. Yum!\nLeft: ['apple']\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "One snack, nothing added",
+      "group": "edge",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "toast"
+          ]
+        },
+        "stdin": "\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['toast']\nNew snack? A snack needs a name! Nothing added.\nBottom snack: toast\nTop snack: toast\nSnacks in stack: 1\nYou eat the toast. Yum!\nLeft: []\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Empty stack, nothing added",
+      "group": "edge",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": []
+        },
+        "stdin": "\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: []\nNew snack? A snack needs a name! Nothing added.\nThe stack is empty.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A blank snack name",
+      "group": "invalid",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "apple",
+            "crackers",
+            "cheese"
+          ]
+        },
+        "stdin": "\n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['apple', 'crackers', 'cheese']\nNew snack? A snack needs a name! Nothing added.\nBottom snack: apple\nTop snack: cheese\nSnacks in stack: 3\nYou eat the cheese. Yum!\nLeft: ['apple', 'crackers']\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Only spaces",
+      "group": "invalid",
+      "input": {
+        "run": "snacks.py",
+        "set": {
+          "snacks": [
+            "apple",
+            "crackers"
+          ]
+        },
+        "stdin": "     \n"
+      },
+      "expected": {
+        "stdout": "Snack stack: ['apple', 'crackers']\nNew snack? A snack needs a name! Nothing added.\nBottom snack: apple\nTop snack: crackers\nSnacks in stack: 2\nYou eat the crackers. Yum!\nLeft: ['apple']\n",
+        "exit": 0
+      }
+    }
+  ]
+}

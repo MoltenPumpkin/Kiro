@@ -1,0 +1,201 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "A bar most of the way",
+      "group": "normal",
+      "input": {
+        "call": "hamster_hq.progress_bar",
+        "args": [
+          18,
+          20
+        ]
+      },
+      "expected": {
+        "returns": "[#########-]"
+      }
+    },
+    {
+      "name": "A save",
+      "group": "normal",
+      "input": {
+        "call": "hamster_hq.verdict",
+        "args": [
+          16,
+          20
+        ]
+      },
+      "expected": {
+        "returns": "SAVE"
+      }
+    },
+    {
+      "name": "One report line",
+      "group": "normal",
+      "input": {
+        "call": "hamster_hq.report_line",
+        "args": [
+          "water",
+          6,
+          8
+        ]
+      },
+      "expected": {
+        "returns": "water      [#######---]   6/8   KEEP GOING"
+      }
+    },
+    {
+      "name": "The example day",
+      "group": "normal",
+      "input": {
+        "run": "hamster_hq.py",
+        "set": {
+          "HABITS": {
+            "water": 8,
+            "push-ups": 20,
+            "pages": 10
+          }
+        },
+        "stdin": "6\n20\n0\n"
+      },
+      "expected": {
+        "stdout": "How many water today? How many push-ups today? How many pages today? \nHammy's report\nwater      [#######---]   6/8   KEEP GOING\npush-ups   [##########]  20/20  GOAL\npages      [----------]   0/10  MISSED\nGoals met: 1 of 3\nOverall: 68%\nNice work. Squeak!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A perfect day",
+      "group": "normal",
+      "input": {
+        "run": "hamster_hq.py",
+        "set": {
+          "HABITS": {
+            "steps": 8000,
+            "stretch": 1
+          }
+        },
+        "stdin": "9500\n1\n"
+      },
+      "expected": {
+        "stdout": "How many steps today? How many stretch today? \nHammy's report\nsteps      [##########] 9500/8000 GOAL\nstretch    [##########]   1/1   GOAL\nGoals met: 2 of 2\nOverall: 100%\nSqueak! Perfect day!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Wider bar",
+      "group": "normal",
+      "input": {
+        "call": "hamster_hq.progress_bar",
+        "args": [
+          1,
+          4
+        ],
+        "kwargs": {
+          "width": 20
+        }
+      },
+      "expected": {
+        "returns": "[#####---------------]"
+      }
+    },
+    {
+      "name": "Way past the goal: the bar stays full",
+      "group": "edge",
+      "input": {
+        "call": "hamster_hq.progress_bar",
+        "args": [
+          45,
+          20
+        ]
+      },
+      "expected": {
+        "returns": "[##########]"
+      }
+    },
+    {
+      "name": "Exactly double",
+      "group": "edge",
+      "input": {
+        "call": "hamster_hq.verdict",
+        "args": [
+          40,
+          20
+        ]
+      },
+      "expected": {
+        "returns": "HAT TRICK"
+      }
+    },
+    {
+      "name": "A day of nothing",
+      "group": "edge",
+      "input": {
+        "run": "hamster_hq.py",
+        "set": {
+          "HABITS": {
+            "water": 8,
+            "pages": 10
+          }
+        },
+        "stdin": "0\n0\n"
+      },
+      "expected": {
+        "stdout": "How many water today? How many pages today? \nHammy's report\nwater      [----------]   0/8   MISSED\npages      [----------]   0/10  MISSED\nGoals met: 0 of 2\nOverall: 0%\nTomorrow is a new day.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A word instead of a number",
+      "group": "invalid",
+      "input": {
+        "run": "hamster_hq.py",
+        "set": {
+          "HABITS": {
+            "water": 8,
+            "pages": 10
+          }
+        },
+        "stdin": "lots\n10\n"
+      },
+      "expected": {
+        "stdout": "How many water today?   Hammy only understands whole numbers. Counting 0.\nHow many pages today? \nHammy's report\nwater      [----------]   0/8   MISSED\npages      [##########]  10/10  GOAL\nGoals met: 1 of 2\nOverall: 56%\nNice work. Squeak!\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A negative number",
+      "group": "invalid",
+      "note": "the minus sign isn't a digit",
+      "input": {
+        "run": "hamster_hq.py",
+        "set": {
+          "HABITS": {
+            "water": 8
+          }
+        },
+        "stdin": "-3\n"
+      },
+      "expected": {
+        "stdout": "How many water today?   Hammy only understands whole numbers. Counting 0.\n\nHammy's report\nwater      [----------]   0/8   MISSED\nGoals met: 0 of 1\nOverall: 0%\nTomorrow is a new day.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A decimal",
+      "group": "invalid",
+      "input": {
+        "run": "hamster_hq.py",
+        "set": {
+          "HABITS": {
+            "water": 8
+          }
+        },
+        "stdin": "2.5\n"
+      },
+      "expected": {
+        "stdout": "How many water today?   Hammy only understands whole numbers. Counting 0.\n\nHammy's report\nwater      [----------]   0/8   MISSED\nGoals met: 0 of 1\nOverall: 0%\nTomorrow is a new day.\n",
+        "exit": 0
+      }
+    }
+  ]
+}

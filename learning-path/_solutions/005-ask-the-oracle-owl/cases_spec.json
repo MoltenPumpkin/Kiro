@@ -1,0 +1,18 @@
+{
+  "title": "005 Ask the Oracle Owl",
+  "intro": "Each case runs `owl.py` and types two answers. The questions appear in the output, but the typed answers don't, which is why the output starts with both questions on one line.",
+  "cases": [
+    {"name": "A fine day", "group": "normal", "input": {"run": "owl.py", "stdin": "7.5\n2\n"}},
+    {"name": "Legendary", "group": "normal", "input": {"run": "owl.py", "stdin": "9\n1\n"}},
+    {"name": "Sleepy owl", "group": "normal", "input": {"run": "owl.py", "stdin": "6\n0\n"}},
+    {"name": "Back to the nest", "group": "normal", "input": {"run": "owl.py", "stdin": "4\n1\n"}},
+    {"name": "Legendary but too much coffee", "group": "normal", "input": {"run": "owl.py", "stdin": "8\n6\n"}},
+    {"name": "Spaces around the numbers", "group": "edge", "input": {"run": "owl.py", "stdin": " 8 \n 3 \n"}},
+    {"name": "No sleep, no coffee", "group": "edge", "input": {"run": "owl.py", "stdin": "0\n0\n"}},
+    {"name": "Exactly 24 hours is allowed", "group": "edge", "input": {"run": "owl.py", "stdin": "24\n0\n"}},
+    {"name": "More hours than a day has", "group": "invalid", "input": {"run": "owl.py", "stdin": "25\n0\n"}},
+    {"name": "Negative coffee", "group": "invalid", "input": {"run": "owl.py", "stdin": "7\n-1\n"}},
+    {"name": "A word instead of a number", "group": "invalid", "note": "crashes for now; assignment 13 fixes that", "input": {"run": "owl.py", "stdin": "lots\n2\n"}},
+    {"name": "Half a cup", "group": "invalid", "note": "int() refuses decimals", "input": {"run": "owl.py", "stdin": "7\n2.5\n"}}
+  ]
+}

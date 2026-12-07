@@ -1,0 +1,179 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "Ada the navigator",
+      "group": "normal",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "  ada lovelace ",
+          "role": "navigator",
+          "crew_id": 42,
+          "oxygen": 0.875
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   ADA LOVELACE         |\n| Role:   Navigator            |\n| ID:     #0042                |\n| Oxygen: 87.5%                |\n| Call sign: ADA-42            |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Grace the engineer",
+      "group": "normal",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "grace hopper",
+          "role": "chief engineer",
+          "crew_id": 7,
+          "oxygen": 0.92
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   GRACE HOPPER         |\n| Role:   Chief Engineer       |\n| ID:     #0007                |\n| Oxygen: 92.0%                |\n| Call sign: GRA-7             |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Already in capitals",
+      "group": "normal",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "KATHERINE JOHNSON",
+          "role": "PILOT",
+          "crew_id": 1969,
+          "oxygen": 0.5
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   KATHERINE JOHNSON    |\n| Role:   Pilot                |\n| ID:     #1969                |\n| Oxygen: 50.0%                |\n| Call sign: KAT-1969          |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Messy role spacing",
+      "group": "normal",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "Alan",
+          "role": "   botanist",
+          "crew_id": 314,
+          "oxygen": 0.333
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   ALAN                 |\n| Role:   Botanist             |\n| ID:     #0314                |\n| Oxygen: 33.3%                |\n| Call sign: ALA-314           |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A short name",
+      "group": "normal",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "jo",
+          "role": "cook",
+          "crew_id": 12,
+          "oxygen": 0.75
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   JO                   |\n| Role:   Cook                 |\n| ID:     #0012                |\n| Oxygen: 75.0%                |\n| Call sign: JO-12             |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A very long name is cut to 20",
+      "group": "edge",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "maximilian alexander von humboldt",
+          "role": "geographer",
+          "crew_id": 7,
+          "oxygen": 0.6
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   MAXIMILIAN ALEXANDER |\n| Role:   Geographer           |\n| ID:     #0007                |\n| Oxygen: 60.0%                |\n| Call sign: MAX-7             |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Full oxygen and ID 0",
+      "group": "edge",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "zero",
+          "role": "intern",
+          "crew_id": 0,
+          "oxygen": 1.0
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:   ZERO                 |\n| Role:   Intern               |\n| ID:     #0000                |\n| Oxygen: 100.0%               |\n| Call sign: ZER-0             |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Empty name",
+      "group": "edge",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "",
+          "role": "stowaway",
+          "crew_id": 99,
+          "oxygen": 0.0
+        }
+      },
+      "expected": {
+        "stdout": "+------------------------------+\n| NEBULA STATION CREW BADGE    |\n| Name:                        |\n| Role:   Stowaway             |\n| ID:     #0099                |\n| Oxygen: 0.0%                 |\n| Call sign: -99               |\n+------------------------------+\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "ID given as text",
+      "group": "invalid",
+      "note": "`:04d` needs a number",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "ada",
+          "role": "navigator",
+          "crew_id": "42",
+          "oxygen": 0.875
+        }
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 1,
+        "error": "ValueError: Unknown format code 'd' for object of type 'str'"
+      }
+    },
+    {
+      "name": "Oxygen given as a word",
+      "group": "invalid",
+      "note": "`:.1%` needs a number",
+      "input": {
+        "run": "badge.py",
+        "set": {
+          "name": "ada",
+          "role": "navigator",
+          "crew_id": 42,
+          "oxygen": "full"
+        }
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 1,
+        "error": "ValueError: Unknown format code '%' for object of type 'str'"
+      }
+    }
+  ]
+}

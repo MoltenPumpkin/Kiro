@@ -1,0 +1,16 @@
+{
+  "title": "002 Water Bottle Math",
+  "intro": "Each case changes the three numbers at the top of `water.py`, runs it, and compares everything it prints.",
+  "cases": [
+    {"name": "The example day", "group": "normal", "input": {"run": "water.py", "set": {"goal_ml": 2000, "drunk_ml": 750, "bottle_ml": 500}}},
+    {"name": "Nothing drunk yet", "group": "normal", "input": {"run": "water.py", "set": {"goal_ml": 2000, "drunk_ml": 0, "bottle_ml": 500}}},
+    {"name": "Big goal, big bottle", "group": "normal", "input": {"run": "water.py", "set": {"goal_ml": 3000, "drunk_ml": 1000, "bottle_ml": 750}}},
+    {"name": "A can-sized bottle", "group": "normal", "input": {"run": "water.py", "set": {"goal_ml": 1500, "drunk_ml": 1499, "bottle_ml": 330}}},
+    {"name": "Halfway there", "group": "normal", "input": {"run": "water.py", "set": {"goal_ml": 2500, "drunk_ml": 1250, "bottle_ml": 1000}}},
+    {"name": "Exactly on goal", "group": "edge", "input": {"run": "water.py", "set": {"goal_ml": 2000, "drunk_ml": 2000, "bottle_ml": 500}}},
+    {"name": "Over the goal (never negative)", "group": "edge", "input": {"run": "water.py", "set": {"goal_ml": 2000, "drunk_ml": 2600, "bottle_ml": 500}}},
+    {"name": "Bottle bigger than what's left", "group": "edge", "input": {"run": "water.py", "set": {"goal_ml": 2000, "drunk_ml": 1900, "bottle_ml": 750}}},
+    {"name": "A bottle of 0 ml", "group": "invalid", "note": "dividing by zero crashes", "input": {"run": "water.py", "set": {"goal_ml": 2000, "drunk_ml": 750, "bottle_ml": 0}}},
+    {"name": "A goal of 0 ml", "group": "invalid", "note": "the percentage divides by zero", "input": {"run": "water.py", "set": {"goal_ml": 0, "drunk_ml": 500, "bottle_ml": 500}}}
+  ]
+}

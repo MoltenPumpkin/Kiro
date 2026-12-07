@@ -1,0 +1,18 @@
+{
+  "title": "010 Boss: Habit Hamster HQ",
+  "intro": "Function cases call one function from `hamster_hq.py`. Program cases set `HABITS`, run the whole check-in and type one answer per habit.",
+  "cases": [
+    {"name": "A bar most of the way", "group": "normal", "input": {"call": "hamster_hq.progress_bar", "args": [18, 20]}},
+    {"name": "A save", "group": "normal", "input": {"call": "hamster_hq.verdict", "args": [16, 20]}},
+    {"name": "One report line", "group": "normal", "input": {"call": "hamster_hq.report_line", "args": ["water", 6, 8]}},
+    {"name": "The example day", "group": "normal", "input": {"run": "hamster_hq.py", "set": {"HABITS": {"water": 8, "push-ups": 20, "pages": 10}}, "stdin": "6\n20\n0\n"}},
+    {"name": "A perfect day", "group": "normal", "input": {"run": "hamster_hq.py", "set": {"HABITS": {"steps": 8000, "stretch": 1}}, "stdin": "9500\n1\n"}},
+    {"name": "Wider bar", "group": "normal", "input": {"call": "hamster_hq.progress_bar", "args": [1, 4], "kwargs": {"width": 20}}},
+    {"name": "Way past the goal: the bar stays full", "group": "edge", "input": {"call": "hamster_hq.progress_bar", "args": [45, 20]}},
+    {"name": "Exactly double", "group": "edge", "input": {"call": "hamster_hq.verdict", "args": [40, 20]}},
+    {"name": "A day of nothing", "group": "edge", "input": {"run": "hamster_hq.py", "set": {"HABITS": {"water": 8, "pages": 10}}, "stdin": "0\n0\n"}},
+    {"name": "A word instead of a number", "group": "invalid", "input": {"run": "hamster_hq.py", "set": {"HABITS": {"water": 8, "pages": 10}}, "stdin": "lots\n10\n"}},
+    {"name": "A negative number", "group": "invalid", "note": "the minus sign isn't a digit", "input": {"run": "hamster_hq.py", "set": {"HABITS": {"water": 8}}, "stdin": "-3\n"}},
+    {"name": "A decimal", "group": "invalid", "input": {"run": "hamster_hq.py", "set": {"HABITS": {"water": 8}}, "stdin": "2.5\n"}}
+  ]
+}

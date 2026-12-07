@@ -1,0 +1,19 @@
+{
+  "title": "009 Function Junction Diner",
+  "intro": "Most cases call one function from `diner.py` and compare what it returns. The last normal case runs `run_diner.py`, which uses them all together.",
+  "cases": [
+    {"name": "Price of coffee", "group": "normal", "input": {"call": "diner.price_of", "args": ["coffee"]}},
+    {"name": "Two pancakes", "group": "normal", "input": {"call": "diner.line_total", "args": ["pancakes", 2]}},
+    {"name": "A receipt line", "group": "normal", "input": {"call": "diner.receipt_line", "args": ["waffles", 1]}},
+    {"name": "A breakfast order", "group": "normal", "input": {"call": "diner.order_total", "args": [{"coffee": 2, "toast": 1, "pancakes": 1}]}},
+    {"name": "The default tip", "group": "normal", "input": {"call": "diner.with_tip", "args": [20.0]}},
+    {"name": "A generous tip", "group": "normal", "input": {"call": "diner.with_tip", "args": [40.0], "kwargs": {"percent": 20}}},
+    {"name": "The sample receipt", "group": "normal", "input": {"run": "run_diner.py"}},
+    {"name": "Messy name", "group": "edge", "input": {"call": "diner.receipt_line", "args": ["Coffee ", 3]}},
+    {"name": "An empty order", "group": "edge", "input": {"call": "diner.order_total", "args": [{}]}},
+    {"name": "Zero of something", "group": "edge", "input": {"call": "diner.line_total", "args": ["juice", 0]}},
+    {"name": "Not on the menu", "group": "invalid", "input": {"call": "diner.receipt_line", "args": ["pizza", 1]}},
+    {"name": "Unknown items cost nothing", "group": "invalid", "input": {"call": "diner.order_total", "args": [{"pizza": 3, "coffee": 1}]}},
+    {"name": "A negative quantity", "group": "invalid", "input": {"call": "diner.line_total", "args": ["waffles", -2]}}
+  ]
+}
