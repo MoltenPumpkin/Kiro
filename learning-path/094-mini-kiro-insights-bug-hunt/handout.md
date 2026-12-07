@@ -22,11 +22,13 @@ pin each one down with a test so it can't come back.
 
 ## Why it matters
 
-Kiro's own year view is `GET /api/year` in `backend/api.py` with the
-heatmap in `web/js/components/`. Bugs like these are the classic kind:
-everything works where the developer lives, with the data the developer
-has. Each one is invisible until someone in a different time zone or with
-a second metric tries it.
+Kiro's Insights view draws a year with `web/js/components/Heatmap.js`
+from data that `GET /api/overview` in `backend/api.py` sends, and
+`web/js/util.js` builds its date text from `getFullYear()`,
+`getMonth()` and `getDate()`, not from `toISOString()`, for exactly the
+reason in bug 3. Bugs like these are the classic kind: everything works
+where the developer lives, with the data the developer has, until
+someone in another time zone or with a second metric tries it.
 
 ## The concept
 

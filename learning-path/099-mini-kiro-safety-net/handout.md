@@ -24,11 +24,14 @@ themselves.
 
 ## Why it matters
 
-Kiro keeps everything in `kiro.db`, and the systemd notes in Kiro's
-`deploy/` are where backups belong. A backup you've never restored is
-only a hope: that's why this assignment tests the restore as hard as the
-backup. Copying the file with `cp` while the server writes can catch it
-halfway through a change; the backup API can't.
+Kiro keeps everything in `my_data.db`. Its README offers two ways to back
+it up: **Backup (JSON)** on the Entries page (`python3 app.py export
+backup.json`), or copying `my_data.db` while Kiro is stopped. `kiro.py`
+already runs Kiro under systemd; a timer is the natural next step. A
+backup you've never restored is only a hope, which is why this assignment
+tests the restore as hard as the backup. Copying the file with `cp` while
+the server writes can catch it halfway through a change; the backup API
+can't.
 
 ## The concept
 

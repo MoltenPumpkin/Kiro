@@ -24,11 +24,12 @@ your project, and your tests have to catch them.
 
 ## Why it matters
 
-Kiro runs its tests the same way: `python3 -m unittest` for the backend
-(`backend/tests/`), and every change is checked before it's merged. A
-test suite is only worth something if it fails when the code is wrong.
-"95% coverage" can still miss the bug that matters; a planted bug can't
-hide.
+Kiro itself has no automated tests yet: every change to `backend/` and
+`web/` is checked by hand, in the browser. That's fine for one person's
+small app and risky for anything bigger, and mini-Kiro is where you can
+do better. A test suite is only worth something if it fails when the
+code is wrong. "95% coverage" can still miss the bug that matters; a
+planted bug can't hide.
 
 ## The concept
 

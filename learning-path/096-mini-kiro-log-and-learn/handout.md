@@ -21,11 +21,13 @@ does.
 
 ## Why it matters
 
-Kiro does exactly this. `backend/db.py` keeps a list of migrations and
-uses `PRAGMA user_version` to know which ones a database has had, so a
-`kiro.db` from a year ago opens in today's Kiro and is brought up to date
-on the way. That's how an app changes its data's shape without losing
-anybody's data.
+Kiro has the problem this assignment solves. `backend/db.py` upgrades an
+old `my_data.db` by looking at which columns each table has
+(`column_names()`, `PRAGMA table_info`) and adding the missing ones
+(`NEW_COLUMNS`). That works for adding a column, but can't rename one,
+move data or remember what it has already done. Numbered migrations and
+`PRAGMA user_version` can. Kiro also reports requests with `print()` in
+`backend/api.py`; `logging` lets you choose how much you see.
 
 ## The concept
 

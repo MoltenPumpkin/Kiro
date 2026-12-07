@@ -22,12 +22,14 @@ Cards / Cells switch remembers which layout you like.
 
 ## Why it matters
 
-Logging is what you do most in Kiro, so it has to feel instant.
-`web/js/views/TodayView.js` updates the card first and calls the API
-after, `web/js/components/` has the cards and cells, and the layout
-choice is kept under `kiro.todayLayout`. A slow network should never make
-a tap feel ignored, and a failed save should never leave a wrong number
-on screen.
+Logging is what you do most in Kiro, so it has to feel quick. In
+`web/js/views/TodayView.js`, `log()` sends `POST /api/log` and updates the
+card from the answer, and a tap on a count shows a toast whose **Undo**
+sends the opposite change; the Cards / Cells choice is kept under
+`kiro.todayLayout`. Kiro waits for the server before the card changes.
+mini-Kiro goes one step further and changes the card at once, which is
+what you want when the network is slow, as long as a failed save never
+leaves a wrong number on screen.
 
 ## The concept
 

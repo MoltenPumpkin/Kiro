@@ -21,11 +21,13 @@ Nothing a user can see may change.
 
 ## Why it matters
 
-Kiro's `backend/store.py` builds the Today view with grouped queries for
-the same reason, and `web/` loads each view only when needed. Speed work
-has one rule above all: **measure first**. Guesses about what's slow are
-usually wrong, and a "fix" you didn't measure might do nothing, or make it
-worse.
+Kiro avoids N+1 in its own way: `overview()` in `backend/store.py` runs
+one query for the metrics and one for every entry, then groups the
+values by metric and day in Python. Its Vue app (`web/js/main.js`)
+imports every view at the start, which is fine for an app with no build
+step. Speed work has one rule above all: **measure first**. Guesses about
+what's slow are usually wrong, and a "fix" you didn't measure might do
+nothing, or make it worse.
 
 ## The concept
 

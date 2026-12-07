@@ -22,11 +22,14 @@ runaway script that hammers the API with changes gets told to slow down
 
 ## Why it matters
 
-Kiro's `backend/api.py` checks the host, insists on its own header for
-changes, caps request bodies and sends `nosniff` and a CSP with every
-answer. Even an app that only runs on your laptop is open to any web page
-you visit (a page can send requests to `localhost`). Each shield is
-cheap, and together they close the easy doors.
+Kiro's `backend/api.py` already has two of these shields: it only answers
+requests for `localhost` (`ALLOWED_HOSTS`) and only accepts changes that
+carry `X-Kiro: 1`. It caps request bodies too, but at 300 MB
+(`MAX_BODY`), because it takes big imports. It sends no security headers
+and has no rate limit: those you add to mini-Kiro. Even an app that only
+runs on your laptop is open to any web page you visit (a page can send
+requests to `localhost`). Each shield is cheap, and together they close
+the easy doors.
 
 ## The concept
 
