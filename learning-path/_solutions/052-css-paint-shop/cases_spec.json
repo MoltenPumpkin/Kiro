@@ -1,0 +1,18 @@
+{
+  "title": "052 CSS Paint Shop",
+  "intro": "Each case calls a function in `tests/probe.py`, which reads your `styles.css` (see the top of that file). `value` gives the value a selector sets for a property, exactly as written.",
+  "cases": [
+    {"name": "The tokens", "group": "normal", "input": {"call": "probe.variables", "args": [":root"]}},
+    {"name": "The page uses them", "group": "normal", "input": {"call": "probe.value", "args": ["body", "background"]}},
+    {"name": "Sections are cards", "group": "normal", "input": {"call": "probe.value", "args": ["section", "background"]}},
+    {"name": "Card corners", "group": "normal", "input": {"call": "probe.value", "args": ["section", "border-radius"]}},
+    {"name": "Nav link borders", "group": "normal", "input": {"call": "probe.value", "args": ["nav a", "border"]}},
+    {"name": "The dark theme", "group": "normal", "input": {"call": "probe.variables", "args": ["[data-theme=\"dark\"]"]}},
+    {"name": "Dark mode from the computer", "group": "edge", "input": {"call": "probe.variables", "args": [":root"], "kwargs": {"media": "(prefers-color-scheme: dark)"}}},
+    {"name": "Box sizing for everything", "group": "edge", "input": {"call": "probe.value", "args": ["*", "box-sizing"]}},
+    {"name": "Headings in the accent colour", "group": "edge", "input": {"call": "probe.value", "args": ["h2", "color"]}},
+    {"name": "No colours outside the tokens", "group": "invalid", "input": {"call": "probe.raw_colors"}},
+    {"name": "Nothing else sets a background", "group": "invalid", "input": {"call": "probe.rules_using", "args": ["background"]}},
+    {"name": "The footer text", "group": "invalid", "input": {"call": "probe.value", "args": ["footer", "color"]}}
+  ]
+}

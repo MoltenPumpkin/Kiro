@@ -1,0 +1,33 @@
+:root {
+  --bg: #15171c;
+  --panel: #20232b;
+  --text: #e8e9ee;
+  --muted: #9aa0ad;
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+#boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+#message { color: var(--muted); }
+
+/* ---- The boxes (yours) ---- */

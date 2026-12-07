@@ -1,0 +1,17 @@
+{
+  "title": "057 Click the Cookie",
+  "intro": "Each case opens `index.html` in Chromium (served by a small web server), then follows the steps. Steps like `text #count` record what they find; the arrow shows what was found. Every case starts with empty localStorage.",
+  "cases": [
+    {"name": "The page opens", "group": "normal", "input": {"browser": "index.html", "steps": [["text", "#count"], ["text", "#per-click"], ["attr", "#upgrade", "disabled"], ["errors"]]}},
+    {"name": "One click", "group": "normal", "input": {"browser": "index.html", "steps": [["click", "#cookie"], ["text", "#count"]]}},
+    {"name": "Three clicks", "group": "normal", "input": {"browser": "index.html", "steps": [["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["text", "#count"]]}},
+    {"name": "Buying a grandma", "group": "normal", "input": {"browser": "index.html", "steps": [["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["click", "#cookie"], ["attr", "#upgrade", "disabled"], ["click", "#upgrade"], ["text", "#count"], ["text", "#upgrade"], ["text", "#per-click"], ["click", "#cookie"], ["text", "#count"]]}},
+    {"name": "Starting again", "group": "normal", "input": {"browser": "index.html", "steps": [["click", "#cookie"], ["click", "#cookie"], ["click", "#reset"], ["text", "#count"]]}},
+    {"name": "Remembered after a reload", "group": "edge", "input": {"browser": "index.html", "steps": [["click", "#cookie"], ["click", "#cookie"], ["reload"], ["text", "#count"], ["eval", "localStorage.getItem('cookie-game')"]]}},
+    {"name": "Can't afford it yet", "group": "edge", "note": "a disabled button ignores clicks, even from a script", "input": {"browser": "index.html", "steps": [["click", "#cookie"], ["eval", "document.querySelector('#upgrade').click()"], ["text", "#count"], ["text", "#upgrade"]]}},
+    {"name": "Loading a saved game", "group": "edge", "input": {"browser": "index.html", "steps": [["eval", "localStorage.setItem('cookie-game', JSON.stringify({cookies: 25, perClick: 3, cost: 40}))"], ["reload"], ["text", "#count"], ["text", "#per-click"], ["text", "#upgrade"], ["attr", "#upgrade", "disabled"]]}},
+    {"name": "Garbage in storage", "group": "invalid", "input": {"browser": "index.html", "steps": [["eval", "localStorage.setItem('cookie-game', 'lots')"], ["reload"], ["text", "#count"], ["errors"]]}},
+    {"name": "Negative cookies in storage", "group": "invalid", "input": {"browser": "index.html", "steps": [["eval", "localStorage.setItem('cookie-game', JSON.stringify({cookies: -5, perClick: 1, cost: 10}))"], ["reload"], ["text", "#count"]]}},
+    {"name": "Half a state in storage", "group": "invalid", "input": {"browser": "index.html", "steps": [["eval", "localStorage.setItem('cookie-game', JSON.stringify({cookies: 7}))"], ["reload"], ["text", "#count"], ["text", "#per-click"]]}}
+  ]
+}

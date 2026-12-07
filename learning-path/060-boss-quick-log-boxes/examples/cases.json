@@ -1,0 +1,502 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "One box per metric",
+      "group": "normal",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Water"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Stretch",
+              "kind": "boolean"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Weight",
+              "kind": "number",
+              "aggregate": "last"
+            }
+          }
+        ],
+        "steps": [
+          [
+            "text",
+            "#today"
+          ],
+          [
+            "texts",
+            ".box .name"
+          ],
+          [
+            "texts",
+            ".box .icon"
+          ],
+          [
+            "texts",
+            ".box .value"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "2026-12-07",
+          [
+            "Stretch",
+            "Water",
+            "Weight"
+          ],
+          [
+            "S",
+            "W",
+            "W"
+          ],
+          [
+            "No",
+            "0",
+            "–"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "name": "Today's values",
+      "group": "normal",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Water"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Weight",
+              "kind": "number",
+              "aggregate": "last"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 2
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-06",
+              "mode": "add",
+              "value": 5
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "json": {
+              "metric": "Weight",
+              "date": "2026-12-07",
+              "mode": "set",
+              "value": 80.5
+            }
+          }
+        ],
+        "steps": [
+          [
+            "texts",
+            ".box .value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "2",
+            "80.5"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Click to add one",
+      "group": "normal",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Water"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/log",
+            "json": {
+              "metric": "Water",
+              "date": "2026-12-07",
+              "mode": "add",
+              "value": 2
+            }
+          }
+        ],
+        "steps": [
+          [
+            "requests"
+          ],
+          [
+            "click",
+            ".box[data-metric='Water']"
+          ],
+          [
+            "text",
+            ".box .value"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=Water&date=2026-12-07"
+          ],
+          "3",
+          [
+            "POST /api/log {\"metric\":\"Water\",\"date\":\"2026-12-07\",\"mode\":\"add\",\"value\":1}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Yes, then no",
+      "group": "normal",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Stretch",
+              "kind": "boolean"
+            }
+          }
+        ],
+        "steps": [
+          [
+            "click",
+            ".box"
+          ],
+          [
+            "text",
+            ".box .value"
+          ],
+          [
+            "click",
+            ".box"
+          ],
+          [
+            "text",
+            ".box .value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "Yes",
+          "No"
+        ]
+      }
+    },
+    {
+      "name": "Colours",
+      "group": "normal",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Apples"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Bananas"
+            }
+          }
+        ],
+        "steps": [
+          [
+            "style",
+            ".box[data-metric='Apples']",
+            "--color"
+          ],
+          [
+            "style",
+            ".box[data-metric='Bananas'] .icon",
+            "background-color"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "#338ced",
+          "rgb(231, 102, 36)"
+        ]
+      }
+    },
+    {
+      "name": "Remembered by the server",
+      "group": "edge",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Water"
+            }
+          }
+        ],
+        "steps": [
+          [
+            "click",
+            ".box"
+          ],
+          [
+            "click",
+            ".box"
+          ],
+          [
+            "reload"
+          ],
+          [
+            "text",
+            ".box .value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "Number boxes can't be clicked",
+      "group": "edge",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Weight",
+              "kind": "number"
+            }
+          }
+        ],
+        "steps": [
+          [
+            "attr",
+            ".box",
+            "disabled"
+          ],
+          [
+            "text",
+            ".box .value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "",
+          "–"
+        ]
+      }
+    },
+    {
+      "name": "A name that needs encoding",
+      "group": "edge",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "server": "server",
+        "before": [
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "Tea & Coffee"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/metrics",
+            "json": {
+              "name": "<b>Bold</b>"
+            }
+          }
+        ],
+        "steps": [
+          [
+            "texts",
+            ".box .name"
+          ],
+          [
+            "texts",
+            ".box .value"
+          ],
+          [
+            "count",
+            ".box b"
+          ],
+          [
+            "requests"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          [
+            "<b>Bold</b>",
+            "Tea & Coffee"
+          ],
+          [
+            "0",
+            "0"
+          ],
+          0,
+          [
+            "GET /api/metrics",
+            "GET /api/day?metric=%3Cb%3EBold%3C%2Fb%3E&date=2026-12-07",
+            "GET /api/day?metric=Tea%20%26%20Coffee&date=2026-12-07"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "No metrics, and a bad date",
+      "group": "invalid",
+      "input": {
+        "browser": "index.html?today=2026-02-30",
+        "server": "server",
+        "steps": [
+          [
+            "text",
+            "#message"
+          ],
+          [
+            "count",
+            ".box"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "That's not a date: 2026-02-30",
+          0
+        ]
+      }
+    },
+    {
+      "name": "When the server says no",
+      "group": "invalid",
+      "input": {
+        "browser": "index.html?today=2026-12-07",
+        "api": {
+          "GET /api/metrics": {
+            "json": [
+              {
+                "name": "Water",
+                "kind": "count",
+                "aggregate": "sum"
+              }
+            ]
+          },
+          "GET /api/day?metric=Water&date=2026-12-07": {
+            "json": {
+              "value": null,
+              "entries": 0
+            }
+          },
+          "POST /api/log": {
+            "status": 500,
+            "json": {
+              "error": "server error"
+            }
+          }
+        },
+        "steps": [
+          [
+            "text",
+            ".box .value"
+          ],
+          [
+            "click",
+            ".box"
+          ],
+          [
+            "text",
+            "#message"
+          ],
+          [
+            "text",
+            ".box .value"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0",
+          "server error",
+          "0"
+        ]
+      }
+    }
+  ]
+}

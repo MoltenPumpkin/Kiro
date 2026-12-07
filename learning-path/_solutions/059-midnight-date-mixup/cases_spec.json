@@ -1,0 +1,19 @@
+{
+  "title": "059 Midnight Date Mixup",
+  "lang": "node",
+  "intro": "Each case calls a function from your `diary.js` with the computer's time zone set to `tz` first: America/Los_Angeles (UTC-8 in winter), Asia/Tokyo (UTC+9) or UTC.",
+  "cases": [
+    {"name": "A late entry in Los Angeles", "group": "normal", "input": {"call": "diary.dayKey", "args": ["2026-12-07T23:30:00-08:00"], "tz": "America/Los_Angeles"}},
+    {"name": "An early entry in Tokyo", "group": "normal", "input": {"call": "diary.dayKey", "args": ["2026-12-07T06:15:00+09:00"], "tz": "Asia/Tokyo"}},
+    {"name": "Monday in Los Angeles", "group": "normal", "input": {"call": "diary.weekdayName", "args": ["2026-12-07"], "tz": "America/Los_Angeles"}},
+    {"name": "December in Tokyo", "group": "normal", "input": {"call": "diary.monthLabel", "args": ["2026-12-07"], "tz": "Asia/Tokyo"}},
+    {"name": "Grouping a night's entries", "group": "normal", "input": {"call": "diary.byDay", "args": [[{"at": "2026-12-07T21:00:00-08:00", "text": "Owl spotted"}, {"at": "2026-12-07T23:30:00-08:00", "text": "Second owl"}, {"at": "2026-12-08T00:10:00-08:00", "text": "Bedtime"}]], "tz": "America/Los_Angeles"}},
+    {"name": "Adding days", "group": "normal", "input": {"call": "diary.addDays", "args": ["2026-12-30", 3], "tz": "America/Los_Angeles"}},
+    {"name": "In UTC too", "group": "edge", "input": {"call": "diary.monthLabel", "args": ["2026-01-15"], "tz": "UTC"}},
+    {"name": "The first of the month in Los Angeles", "group": "edge", "input": {"call": "diary.monthLabel", "args": ["2026-03-01"], "tz": "America/Los_Angeles"}},
+    {"name": "Going back across a year", "group": "edge", "input": {"call": "diary.addDays", "args": ["2026-01-02", -5], "tz": "Asia/Tokyo"}},
+    {"name": "A late entry in UTC", "group": "edge", "input": {"call": "diary.dayKey", "args": ["2026-12-07T23:30:00Z"], "tz": "UTC"}},
+    {"name": "Text that isn't a moment", "group": "invalid", "input": {"call": "diary.dayKey", "args": ["sometime"], "tz": "UTC"}},
+    {"name": "No entries", "group": "invalid", "input": {"call": "diary.byDay", "args": [[]], "tz": "America/Los_Angeles"}}
+  ]
+}

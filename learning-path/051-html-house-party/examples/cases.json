@@ -1,0 +1,203 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The head",
+      "group": "normal",
+      "input": {
+        "call": "probe.head"
+      },
+      "expected": {
+        "returns": {
+          "lang": "en",
+          "charset": "utf-8",
+          "title": "Hammy's Birthday Party",
+          "viewport": true,
+          "stylesheets": [
+            "styles.css"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The outline",
+      "group": "normal",
+      "input": {
+        "call": "probe.outline"
+      },
+      "expected": {
+        "returns": [
+          "header",
+          "h1",
+          "nav",
+          "main",
+          "section#when",
+          "h2",
+          "section#where",
+          "h2",
+          "section#rsvp",
+          "h2",
+          "h3",
+          "footer"
+        ]
+      }
+    },
+    {
+      "name": "Section headings",
+      "group": "normal",
+      "input": {
+        "call": "probe.texts",
+        "args": [
+          "h2"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "When",
+          "Where",
+          "RSVP"
+        ]
+      }
+    },
+    {
+      "name": "Links",
+      "group": "normal",
+      "input": {
+        "call": "probe.links"
+      },
+      "expected": {
+        "returns": [
+          [
+            "When",
+            "#when"
+          ],
+          [
+            "Where",
+            "#where"
+          ],
+          [
+            "RSVP",
+            "#rsvp"
+          ],
+          [
+            "Send Hammy an email",
+            "mailto:hammy@example.com"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Things to bring",
+      "group": "normal",
+      "input": {
+        "call": "probe.count",
+        "args": [
+          "li"
+        ]
+      },
+      "expected": {
+        "returns": 3
+      }
+    },
+    {
+      "name": "A date a computer can read",
+      "group": "normal",
+      "input": {
+        "call": "probe.attrs",
+        "args": [
+          "time",
+          "datetime"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "2026-12-12T15:00"
+        ]
+      }
+    },
+    {
+      "name": "Exactly one h1",
+      "group": "edge",
+      "input": {
+        "call": "probe.texts",
+        "args": [
+          "h1"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "Hammy's Birthday Party"
+        ]
+      }
+    },
+    {
+      "name": "One address",
+      "group": "edge",
+      "input": {
+        "call": "probe.count",
+        "args": [
+          "address"
+        ]
+      },
+      "expected": {
+        "returns": 1
+      }
+    },
+    {
+      "name": "The picture",
+      "group": "edge",
+      "input": {
+        "call": "probe.attrs",
+        "args": [
+          "img",
+          "src"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "hamster.svg"
+        ]
+      }
+    },
+    {
+      "name": "No picture without alt text",
+      "group": "invalid",
+      "input": {
+        "call": "probe.missing_alt"
+      },
+      "expected": {
+        "returns": 0
+      }
+    },
+    {
+      "name": "No links to nowhere",
+      "group": "invalid",
+      "input": {
+        "call": "probe.broken_links"
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "No id used twice",
+      "group": "invalid",
+      "input": {
+        "call": "probe.duplicate_ids"
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "Nothing left unclosed",
+      "group": "invalid",
+      "input": {
+        "call": "probe.unclosed"
+      },
+      "expected": {
+        "returns": []
+      }
+    }
+  ]
+}

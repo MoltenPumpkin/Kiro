@@ -1,0 +1,179 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The garden is a grid",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          ".garden",
+          "display"
+        ]
+      },
+      "expected": {
+        "returns": "grid"
+      }
+    },
+    {
+      "name": "As many columns as fit",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          ".garden",
+          "grid-template-columns"
+        ]
+      },
+      "expected": {
+        "returns": "repeat(auto-fill, minmax(200px, 1fr))"
+      }
+    },
+    {
+      "name": "The header is a row",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "header",
+          "justify-content"
+        ]
+      },
+      "expected": {
+        "returns": "space-between"
+      }
+    },
+    {
+      "name": "Cards are columns",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          ".card",
+          "flex-direction"
+        ]
+      },
+      "expected": {
+        "returns": "column"
+      }
+    },
+    {
+      "name": "Labels at the bottom",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          ".card .tag",
+          "margin-top"
+        ]
+      },
+      "expected": {
+        "returns": "auto"
+      }
+    },
+    {
+      "name": "Small screens",
+      "group": "edge",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "header",
+          "flex-direction"
+        ],
+        "kwargs": {
+          "media": "(max-width: 500px)"
+        }
+      },
+      "expected": {
+        "returns": "column"
+      }
+    },
+    {
+      "name": "Nav links wrap",
+      "group": "edge",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "nav",
+          "flex-wrap"
+        ]
+      },
+      "expected": {
+        "returns": "wrap"
+      }
+    },
+    {
+      "name": "Labels don't stretch",
+      "group": "edge",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          ".card .tag",
+          "align-self"
+        ]
+      },
+      "expected": {
+        "returns": "flex-start"
+      }
+    },
+    {
+      "name": "Every flex container",
+      "group": "edge",
+      "input": {
+        "call": "probe.rules_using",
+        "args": [
+          "gap"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "header",
+          "nav",
+          ".garden",
+          ".card"
+        ]
+      }
+    },
+    {
+      "name": "The wide header isn't a column",
+      "group": "invalid",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "header",
+          "flex-direction"
+        ]
+      },
+      "expected": {
+        "returns": ""
+      }
+    },
+    {
+      "name": "No fixed widths on cards",
+      "group": "invalid",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          ".card",
+          "width"
+        ]
+      },
+      "expected": {
+        "returns": ""
+      }
+    },
+    {
+      "name": "The HTML wasn't changed",
+      "group": "invalid",
+      "input": {
+        "call": "probe.count",
+        "args": [
+          "article"
+        ]
+      },
+      "expected": {
+        "returns": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The page opens",
+      "group": "normal",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "text",
+            "#per-click"
+          ],
+          [
+            "attr",
+            "#upgrade",
+            "disabled"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0 cookies",
+          "+1 per click",
+          "",
+          []
+        ]
+      }
+    },
+    {
+      "name": "One click",
+      "group": "normal",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "text",
+            "#count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "1 cookie"
+        ]
+      }
+    },
+    {
+      "name": "Three clicks",
+      "group": "normal",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "text",
+            "#count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "3 cookies"
+        ]
+      }
+    },
+    {
+      "name": "Buying a grandma",
+      "group": "normal",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "attr",
+            "#upgrade",
+            "disabled"
+          ],
+          [
+            "click",
+            "#upgrade"
+          ],
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "text",
+            "#upgrade"
+          ],
+          [
+            "text",
+            "#per-click"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "text",
+            "#count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          null,
+          "0 cookies",
+          "Buy a grandma (cost 20)",
+          "+2 per click",
+          "2 cookies"
+        ]
+      }
+    },
+    {
+      "name": "Starting again",
+      "group": "normal",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#reset"
+          ],
+          [
+            "text",
+            "#count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "0 cookies"
+        ]
+      }
+    },
+    {
+      "name": "Remembered after a reload",
+      "group": "edge",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "reload"
+          ],
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "eval",
+            "localStorage.getItem('cookie-game')"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          "2 cookies",
+          "{\"cookies\":2,\"perClick\":1,\"cost\":10}"
+        ]
+      }
+    },
+    {
+      "name": "Can't afford it yet",
+      "group": "edge",
+      "note": "a disabled button ignores clicks, even from a script",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "click",
+            "#cookie"
+          ],
+          [
+            "eval",
+            "document.querySelector('#upgrade').click()"
+          ],
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "text",
+            "#upgrade"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          null,
+          "1 cookie",
+          "Buy a grandma (cost 10)"
+        ]
+      }
+    },
+    {
+      "name": "Loading a saved game",
+      "group": "edge",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "eval",
+            "localStorage.setItem('cookie-game', JSON.stringify({cookies: 25, perClick: 3, cost: 40}))"
+          ],
+          [
+            "reload"
+          ],
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "text",
+            "#per-click"
+          ],
+          [
+            "text",
+            "#upgrade"
+          ],
+          [
+            "attr",
+            "#upgrade",
+            "disabled"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          null,
+          "25 cookies",
+          "+3 per click",
+          "Buy a grandma (cost 40)",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "Garbage in storage",
+      "group": "invalid",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "eval",
+            "localStorage.setItem('cookie-game', 'lots')"
+          ],
+          [
+            "reload"
+          ],
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "errors"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          null,
+          "0 cookies",
+          []
+        ]
+      }
+    },
+    {
+      "name": "Negative cookies in storage",
+      "group": "invalid",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "eval",
+            "localStorage.setItem('cookie-game', JSON.stringify({cookies: -5, perClick: 1, cost: 10}))"
+          ],
+          [
+            "reload"
+          ],
+          [
+            "text",
+            "#count"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          null,
+          "0 cookies"
+        ]
+      }
+    },
+    {
+      "name": "Half a state in storage",
+      "group": "invalid",
+      "input": {
+        "browser": "index.html",
+        "steps": [
+          [
+            "eval",
+            "localStorage.setItem('cookie-game', JSON.stringify({cookies: 7}))"
+          ],
+          [
+            "reload"
+          ],
+          [
+            "text",
+            "#count"
+          ],
+          [
+            "text",
+            "#per-click"
+          ]
+        ]
+      },
+      "expected": {
+        "found": [
+          null,
+          "0 cookies",
+          "+1 per click"
+        ]
+      }
+    }
+  ]
+}

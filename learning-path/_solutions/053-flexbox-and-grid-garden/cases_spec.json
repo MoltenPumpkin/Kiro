@@ -1,0 +1,18 @@
+{
+  "title": "053 Flexbox and Grid Garden",
+  "intro": "Each case calls a function in `tests/probe.py`, which reads your `styles.css` (see the top of that file). `value` gives the value a selector sets for a property, exactly as written; `media=` looks inside that `@media` rule only.",
+  "cases": [
+    {"name": "The garden is a grid", "group": "normal", "input": {"call": "probe.value", "args": [".garden", "display"]}},
+    {"name": "As many columns as fit", "group": "normal", "input": {"call": "probe.value", "args": [".garden", "grid-template-columns"]}},
+    {"name": "The header is a row", "group": "normal", "input": {"call": "probe.value", "args": ["header", "justify-content"]}},
+    {"name": "Cards are columns", "group": "normal", "input": {"call": "probe.value", "args": [".card", "flex-direction"]}},
+    {"name": "Labels at the bottom", "group": "normal", "input": {"call": "probe.value", "args": [".card .tag", "margin-top"]}},
+    {"name": "Small screens", "group": "edge", "input": {"call": "probe.value", "args": ["header", "flex-direction"], "kwargs": {"media": "(max-width: 500px)"}}},
+    {"name": "Nav links wrap", "group": "edge", "input": {"call": "probe.value", "args": ["nav", "flex-wrap"]}},
+    {"name": "Labels don't stretch", "group": "edge", "input": {"call": "probe.value", "args": [".card .tag", "align-self"]}},
+    {"name": "Every flex container", "group": "edge", "input": {"call": "probe.rules_using", "args": ["gap"]}},
+    {"name": "The wide header isn't a column", "group": "invalid", "input": {"call": "probe.value", "args": ["header", "flex-direction"]}},
+    {"name": "No fixed widths on cards", "group": "invalid", "input": {"call": "probe.value", "args": [".card", "width"]}},
+    {"name": "The HTML wasn't changed", "group": "invalid", "input": {"call": "probe.count", "args": ["article"]}}
+  ]
+}

@@ -1,0 +1,34 @@
+/* The garden's colours are done. The layout is your job (see the handout). */
+
+:root {
+  --bg: #f3f7ee;
+  --card: #ffffff;
+  --text: #1f2a1a;
+  --accent: #4a7c2a;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.tag {
+  background: var(--accent);
+  color: var(--card);
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8rem;
+}

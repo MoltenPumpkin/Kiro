@@ -1,0 +1,423 @@
+{
+  "lang": "node",
+  "cases": [
+    {
+      "name": "The total still works",
+      "group": "normal",
+      "input": {
+        "call": "eggs.totalEggs",
+        "args": [
+          [
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-01",
+              "eggs": 2
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-02",
+              "eggs": 0
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-02",
+              "eggs": 2
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-03",
+              "eggs": 3
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-03",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-03",
+              "eggs": 1
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": 11
+      }
+    },
+    {
+      "name": "Eggs per hen",
+      "group": "normal",
+      "input": {
+        "call": "eggs.eggsPerHen",
+        "args": [
+          [
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-01",
+              "eggs": 2
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-02",
+              "eggs": 0
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-02",
+              "eggs": 2
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-03",
+              "eggs": 3
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-03",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-03",
+              "eggs": 1
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "returns": {
+          "Henrietta": 5,
+          "Clucky": 4,
+          "Dot": 2
+        }
+      }
+    },
+    {
+      "name": "Days Henrietta laid",
+      "group": "normal",
+      "input": {
+        "call": "eggs.daysLaid",
+        "args": [
+          [
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-01",
+              "eggs": 2
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-02",
+              "eggs": 0
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-02",
+              "eggs": 2
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-03",
+              "eggs": 3
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-03",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-03",
+              "eggs": 1
+            }
+          ],
+          "Henrietta"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "2026-12-01",
+          "2026-12-03"
+        ]
+      }
+    },
+    {
+      "name": "Dot's first record",
+      "group": "normal",
+      "input": {
+        "call": "eggs.firstRecord",
+        "args": [
+          [
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-01",
+              "eggs": 2
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-02",
+              "eggs": 0
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-02",
+              "eggs": 2
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-03",
+              "eggs": 3
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-03",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-03",
+              "eggs": 1
+            }
+          ],
+          "Dot"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "hen": "Dot",
+          "day": "2026-12-01",
+          "eggs": 1
+        }
+      }
+    },
+    {
+      "name": "Best hen of 1-2 December",
+      "group": "normal",
+      "input": {
+        "call": "eggs.bestHen",
+        "args": [
+          [
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-01",
+              "eggs": 2
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-02",
+              "eggs": 0
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-02",
+              "eggs": 2
+            },
+            {
+              "hen": "Henrietta",
+              "day": "2026-12-03",
+              "eggs": 3
+            },
+            {
+              "hen": "Clucky",
+              "day": "2026-12-03",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-03",
+              "eggs": 1
+            }
+          ],
+          [
+            "2026-12-01",
+            "2026-12-02"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": "Clucky"
+      }
+    },
+    {
+      "name": "An empty log",
+      "group": "edge",
+      "input": {
+        "call": "eggs.eggsPerHen",
+        "args": [
+          []
+        ]
+      },
+      "expected": {
+        "returns": {}
+      }
+    },
+    {
+      "name": "A tie goes to A-Z",
+      "group": "edge",
+      "input": {
+        "call": "eggs.bestHen",
+        "args": [
+          [
+            {
+              "hen": "Mabel",
+              "day": "2026-12-01",
+              "eggs": 2
+            },
+            {
+              "hen": "Ada",
+              "day": "2026-12-01",
+              "eggs": 2
+            }
+          ],
+          [
+            "2026-12-01"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": "Ada"
+      }
+    },
+    {
+      "name": "Two records on one day count once",
+      "group": "edge",
+      "input": {
+        "call": "eggs.daysLaid",
+        "args": [
+          [
+            {
+              "hen": "Dot",
+              "day": "2026-12-02",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            },
+            {
+              "hen": "Dot",
+              "day": "2026-12-02",
+              "eggs": 1
+            }
+          ],
+          "Dot"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "2026-12-01",
+          "2026-12-02"
+        ]
+      }
+    },
+    {
+      "name": "A hen that isn't there",
+      "group": "invalid",
+      "input": {
+        "call": "eggs.firstRecord",
+        "args": [
+          [
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 1
+            }
+          ],
+          "Zelda"
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Nobody laid that week",
+      "group": "invalid",
+      "input": {
+        "call": "eggs.bestHen",
+        "args": [
+          [
+            {
+              "hen": "Dot",
+              "day": "2026-12-01",
+              "eggs": 0
+            }
+          ],
+          [
+            "2026-12-01"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    },
+    {
+      "name": "Best hen with no log",
+      "group": "invalid",
+      "input": {
+        "call": "eggs.bestHen",
+        "args": [
+          [],
+          [
+            "2026-12-01"
+          ]
+        ]
+      },
+      "expected": {
+        "returns": null
+      }
+    }
+  ]
+}

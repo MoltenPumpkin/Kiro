@@ -1,0 +1,19 @@
+{
+  "title": "051 HTML House Party",
+  "intro": "Each case calls a function in `tests/probe.py`, which reads your `index.html` (see the top of that file for what each function does).",
+  "cases": [
+    {"name": "The head", "group": "normal", "input": {"call": "probe.head"}},
+    {"name": "The outline", "group": "normal", "input": {"call": "probe.outline"}},
+    {"name": "Section headings", "group": "normal", "input": {"call": "probe.texts", "args": ["h2"]}},
+    {"name": "Links", "group": "normal", "input": {"call": "probe.links"}},
+    {"name": "Things to bring", "group": "normal", "input": {"call": "probe.count", "args": ["li"]}},
+    {"name": "A date a computer can read", "group": "normal", "input": {"call": "probe.attrs", "args": ["time", "datetime"]}},
+    {"name": "Exactly one h1", "group": "edge", "input": {"call": "probe.texts", "args": ["h1"]}},
+    {"name": "One address", "group": "edge", "input": {"call": "probe.count", "args": ["address"]}},
+    {"name": "The picture", "group": "edge", "input": {"call": "probe.attrs", "args": ["img", "src"]}},
+    {"name": "No picture without alt text", "group": "invalid", "input": {"call": "probe.missing_alt"}},
+    {"name": "No links to nowhere", "group": "invalid", "input": {"call": "probe.broken_links"}},
+    {"name": "No id used twice", "group": "invalid", "input": {"call": "probe.duplicate_ids"}},
+    {"name": "Nothing left unclosed", "group": "invalid", "input": {"call": "probe.unclosed"}}
+  ]
+}

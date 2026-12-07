@@ -1,0 +1,18 @@
+{
+  "title": "054 JavaScript First Steps",
+  "lang": "node",
+  "intro": "Most cases import a function from your `water.js` and call it. The last normal case runs `run-water.js` with Node.",
+  "cases": [
+    {"name": "What's left", "group": "normal", "input": {"call": "water.leftMl", "args": [2000, 750]}},
+    {"name": "Bottles", "group": "normal", "input": {"call": "water.bottles", "args": [1250, 500]}},
+    {"name": "Progress", "group": "normal", "input": {"call": "water.percent", "args": [750, 2000]}},
+    {"name": "The report", "group": "normal", "input": {"call": "water.report", "args": [2000, 750, 500]}},
+    {"name": "Running the script", "group": "normal", "input": {"run": "run-water.js"}},
+    {"name": "More than the goal", "group": "edge", "input": {"call": "water.leftMl", "args": [2000, 2500]}},
+    {"name": "Nothing left to bottle", "group": "edge", "input": {"call": "water.bottles", "args": [0, 500]}},
+    {"name": "Rounding a third", "group": "edge", "input": {"call": "water.percent", "args": [1, 3]}},
+    {"name": "Over the goal, reported", "group": "edge", "input": {"call": "water.report", "args": [1500, 1800, 330]}},
+    {"name": "A goal of zero", "group": "invalid", "input": {"call": "water.report", "args": [0, 100, 500]}},
+    {"name": "An empty bottle size", "group": "invalid", "input": {"call": "water.bottles", "args": [100, 0]}}
+  ]
+}

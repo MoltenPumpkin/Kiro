@@ -1,0 +1,16 @@
+{
+  "title": "058 The Fetch That Never Came Back",
+  "intro": "Each case opens `index.html` in Chromium and types into the form. A fake server answers the page's `/api/` requests (listed in each case); anything else gets a 404. `requests` lists the requests the page made.",
+  "cases": [
+    {"name": "Oslo", "group": "normal", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Oslo": {"json": {"city": "Oslo", "temperature": 3, "sky": "cloudy"}}}, "steps": [["fill", "#city", "Oslo"], ["click", "#go"], ["text", "#result"], ["text", "#error"]]}},
+    {"name": "Cairo", "group": "normal", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Cairo": {"json": {"city": "Cairo", "temperature": 24, "sky": "sunny"}}}, "steps": [["fill", "#city", "Cairo"], ["press", "#city", "Enter"], ["text", "#result"]]}},
+    {"name": "A name with spaces", "group": "normal", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Rio%20de%20Janeiro": {"json": {"city": "Rio de Janeiro", "temperature": 29, "sky": "stormy"}}}, "steps": [["fill", "#city", "Rio de Janeiro"], ["click", "#go"], ["text", "#result"], ["requests"]]}},
+    {"name": "Asking twice", "group": "normal", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Oslo": {"json": {"city": "Oslo", "temperature": 3, "sky": "cloudy"}}, "GET /api/weather?city=Cairo": {"json": {"city": "Cairo", "temperature": 24, "sky": "sunny"}}}, "steps": [["fill", "#city", "Oslo"], ["click", "#go"], ["fill", "#city", "Cairo"], ["click", "#go"], ["text", "#result"], ["requests"]]}},
+    {"name": "Spaces around the name", "group": "edge", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Oslo": {"json": {"city": "Oslo", "temperature": 3, "sky": "cloudy"}}}, "steps": [["fill", "#city", "  Oslo  "], ["click", "#go"], ["text", "#result"], ["requests"]]}},
+    {"name": "Nothing typed", "group": "edge", "input": {"browser": "index.html", "api": {}, "steps": [["click", "#go"], ["text", "#error"], ["requests"]]}},
+    {"name": "An error, then a good answer", "group": "edge", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Oslo": {"json": {"city": "Oslo", "temperature": 3, "sky": "cloudy"}}}, "steps": [["click", "#go"], ["fill", "#city", "Oslo"], ["click", "#go"], ["text", "#result"], ["text", "#error"]]}},
+    {"name": "A city the server doesn't know", "group": "invalid", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Atlantis": {"status": 404, "json": {"error": "no such city: Atlantis"}}}, "steps": [["fill", "#city", "Atlantis"], ["click", "#go"], ["text", "#result"], ["text", "#error"]]}},
+    {"name": "The server breaks", "group": "invalid", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Oslo": {"status": 500, "json": {}}}, "steps": [["fill", "#city", "Oslo"], ["click", "#go"], ["text", "#result"], ["text", "#error"]]}},
+    {"name": "No uncaught errors", "group": "invalid", "input": {"browser": "index.html", "api": {"GET /api/weather?city=Atlantis": {"status": 404, "json": {"error": "no such city: Atlantis"}}}, "steps": [["fill", "#city", "Atlantis"], ["click", "#go"], ["errors"]]}}
+  ]
+}

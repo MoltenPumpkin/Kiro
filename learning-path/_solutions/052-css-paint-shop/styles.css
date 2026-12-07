@@ -1,0 +1,70 @@
+/* The party page's paint. Every colour and size lives in a token. */
+
+:root {
+  --bg: #fff8ef;
+  --text: #2b2118;
+  --accent: #d2691e;
+  --card: #ffffff;
+  --space: 1rem;
+  --radius: 12px;
+}
+
+[data-theme="dark"] {
+  --bg: #1d1a17;
+  --text: #f4ece1;
+  --card: #2b2622;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1a17;
+    --text: #f4ece1;
+    --card: #2b2622;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+header, main, footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+h1, h2, h3 {
+  color: var(--accent);
+}
+
+a {
+  color: var(--accent);
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+section {
+  background: var(--card);
+  padding: var(--space);
+  margin-bottom: var(--space);
+  border-radius: var(--radius);
+}
+
+footer {
+  color: var(--text);
+  font-size: 0.875rem;
+}

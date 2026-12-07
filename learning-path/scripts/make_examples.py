@@ -144,6 +144,38 @@ def describe_http(case):
     return "\n".join(parts)
 
 
+def describe_browser(case):
+    spec, result = case["input"], case["expected"]
+    parts = [f"### {case['name']}\n"]
+    if case.get("note"):
+        parts.append(f"{case['note']}\n")
+    if spec.get("tz"):
+        parts.append(f"The browser's time zone is `{spec['tz']}`.\n")
+    for request in spec.get("before", []):
+        line = f"{request.get('method', 'GET')} {request['path']}"
+        if "json" in request:
+            line += " " + json.dumps(request["json"], ensure_ascii=False)
+        parts.append(f"Sent to the server first: `{line}`\n")
+    if spec.get("api"):
+        answers = "\n".join(f"{key} -> {value.get('status', 200)} "
+                            f"{json.dumps(value['json'], ensure_ascii=False) if 'json' in value else value.get('body', '')}"
+                            for key, value in spec["api"].items())
+        parts.append("The fake server answers (anything else gets a 404):\n\n" + block(answers, "text"))
+    if "error" in result:
+        parts.append(f"The page couldn't be tested. Last error line: `{result['error']}`\n")
+        return "\n".join(parts)
+    lines = [f"open {spec['browser']}"]
+    found = iter(result["found"])
+    recording = {"text", "texts", "count", "attr", "value", "style", "eval", "requests", "errors"}
+    for step in spec.get("steps", []):
+        text = " ".join(str(part) for part in step)
+        if step[0] in recording:
+            text += "   ->   " + json.dumps(next(found, None), ensure_ascii=False)
+        lines.append(text)
+    parts.append("Steps, and what each check found:\n\n" + block("\n".join(lines), "text"))
+    return "\n".join(parts)
+
+
 def quote(arg):
     safe = all(c.isalnum() or c in "-_./=:,+@%" for c in arg) and arg
     return arg if safe else "'" + arg.replace("'", "'\\''") + "'"
@@ -176,6 +208,8 @@ def markdown(folder, spec, cases):
         for c in chosen:
             if "http" in c["input"]:
                 lines.append(describe_http(c))
+            elif "browser" in c["input"]:
+                lines.append(describe_browser(c))
             elif "call" not in c["input"]:
                 lines.append(describe_run(c, lang))
     return "\n".join(lines).replace("\n\n\n", "\n\n").strip() + "\n"

@@ -1,0 +1,43 @@
+/* The party page's paint. */
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #fff8ef;
+  color: #2b2118;
+  line-height: 1.5;
+}
+
+header, main, footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1, h2, h3 {
+  color: #d2691e;
+}
+
+a {
+  color: #d2691e;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid #d2691e;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+section {
+  background: #ffffff;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+}
+
+footer {
+  color: #2b2118;
+  font-size: 0.875rem;
+}

@@ -1,0 +1,17 @@
+{
+  "title": "056 Module Moving Vans",
+  "lang": "node",
+  "intro": "Each case runs `node app.js` with some arguments and compares what it prints. These cases pass before AND after the refactor.",
+  "cases": [
+    {"name": "Totals", "group": "normal", "input": {"run": "app.js", "args": ["totals"]}},
+    {"name": "One hen", "group": "normal", "input": {"run": "app.js", "args": ["hen", "Henrietta"]}},
+    {"name": "Another hen", "group": "normal", "input": {"run": "app.js", "args": ["hen", "Clucky"]}},
+    {"name": "Best of two days", "group": "normal", "input": {"run": "app.js", "args": ["best", "2026-12-01", "2026-12-02"]}},
+    {"name": "Best of the last day", "group": "normal", "input": {"run": "app.js", "args": ["best", "2026-12-03", "2026-12-03"]}},
+    {"name": "A hen that never laid", "group": "edge", "input": {"run": "app.js", "args": ["hen", "Zelda"]}},
+    {"name": "Days nobody laid", "group": "edge", "input": {"run": "app.js", "args": ["best", "2026-11-01", "2026-11-30"]}},
+    {"name": "Dates the wrong way round", "group": "edge", "input": {"run": "app.js", "args": ["best", "2026-12-03", "2026-12-01"]}},
+    {"name": "An unknown command", "group": "invalid", "input": {"run": "app.js", "args": ["dance"]}},
+    {"name": "A date that isn't one", "group": "invalid", "input": {"run": "app.js", "args": ["best", "1 Dec", "2026-12-02"]}}
+  ]
+}

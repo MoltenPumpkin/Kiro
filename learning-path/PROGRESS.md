@@ -18,7 +18,7 @@
 | 3 The brain: logic and tests | 21–30 | yes | yes | yes |
 | 4 Storing data with SQLite | 31–40 | yes | yes | yes |
 | 5 The web backend | 41–50 | yes | yes | yes |
-| 6 Browser foundations | 51–60 | – | – | – |
+| 6 Browser foundations | 51–60 | yes | yes | yes |
 | 7 Vue 3 with the full toolchain | 61–70 | – | – | – |
 | 8 Visualization and UX | 71–80 | – | – | – |
 | 9 Imports, integrations, ops | 81–90 | – | – | – |
@@ -107,3 +107,24 @@
   the solution folder has an example (`test_my_api.py`), checked by hand
   with `discover -p "test_my*"`. The checklist covers what requests can't
   show (no SQL in routes, a 500 for a crashing route).
+- **JavaScript checks (unit 6 on).** Node assignments use `tests/*.test.mjs`
+  with `node --test` and a JavaScript copy of the harness (`harness.mjs`):
+  `call` cases import `module.js` and call a function (with `TZ` set from
+  the case's `tz`, UTC by default, so date code is deterministic); `run`
+  cases run a script in a temporary copy. Errors are compared by name
+  (`RangeError`), not message.
+- **Browser cases.** A new case kind, `"browser"`, in the Python harness:
+  it serves the folder (or starts the assignment's own `server.py` and sends
+  `before` requests to it), opens the page in Chromium with Playwright and
+  follows steps (click, fill, press, reload, ...), recording what steps like
+  `text`, `attr`, `style`, `requests` and `errors` find. A case can give a
+  fake `api` (answers by `"METHOD /path?query"`) instead of a server.
+  Playwright is installed in 057 (`pip install playwright==1.63.0`, then
+  `playwright install chromium`), and its handout says so.
+- **HTML and CSS checks.** 051–053 check structure with `tests/probe.py`,
+  a stdlib reader of HTML and CSS (outline, alt text, duplicate ids, rule
+  values per media query, raw colours outside tokens); visual taste goes in
+  CHECKLIST.md.
+- **059's invalid case.** `dayKey("sometime")` throws a `RangeError` in
+  both versions (the starter's `toISOString` throws too); the handout says
+  so, so the fix keeps that promise.

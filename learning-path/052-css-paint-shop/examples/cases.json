@@ -1,0 +1,186 @@
+{
+  "lang": "python",
+  "cases": [
+    {
+      "name": "The tokens",
+      "group": "normal",
+      "input": {
+        "call": "probe.variables",
+        "args": [
+          ":root"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "--bg": "#fff8ef",
+          "--text": "#2b2118",
+          "--accent": "#d2691e",
+          "--card": "#ffffff",
+          "--space": "1rem",
+          "--radius": "12px"
+        }
+      }
+    },
+    {
+      "name": "The page uses them",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "body",
+          "background"
+        ]
+      },
+      "expected": {
+        "returns": "var(--bg)"
+      }
+    },
+    {
+      "name": "Sections are cards",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "section",
+          "background"
+        ]
+      },
+      "expected": {
+        "returns": "var(--card)"
+      }
+    },
+    {
+      "name": "Card corners",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "section",
+          "border-radius"
+        ]
+      },
+      "expected": {
+        "returns": "var(--radius)"
+      }
+    },
+    {
+      "name": "Nav link borders",
+      "group": "normal",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "nav a",
+          "border"
+        ]
+      },
+      "expected": {
+        "returns": "2px solid var(--accent)"
+      }
+    },
+    {
+      "name": "The dark theme",
+      "group": "normal",
+      "input": {
+        "call": "probe.variables",
+        "args": [
+          "[data-theme=\"dark\"]"
+        ]
+      },
+      "expected": {
+        "returns": {
+          "--bg": "#1d1a17",
+          "--text": "#f4ece1",
+          "--card": "#2b2622"
+        }
+      }
+    },
+    {
+      "name": "Dark mode from the computer",
+      "group": "edge",
+      "input": {
+        "call": "probe.variables",
+        "args": [
+          ":root"
+        ],
+        "kwargs": {
+          "media": "(prefers-color-scheme: dark)"
+        }
+      },
+      "expected": {
+        "returns": {
+          "--bg": "#1d1a17",
+          "--text": "#f4ece1",
+          "--card": "#2b2622"
+        }
+      }
+    },
+    {
+      "name": "Box sizing for everything",
+      "group": "edge",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "*",
+          "box-sizing"
+        ]
+      },
+      "expected": {
+        "returns": "border-box"
+      }
+    },
+    {
+      "name": "Headings in the accent colour",
+      "group": "edge",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "h2",
+          "color"
+        ]
+      },
+      "expected": {
+        "returns": "var(--accent)"
+      }
+    },
+    {
+      "name": "No colours outside the tokens",
+      "group": "invalid",
+      "input": {
+        "call": "probe.raw_colors"
+      },
+      "expected": {
+        "returns": []
+      }
+    },
+    {
+      "name": "Nothing else sets a background",
+      "group": "invalid",
+      "input": {
+        "call": "probe.rules_using",
+        "args": [
+          "background"
+        ]
+      },
+      "expected": {
+        "returns": [
+          "body",
+          "section"
+        ]
+      }
+    },
+    {
+      "name": "The footer text",
+      "group": "invalid",
+      "input": {
+        "call": "probe.value",
+        "args": [
+          "footer",
+          "color"
+        ]
+      },
+      "expected": {
+        "returns": "var(--text)"
+      }
+    }
+  ]
+}

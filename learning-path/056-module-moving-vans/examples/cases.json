@@ -1,0 +1,160 @@
+{
+  "lang": "node",
+  "cases": [
+    {
+      "name": "Totals",
+      "group": "normal",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "totals"
+        ]
+      },
+      "expected": {
+        "stdout": "Henrietta    5 eggs\nClucky       4 eggs\nDot          2 eggs\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "One hen",
+      "group": "normal",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "hen",
+          "Henrietta"
+        ]
+      },
+      "expected": {
+        "stdout": "Henrietta laid on: 2026-12-01, 2026-12-03\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Another hen",
+      "group": "normal",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "hen",
+          "Clucky"
+        ]
+      },
+      "expected": {
+        "stdout": "Clucky laid on: 2026-12-01, 2026-12-02, 2026-12-03\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Best of two days",
+      "group": "normal",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "best",
+          "2026-12-01",
+          "2026-12-02"
+        ]
+      },
+      "expected": {
+        "stdout": "Best hen from 2026-12-01 to 2026-12-02: Clucky\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Best of the last day",
+      "group": "normal",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "best",
+          "2026-12-03",
+          "2026-12-03"
+        ]
+      },
+      "expected": {
+        "stdout": "Best hen from 2026-12-03 to 2026-12-03: Henrietta\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "A hen that never laid",
+      "group": "edge",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "hen",
+          "Zelda"
+        ]
+      },
+      "expected": {
+        "stdout": "Zelda hasn't laid yet.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Days nobody laid",
+      "group": "edge",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "best",
+          "2026-11-01",
+          "2026-11-30"
+        ]
+      },
+      "expected": {
+        "stdout": "Nobody laid then.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "Dates the wrong way round",
+      "group": "edge",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "best",
+          "2026-12-03",
+          "2026-12-01"
+        ]
+      },
+      "expected": {
+        "stdout": "Nobody laid then.\n",
+        "exit": 0
+      }
+    },
+    {
+      "name": "An unknown command",
+      "group": "invalid",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "dance"
+        ]
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 2,
+        "error": "Usage: node app.js totals | hen NAME | best FROM TO"
+      }
+    },
+    {
+      "name": "A date that isn't one",
+      "group": "invalid",
+      "input": {
+        "run": "app.js",
+        "args": [
+          "best",
+          "1 Dec",
+          "2026-12-02"
+        ]
+      },
+      "expected": {
+        "stdout": "",
+        "exit": 2,
+        "error": "Sorry: dates look like 2026-12-01"
+      }
+    }
+  ]
+}
