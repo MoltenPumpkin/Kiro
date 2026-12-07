@@ -251,11 +251,30 @@ def print_ports(rows):
 # The service (systemd)
 # -----------------------------------------------------------------------------
 
+def unit_escape(text):
+    """
+    Make text safe inside a systemd unit file, where "%" starts a
+    placeholder (%h = home folder ...) and must be written "%%".
+    """
+    return str(text).replace("%", "%%")
+
+
+def unit_quote(text):
+    """
+    One quoted word for ExecStart= or Environment=. systemd splits those
+    lines at spaces, so a path like "/home/me/kiro + claude/Kiro/server.py"
+    must be in double quotes, with any \\ or " inside escaped. "$" would
+    start a variable there, so it's doubled too.
+    """
+    text = unit_escape(text).replace("\\", "\\\\").replace('"', '\\"').replace("$", "$$")
+    return f'"{text}"'
+
+
 def unit_text(port):
     """The kiro.service file: how systemd starts and watches Kiro."""
     db = os.environ.get("KIRO_DB")
-    environment = f"Environment=KIRO_DB={Path(db).resolve()}\n" if db else ""
-    return f"""# Kiro tracker, written by `kiro install` ({ROOT / 'kiro.py'}).
+    environment = f"Environment={unit_quote('KIRO_DB=' + str(Path(db).resolve()))}\n" if db else ""
+    return f"""# Kiro tracker, written by `kiro install` ({unit_escape(ROOT / 'kiro.py')}).
 # Change it with `kiro install` again, remove it with `kiro uninstall`.
 [Unit]
 Description=Kiro personal tracker (http://localhost:{port})
@@ -263,8 +282,8 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory={ROOT}
-ExecStart={sys.executable} {ROOT / 'server.py'} --port {port}
+WorkingDirectory={unit_escape(ROOT)}
+ExecStart={unit_quote(sys.executable)} {unit_quote(ROOT / 'server.py')} --port {port}
 {environment}# Show Python's messages in `kiro logs` straight away.
 Environment=PYTHONUNBUFFERED=1
 # Start again 3 seconds after a crash (not after a normal stop).
@@ -327,20 +346,65 @@ def responds(port):
         return False
 
 
+def crashing(state):
+    """
+    Whether the service keeps failing: "failed" (systemd gave up), or
+    "activating (auto-restart)", the pause before its next retry.
+    """
+    return bool(state) and (state["active"] == "failed" or state["sub"] == "auto-restart")
+
+
+def describe(state):
+    """The service's state in words, colored."""
+    if state["active"] == "active":
+        return green(f"running (pid {state['pid']})")
+    if state["active"] == "failed":
+        return red("crashed, stopped retrying") + dim("  (kiro logs shows why, kiro restart retries)")
+    if state["sub"] == "auto-restart":
+        return red("keeps crashing, retrying every few seconds") + dim("  (kiro logs shows why)")
+    if state["active"] == "activating":
+        return yellow("starting")
+    return yellow(state["active"])
+
+
+def show_recent_logs(lines=15):
+    """Print the service's last messages, e.g. the error after a failed start."""
+    print(dim(f"Last {lines} messages (kiro logs shows more):"))
+    run("journalctl", "--user", "-u", SERVICE, "-n", str(lines), "--no-pager", "-o", "cat", check=False)
+
+
 def need_systemd():
     if service_state() is None:
         fail("can't reach systemd for your user. This needs a normal Linux login "
              "with systemd (it doesn't work inside most containers or WSL 1).")
 
 
-def wait_until_up(port, seconds=8):
-    """Wait for a freshly started Kiro to answer, up to `seconds`."""
+def wait_until_up(port, seconds=10):
+    """
+    Wait for a freshly started Kiro to answer, up to `seconds`. Gives up
+    early (False) as soon as systemd reports it crashed.
+    """
     deadline = time.time() + seconds
     while time.time() < deadline:
         if responds(port):
             return True
+        if crashing(service_state()):
+            return False
         time.sleep(0.4)
     return False
+
+
+def report_start(port, done):
+    """After starting the service: say it's up, or show why it isn't."""
+    if wait_until_up(port):
+        print(green(f"{done} It's answering at http://localhost:{port}"))
+        return
+    state = service_state()
+    if crashing(state):
+        print(red("Kiro couldn't start; it exits straight away.") + " Here's why:")
+        show_recent_logs()
+    else:
+        print(yellow(f"{done} It isn't answering yet.") + " Check `kiro` in a moment, or `kiro logs`.")
 
 
 # -----------------------------------------------------------------------------
@@ -369,12 +433,7 @@ def command_status(args, short=False):
     elif not installed():
         print(f"Background service: {dim('not installed')}  (kiro install)")
     else:
-        if state["active"] == "active":
-            shown = green(f"running (pid {state['pid']})")
-        elif state["active"] == "failed":
-            shown = red("crashed") + dim("  (kiro logs shows why)")
-        else:
-            shown = yellow(state["active"])
+        shown = describe(state)
         print(f"Background service: {shown}")
         startup = "at login" if state["enabled"] else "off"
         if state["enabled"] and lingering():
@@ -408,8 +467,10 @@ def command_install(args):
     UNIT_FILE.write_text(unit_text(port))
     systemctl("daemon-reload")
     systemctl("enable", SERVICE, capture=True)
+    # Clear any "crashed" mark left by an earlier, broken install.
+    systemctl("reset-failed", SERVICE, check=False, capture=True)
     systemctl("restart", SERVICE)
-    print(green("Installed.") + f" Kiro now runs in the background: http://localhost:{port}")
+    print(green("Installed.") + f" Kiro runs in the background: http://localhost:{port}")
 
     if args.boot:
         user = os.environ.get("USER") or ""
@@ -418,10 +479,7 @@ def command_install(args):
     else:
         print("It starts whenever you log in. (Add --boot to start it with the computer.)")
 
-    if wait_until_up(port):
-        print(green("It's answering."))
-    else:
-        print(yellow("It isn't answering yet. Check `kiro logs` if that lasts."))
+    report_start(port, "Running.")
     if not LINK.exists():
         print(dim("Tip: `python3 kiro.py link` adds the `kiro` command."))
 
@@ -453,11 +511,7 @@ def command_start(args):
     # "failed" mark is cleared; clear it first.
     systemctl("reset-failed", SERVICE, check=False, capture=True)
     systemctl("start", SERVICE)
-    port = installed_port()
-    if wait_until_up(port):
-        print(green("Started.") + f" http://localhost:{port}")
-    else:
-        print(yellow("Started, but it isn't answering yet.") + " See: kiro logs")
+    report_start(installed_port(), "Started.")
 
 
 def command_stop(args):
@@ -472,11 +526,7 @@ def command_restart(args):
     # "failed" mark is cleared; clear it first.
     systemctl("reset-failed", SERVICE, check=False, capture=True)
     systemctl("restart", SERVICE)
-    port = installed_port()
-    if wait_until_up(port):
-        print(green("Restarted.") + f" http://localhost:{port}")
-    else:
-        print(yellow("Restarted, but it isn't answering yet.") + " See: kiro logs")
+    report_start(installed_port(), "Restarted.")
 
 
 def command_logs(args):
@@ -508,6 +558,15 @@ def command_ports(args):
     print_ports(ports(show_all=args.all))
 
 
+def gone(pid):
+    """Whether a process has ended (an ended one waiting to be tidied, a "zombie", counts)."""
+    try:
+        status = Path(f"/proc/{pid}/stat").read_text()
+    except OSError:
+        return True
+    return status.rsplit(")", 1)[1].split()[0] == "Z"
+
+
 def command_kill(args):
     port = args.port
     rows = [row for row in ports(show_all=True) if row["port"] == port]
@@ -537,9 +596,9 @@ def command_kill(args):
         # Give it a moment to exit by itself.
         for _ in range(25):
             time.sleep(0.2)
-            if not Path(f"/proc/{pid}").exists():
+            if gone(pid):
                 break
-        if Path(f"/proc/{pid}").exists():
+        if not gone(pid):
             fail(f"{what} is still running. Force it with: kiro kill {port} --force")
         print(f"Stopped {what}. Port {port} is free.")
 

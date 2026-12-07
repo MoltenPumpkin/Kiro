@@ -18,12 +18,23 @@
 
 import argparse
 import errno
+import signal
 import sys
 import webbrowser
 from http.server import ThreadingHTTPServer
 
 from backend import db
 from backend.api import Handler
+
+
+def stop_on_terminate(signum, frame):
+    """
+    The "please stop" signal (SIGTERM), sent by `kiro stop`, `kiro kill`,
+    systemd and the `kill` command, ends Kiro the same clean way Ctrl+C does.
+    Setting this explicitly matters: a program started from some terminals
+    or editors inherits "ignore SIGTERM", and would then refuse to stop.
+    """
+    raise KeyboardInterrupt
 
 
 def main():
@@ -51,6 +62,8 @@ def main():
             f"(on Linux: python3 kiro.py kill {args.port}; or see README.md, \"Stopping Kiro\").\n"
             f"If Kiro runs as a background service, `python3 kiro.py` shows it."
         )
+
+    signal.signal(signal.SIGTERM, stop_on_terminate)
 
     url = f"http://localhost:{args.port}"
     print(f"Kiro is running at {url}")
